@@ -41,7 +41,7 @@ scene.background=new T.Color();scene.fog=new T.FogExp2(0xcca780,.013)
 const base=new T.Group(),site=new T.Group();scene.add(base,site,cam);site.visible=false
 let root=base,blocks=[],walls=[],spots=[],sun=new T.DirectionalLight(0xffdeb2,2.4),sky=new T.HemisphereLight(0xfff1dd,0x857668,1.8),lamp=new T.PointLight(0xffc277,20,14)
 scene.add(sun,sky);lamp.position.set(-.844,2.7,-4.36);base.add(lamp)
-let gunGroup;const skyTime=weather({scene,base,sun,sky,cam,r,s})
+let gunGroup;const skyTime=weather({scene,base,sun,sky,cam,r,s,lamp})
 const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,24),mats={},dark=0x182225,metal=0x485257,sand=0xb7a488,oak=0x784932,ivory=0xe2d9bc,olive=0x4d5743,amber=0xf8ae44
 function mesh(g,c,x,y,z,w,h,d,p=root){let [geometry,m]=build(g,c,w,h,d,p,cube),o=new T.Mesh(geometry,m);o.castShadow=!m.transparent&&m.isMeshStandardMaterial&&h>.09&&Math.max(w,d)<25&&!p.userData.human&&p!==gunGroup;o.receiveShadow=!!m.isMeshStandardMaterial;o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);return o}
 const box=(...a)=>mesh(cube,...a),round=(...a)=>mesh(cyl,...a)
@@ -570,5 +570,7 @@ if(mission){
 
 }
 skyTime.render(t,mission,truck,low||!!droneReturn||!!avgFps&&avgFps<25);r.render(scene,cam)
+// Keep the separate locker studio at its calibrated exposure.
+r.toneMappingExposure=1
 if(gl.fenceSync){sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}}
 actions();clock();requestAnimationFrame(frame);addEventListener('pagehide',save);setInterval(save,10000)

@@ -228,20 +228,27 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
    a.room.visible=(cam.position.y<7||a.x===40&&a.z===18)&&dx<a.w/2+8&&dz<a.d/2+14
    if(dx<a.w/2+1&&dz<a.d/2+3)near=a
   }
+  // Broad overhead pools reuse the existing light slot. Fade before
+  // reassigning it to another room instead of throwing light across walls.
+  roomLamp.decay=1.15
   if(Math.abs(cam.position.x-55)<7&&Math.abs(cam.position.z+24.5)<4&&cam.position.y<4){
    roomLamp.position.set(cam.position.x<52?50.5:cam.position.x>58?59.5:55,2.91,-25.68)
    roomLamp.color.setHex(0xe4f1ff)
-   roomLamp.intensity=14
+   roomLamp.intensity=15
    roomLamp.distance=6
    return
   }
-  roomLamp.color.setHex(0xffe4bd)
+  roomLamp.color.setHex(0xfff1dd)
   if(cam.position.z< -14&&Math.abs(cam.position.x+6)<22){
-   roomLamp.position.set(-8.7,6.11,-30.12);roomLamp.intensity=308;roomLamp.distance=18
+   roomLamp.position.set(-8.7,6.11,-30.12);roomLamp.intensity=182;roomLamp.decay=1.56;roomLamp.distance=21
    return
   }
-  roomLamp.distance=near&&near.w>=16?14:11
-  roomLamp.intensity=near?(near.w>=16?101:59):0
-  if(near)roomLamp.position.set(near.x,3.11,near.z+.98)
+  if(!near){roomLamp.intensity=0;return}
+  const {x,z,w,d}=near
+  const margin=Math.min(w/2-Math.abs(cam.position.x-x),d/2-Math.abs(cam.position.z-z))
+  const fill=T.MathUtils.smoothstep(margin,-1,.6)
+  roomLamp.distance=w>=16?16:12
+  roomLamp.intensity=fill*(w>=16?51:26)
+  roomLamp.position.set(x,w>=16?3.45:2.72,z)
  }
 }

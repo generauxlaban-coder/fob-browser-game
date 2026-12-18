@@ -14,13 +14,29 @@ float val(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }`
-export function weather({scene,base,sun,sky,cam,r,s}){
+export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  const time={value:0},day={value:1},dusk={value:1},sunDir={value:new T.Vector3()},haze={value:C(0x849598)}
  const moon=texture('materials/qwantani_night_puresky_sky.jpg'),morning=texture('ridge/clouds.jpg'),evening=texture('ridge/dusk.jpg')
- const uniforms={time,day,dusk,sunDir,haze,moon:{value:moon},morning:{value:morning},evening:{value:evening}}
+ // One continuous daylight curve. At 17:34 the sun altitude is .113,
+ // below the ramp, so the sunset retains its original sky and illumination.
+ const daylight={value:0}
+ let ambient=0
+ // Use r160's renderer-wide exposure hook. Roll off only bright highlights
+ // when raising exposure. Unity exposure leaves the original sunset intact.
+ T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }', `
+  vec3 CustomToneMapping( vec3 color ) {
+   if (toneMappingExposure <= 1.) return color;
+   vec3 exposed=color*toneMappingExposure;
+   vec3 excess=max(exposed-.62,0.);
+   vec3 shoulder=excess/(1.+excess/.38);
+   return exposed+(shoulder-excess)*smoothstep(1.,1.12,toneMappingExposure);
+  }`)
+ r.toneMapping=T.CustomToneMapping
+ const uniforms={time,day,dusk,daylight,sunDir,haze,moon:{value:moon},morning:{value:morning},evening:{value:evening}}
  const dome=new T.Mesh(new T.SphereGeometry(205,48,28),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
  vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 direction;uniform sampler2D moon,morning,evening;uniform vec3 sunDir,haze;uniform float time,day,dusk;
+ fragmentShader:`varying vec3 direction;uniform sampler2D moon,morning,evening;uniform vec3 sunDir,haze;uniform float time,day,dusk,daylight;
  void main(){
  vec3 v=normalize(direction);float tilt=asin(v.y)*.31831;
  float az=atan(v.x,-v.z)*.159155;
@@ -29,6 +45,9 @@ export function weather({scene,base,sun,sky,cam,r,s}){
  vec3 blue=texture2D(morning,a+vec2(.017,0.)).rgb;
  vec3 stars=texture2D(moon,vec2(.39+az,.5+tilt)).rgb*vec3(.096,.17,.28);
  vec3 C=mix(stars,pow(blue,vec3(1.44))*vec3(.91,1.,1.19),day);
+ // Add skylight to the unlit underside of the existing daytime clouds.
+ vec3 scattering=vec3(.047,.202,.444)+vec3(.24,.18,.11)*C.g;
+ C+=daylight*scattering*max(vec3(0.),1.-C);
  C=mix(C,pow(cloud,vec3(1.56))*vec3(1.52,1.17,.97),dusk);
  float l=max(dot(v,sunDir),0.);
  C+=vec3(1.,.51,.18)*(2.35*pow(l,414.)+.19*pow(l,20.)+10.*smoothstep(.99993,1.,l))*dusk;
@@ -43,14 +62,16 @@ export function weather({scene,base,sun,sky,cam,r,s}){
  Object.assign(sun.shadow.camera,{left:-39,right:39,top:36,bottom:-36,near:1,far:124});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00032;sun.shadow.normalBias=.022
  function update(h,mission){
  let a=(h-6)*Math.PI/12,alt=Math.sin(a),d=T.MathUtils.smoothstep(alt,-.22,.18),e=1-T.MathUtils.smoothstep(Math.abs(alt-.09),.025,.43)
+ const high=daylight.value=T.MathUtils.smoothstep(alt,.2,.72)
  day.value=d;dusk.value=e;sunDir.value.set(-.071,Math.max(.207,alt*1.15),Math.cos(a)).normalize()
  sun.position.copy(sunDir.value).multiplyScalar(65).add(sun.target.position)
- sun.color.set(0xfff1d1).lerp(C(0xffb063),e)
- sun.intensity=.04+d*(2.3+alt*.88)+2.2*e
- sky.color.set(0x7399ce).lerp(C(0xdbeaff),d*.72).lerp(C(0xb5c8ea),e)
- sky.groundColor.set(0x747474).lerp(C(0xa38d7c),e)
- sky.intensity=.33+1.61*d+.32*e
- haze.value.set(0x213445).lerp(C(0x9badb8),d).lerp(C(0xcfb59a),e*.42)
+ sun.color.set(0xfff1d1).lerp(C(0xffb063),e).lerp(C(0xfff6e5),high)
+ sun.intensity=.04+d*(2.3+alt*.88)+2.2*e+1.71*high
+ sky.color.set(0x7399ce).lerp(C(0xdbeaff),d*.72).lerp(C(0xb5c8ea),e).lerp(C(0xe2f1ff),high)
+ sky.groundColor.set(0x747474).lerp(C(0xa38d7c),e).lerp(C(0xbabbbb),high)
+ ambient=.33+1.61*d+.32*e+1.20*high
+ sky.intensity=ambient
+ haze.value.set(0x213445).lerp(C(0x9badb8),d).lerp(C(0xcfb59a),e*.42).lerp(C(0xb9d9f5),high)
  scene.fog.color.copy(haze.value);scene.fog.density=mission?.012:.008
  scene.background.copy(haze.value)
  if(Math.abs(h-(update.last||-9))>.038||update.prevMission!==mission){r.shadowMap.needsUpdate=true;update.last=h;update.prevMission=mission}
@@ -175,7 +196,31 @@ export function weather({scene,base,sun,sky,cam,r,s}){
   }
   return true
  }
+ const tungsten=C(0xffc277),officeWhite=C(0xffefd6)
+ // Reuse the room envelopes for gradual adaptation at entrances. Keep the
+ // daylight gain separate from indoor fill to preserve night exteriors.
+ function lighting(mission){
+  const {x,y,z}=cam.position
+  let interior=0,office=0
+  if(!mission&&y<4){
+   for(const [cx,cz,w,d] of portals){
+    const margin=Math.min(w-Math.abs(x-cx),d-Math.abs(z-cz))
+    if(margin<=-1.15)continue
+    const weight=T.MathUtils.smoothstep(margin,-1.15,1.3)*(1-T.MathUtils.smoothstep(y,3.4,4))
+    interior=Math.max(interior,weight)
+    if(cx===0)office=weight
+   }
+  }
+  const high=daylight.value
+  r.toneMappingExposure=1+.2*high+.12*interior
+  sky.intensity=ambient+interior*(2.7-1.9*high)
+  // Broaden the desk pool without overexposing the captain or ceiling.
+  lamp.color.copy(tungsten).lerp(officeWhite,office)
+  lamp.decay=2-.61*office
+  lamp.distance=14-4*office
+ }
  function render(t,mission,truck,low){
+ lighting(mission)
  time.value=t*.001;dome.position.copy(cam.position)
  const x=mission?0:Math.round(cam.position.x/9)*9,z=mission?0:Math.round(cam.position.z/9)*9
  if(x!==sun.target.position.x||z!==sun.target.position.z||t-shadowTime>(low?1600:mission?135:s.quality?350:740)){
