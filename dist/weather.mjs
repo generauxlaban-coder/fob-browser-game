@@ -34,16 +34,27 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
   }`)
  r.toneMapping=T.CustomToneMapping
  const uniforms={time,day,dusk,daylight,sunDir,haze,moon:{value:moon},morning:{value:morning},evening:{value:evening}}
- const dome=new T.Mesh(new T.SphereGeometry(205,48,28),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
+ const dome=new T.Mesh(new T.SphereGeometry(205,48,28),new T.ShaderMaterial({uniforms,extensions:{derivatives:true,shaderTextureLOD:true},side:T.BackSide,depthWrite:false,
  vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec3 direction;uniform sampler2D moon,morning,evening;uniform vec3 sunDir,haze;uniform float time,day,dusk,daylight;
  void main(){
  vec3 v=normalize(direction);float tilt=asin(v.y)*.31831;
  float az=atan(v.x,-v.z)*.159155;
  vec2 a=vec2(.618+az-time*.00015,clamp(.436+tilt*1.41,.502,.995));
+ // atan jumps one full turn at south. Use the short wrapped difference
+ // for mip selection so adjacent pixels sample the same cloud detail.
+ #if defined(texture2DGradEXT) || defined(GL_EXT_shader_texture_lod)
+ vec2 dx=dFdx(a),dy=dFdy(a);
+ dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+ vec3 cloud=texture2DGradEXT(evening,a,dx,dy).rgb;
+ vec3 blue=texture2DGradEXT(morning,a+vec2(.017,0.),dx,dy).rgb;
+ vec3 stars=texture2DGradEXT(moon,vec2(.39+az,.5+tilt),vec2(dx.x,dFdx(tilt)),vec2(dy.x,dFdy(tilt))).rgb;
+ #else
  vec3 cloud=texture2D(evening,a).rgb;
  vec3 blue=texture2D(morning,a+vec2(.017,0.)).rgb;
- vec3 stars=texture2D(moon,vec2(.39+az,.5+tilt)).rgb*vec3(.096,.17,.28);
+ vec3 stars=texture2D(moon,vec2(.39+az,.5+tilt)).rgb;
+ #endif
+ stars*=vec3(.096,.17,.28);
  vec3 C=mix(stars,pow(blue,vec3(1.44))*vec3(.91,1.,1.19),day);
  // Add skylight to the unlit underside of the existing daytime clouds.
  vec3 scattering=vec3(.047,.202,.444)+vec3(.24,.18,.11)*C.g;

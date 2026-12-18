@@ -64,17 +64,25 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
   const spec={obj,holder,range:reach>8?154:reach>3?63:38,loaded:false,load(){
    if(this.loaded)return
    this.loaded=true
-   asset(id).then(src=>{
+   const placement=asset(id).then(src=>{
     const thing=src.clone(),bbox=src.geometry.boundingBox.getSize(new T.Vector3())
     thing.scale.set(w/bbox.x,h/bbox.y,d/bbox.z);thing.castShadow=thing.receiveShadow=true
     if(id==='cargo'||id==='atc'){thing.material=thing.material.clone();thing.material.color.set(0xbbc2ca)}
     if(id==='pickup'){thing.material=thing.material.clone();thing.material.onBeforeCompile=src.material.onBeforeCompile;thing.material.color.setRGB(1,1,1);thing.material.envMapIntensity=.83}
     if(id==="pickup"||id==="carrier"||id==="cargo")thing.layers.enable(21);obj.add(thing);r.shadowMap.needsUpdate=true
+    if(id==='pickup'){
+     truck.userData.pickupPending=false
+     truck.visible=captain.visible
+    }
    })
+   if(id==='pickup')placement.catch(error=>console.error('Pickup unavailable after retries',error))
   }}
   scenery.push(spec)
   if(reach>8||Math.hypot(x+6,z-16)<37)spec.load()
  }
+ // Body, fittings, contact shadows and collision share one visibility gate.
+ truck.userData.pickupPending=true
+ truck.visible=false
  place('pickup',25,-4,2.53,2.14,5.91,0,2.48,5.76,truck)
  // Machined wheel lips, recessed barrels and split spokes in three instanced draws.
  const chrome=new T.MeshStandardMaterial({color:0xc8ced4,metalness:.86,roughness:.215,envMapIntensity:1.37})

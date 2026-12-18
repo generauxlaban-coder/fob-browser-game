@@ -4,8 +4,19 @@ import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
 const loader=new GLTFLoader(),cache=new Map(),{sin,cos,abs,min,max}=Math
 const clamp=(x,a=0,b=1)=>max(a,min(x,b))
+async function loadPickup(url){
+ // Retry only the pickup, keeping concurrent callers on one promise.
+ for(const delay of [750,2500]){
+  try{return await loader.loadAsync(url)}
+  catch{await new Promise(resolve=>setTimeout(resolve,delay))}
+ }
+ return loader.loadAsync(url)
+}
 export function asset(id){
- if(!cache.has(id))cache.set(id,loader.loadAsync('field/'+id+'.glb').then(({scene})=>{
+ if(cache.has(id))return cache.get(id)
+ const url='field/'+id+'.glb'
+ const source=id==='pickup'?loadPickup(url):loader.loadAsync(url)
+ cache.set(id,source.then(({scene})=>{
   const model=scene.children[0],g=model.geometry,m=model.material
   g.computeBoundingBox();m.envMapIntensity=.39;m.normalScale.set(.76,.76);m.map.anisotropy=4
   m.roughness=.94;m.metalness=.86
@@ -37,6 +48,7 @@ export function asset(id){
   }
   return model
  }))
+ if(id==='pickup')cache.get(id).catch(()=>cache.delete(id))
  return cache.get(id)
 }
 let stain

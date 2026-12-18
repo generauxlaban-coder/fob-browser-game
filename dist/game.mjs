@@ -75,7 +75,7 @@ function clock(){
 let n=Math.floor(s.sec);if(lastSec===n)return;lastSec=n;hr=n/3600%24;clockTxt=fmt(n);$('dial').textContent=clockTxt;wallClock(clockTxt);outClock(clockTxt)
 let a=(hr-6)*PI/12,d=Math.sin(a),day=clamp((d+.18)*3.1,0,1),warm=clamp(1-Math.abs(d)*2.9,0,1)
 skyTime.update(hr,mission)
-captain.visible=(hr>=7&&hr<12)||(hr>=13&&hr<19);truck.visible=captain.visible;lamp.intensity=day*5+19
+captain.visible=(hr>=7&&hr<12)||(hr>=13&&hr<19);truck.visible=captain.visible&&!truck.userData?.pickupPending;lamp.intensity=day*5+19
 coins.forEach((o,i)=>o.visible=i<s.medals)
 $('area').textContent=(mission?'01 / CEDAR HOUSE':'FOB / COMMAND')+'  ·  DAY '+pad(1+n/86400)
 if(n%5===0)save()}

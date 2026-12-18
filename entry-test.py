@@ -1,5 +1,5 @@
 """Capture matched Command views, check HQ collisions and test FOB reachability.
-Run python3 entry-test.py LABEL [entrance front side back roof office night].
+Run python3 entry-test.py LABEL [entrance front side back roof office night lot].
 The script operates on a disposable browser profile and saves PNGs in review/command.
 """
 from pathlib import Path
@@ -36,6 +36,8 @@ window.hq=([x,y,z,u,v,w,h])=>{
  for(let [o,d] of occlude)o.visible=o.position.distanceToSquared(cam.position)<d*d
  fly(t,false);crewTick(t,0,false,false);residents.tick(t,0,false)
  skyTime.render(t,false,truck,false);r.render(scene,cam)
+ if(x===28.45&&(!truck.visible||!truck.children.some(o=>o.visible&&o.geometry?.attributes.stockPosition)))
+  throw new Error('Staff Lot pickup body missing')
  const stats=[r.info.render.calls,r.info.render.triangles]
  return [stats,r.domElement.toDataURL('image/png').split(',')[1]]
 }
@@ -62,7 +64,8 @@ window.checkHQ=async()=>{
  grid=t.evaluate('checkHQ()')
  print('grid',grid)
  assert not grid[2],grid[2]
- views=dict(entrance=[-1.6,1.66,5.8,-.1,1.67,1,17+34/60],
+ views=dict(lot=[28.45,1.66,2.03,25,1,-4,13.5],
+            entrance=[-1.6,1.66,5.8,-.1,1.67,1,17+34/60],
             front=[-2.2,1.65,15,0,3.72,0,17+34/60],
             side=[-12,6.1,-6.2,0,5.35,-3.6,11],
             back=[1.5,1.75,-21,0,3.7,-9,11],

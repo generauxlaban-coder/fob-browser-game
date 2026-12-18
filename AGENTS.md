@@ -39,6 +39,10 @@ the change touches, look at the screenshots yourself, and compare against
 the task's goal before finishing. A change you have not seen rendered is
 not done.
 
+For every visual change include the Staff Lot before and after at 13:30
+(`python3 entry-test.py LABEL lot`). Inspect the full teal pickup, wheel
+alignment and contact shadows in the reserved bay.
+
 ## How to work
 
 - One task, one shippable change. If a request bundles five changes, do
