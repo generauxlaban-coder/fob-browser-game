@@ -17,7 +17,7 @@ export const rooms=[
  ['Medical',20,18,13,12,'11'],
  ['Motor pool',-42,19,19,12,'12']
 ]
-export function buildCampus({s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
+export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
  const pi=Math.PI,inside=[],posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
  const rug=mat('@denim_fabric',0x545d5b),linen=mat('@denim_fabric',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
  const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
@@ -185,19 +185,29 @@ export function buildCampus({s,T,base,cam,group,B,barrier,rod,decal,put,flare,pr
  // Covered pedestrian arcade connecting the office and admin wings.
  const fascia=mat('smooth_concrete_floor',0xfffcf2,.76)
  fascia.color.multiplyScalar(1.8)
- const slat=mat('oak_veneer_01',0xdcb589,.6)
+ const slat=hq.trim
  B(dark,0,3.755,3.18,36.75,.2,3.43)
- B(fascia,0,3.86,4.919,36.74,.39,.18)
+ for(const s of [-1,1])B(fascia,s*10.835,3.86,4.919,15.07,.39,.18)
+ B(hq.stone,0,3.86,4.919,6.6,.39,.18)
  B(dark,0,4.08,4.921,36.8,.055,.24)
  for(let j=-5;j<=5;j++)B(dark,j*3.25,3.86,5.014,.018,.39,.012)
  for(let j of [-17,-8,-3,3,8,17]){
-  rb(fascia,j,1.83,4.59,.31,3.66,.31)
+  rb(Math.abs(j)===3?hq.stone:fascia,j,1.83,4.59,.31,3.66,.31)
   B(dark,j,.12,4.59,.33,.24,.33)
   B(steel,j,3.52,3.14,.21,.25,3.29)
  }
  for(let i=0;i<23;i++)B(slat,0,3.59,1.94+i*.13,5.74,.12,.077)
- B(blue,0,3.47,4.92,5.99,.91,.22)
+ B(hq.alloy,0,3.47,4.92,5.99,.91,.22)
  B(hot,0,3.012,4.98,5.93,.024,.04)
+ // Folded edge trim, mounting hardware and a drip above the HQ lightbox.
+ B(hq.alloy,0,3.956,4.989,6.12,.069,.262)
+ B(steel,0,3.898,5.042,5.988,.019,.037)
+ B(steel,0,3.053,5.042,5.988,.019,.037)
+ for(const s of [-1,1]){
+  B(steel,2.977*s,3.473,5.042,.022,.869,.038)
+  for(const y of [3.121,3.816])rod(steel,[2.898*s,y,5.031],[2.898*s,y,5.056],.024)
+  for(const y of [.33,1.84,3.22])B(hq.alloy,s*3,y,4.59,.317,.009,.317)
+ }
  decal('01',-2.27,3.48,5.039,.69,.51,'#ffca72')
  B(steel,-1.62,3.47,5.04,.021,.58,.023)
  decal('C O M M A N D',.56,3.48,5.039,3.56,.35,'#fff9e9')

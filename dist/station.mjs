@@ -150,13 +150,14 @@ for(let i of [-1,1]){
  for(let n of [-1,0,1]){B(steel,x+n,8.03,j,.09,.29,.09)
  if(j<38)wire([[x+n,8.17,j],[x+n,6.81+n*.19,j+8.7],[x+n,8.17,j+18]])}}
 }
-command({T,B,barrier,mat,dark,steel,blue,hot,cool,decal,base})
-dish(-4.23,5.59,-1,1.46,-.38);dish(4.47,7.98,-3.1,1.25,.72)
+const hq=command({T,B,put,rod,sky:skyTime.uniforms,mat,dark,steel,hot,cool,decal,base,
+ barrier(x,z,w,d,yaw=0){blocks.push({x,z,w,d,o:base,c:cos(yaw),s:sin(yaw)})}})
+dish(-4.63,5.59,-1,1.46,-.38);dish(4.47,7.98,-3.1,1.25,.72)
 for(let j=0;j<6;j++){
  let x=-1.3+.436*j;rod(steel,[x,6.86,-3],[x,7.28,-3],.11)
- rod(dark,[x,7.24,-3],[x,8.23+3*rnd(),-3],.038,.016)}
-B(roof,-3.85,4.48,-5.8,2.2,.97,2.25)
-for(let j=0;j<10;j++)B(dark,-3.8,4.1+.078*j,-4.642,1.67,.038,.1)
+ rod(dark,[x,7.24,-3],[x,8.23+3*rnd(),-3],.043,.027)
+ B(hq.alloy,x,7.319,-3,.142,.16,.142)}
+
 // Flight line and operations yard
 for(let i=0;i<14;i++){
  let a=2*p*i/14,x=-43+7.99*cos(a),z=-3+7.99*sin(a)
@@ -177,10 +178,10 @@ const flag=put(new T.PlaneGeometry(3.47,1.83,40,12),new T.MeshStandardMaterial({
 let pos=flag.geometry.attributes.position,anchor=pos.array.slice()
 const officeSet=group(0,0,0,base);parent=officeSet
 // Office 
-B(oak,0,.009,-4,11.91,.018,10.63);B(blue,0,.026,-3.51,4.88,.012,5.37)
-for(let i of [-1,1])B(wood,i*5.79,1.76,-4,.08,3.65,10.33)
+B(oak,0,.009,-3.885,11.91,.018,9.97);B(blue,0,.026,-3.51,4.88,.012,5.37)
+for(let i of [-1,1])B(hq.stone,i*5.79,1.76,-4,.08,3.65,10.33)
 B(blue,0,1.84,-8.78,11.94,3.73,.14)
-for(let k=0;k<21;k++)B(wood,k*.55-5.5,1.8,-8.67,.053,3.65,.09)
+for(let k=0;k<21;k++)B(hq.wood,k*.55-5.5,1.8,-8.67,.053,3.65,.09)
 B(soot,0,1.78,-8.59,5.36,2.94,.12)
 decal('BLACKLINE',0,2.79,-8.47,3.24,.37)
 decal('N A V A L    /    S P E C I A L    O P E R A T I O N S',0,2.39,-8.47,3.43,.115,'#f2b868')
@@ -204,7 +205,7 @@ for(let x of [-4.07,4.07]){
   }
  }
 }
-B(wood,0,.89,-5,3.76,.14,1.49,.046);B(wood,0,.462,-4.55,3.54,.83,.16)
+B(hq.trim,0,.89,-5,3.76,.14,1.49,.046);B(hq.wood,0,.462,-4.55,3.54,.83,.16)
 for(let x of [-1.51,1.51])B(dark,x,.46,-5,.61,.85,1.32)
 barrier(0,-5,3.75,1.47)
 B(steel,-.32,1.017,-4.43,.61,.113,.073);decal('CAPT   GENERAUX',-.32,1.019,-4.387,.552,.062,'#151816','#e0b96b')
@@ -213,11 +214,11 @@ prop(base,'office_notepads',.58,.969,-5.14,.345)
 prop(base,'vintage_radio_transceiver',-1.19,.97,-5.32,.776)
 barrier(-.47,-7.43,.956,1.13)
 prop(base,'modern_arm_chair_01',-.47,.018,-7.43,1.13)
-for(let i of [-1,1]){B(hot,i*2.52,3.61,-4,.115,.036,6.4)}
+
 B(dark,-.844,1.012,-4.74,.42,.113,.54);B(yellow,-.844,1.072,-4.74,.024,.01,.22);B(yellow,-.844,1.072,-4.79,.132,.01,.024)
 prop(base,'sofa_03',-4.91,.025,-1.15,2.96,p*.5)
 barrier(-4.91,-1.15,1.4,3)
-B(wood,4.83,1.025,-4.4,1.15,.198,3.1,.04);barrier(4.83,-4.4,1.12,3)
+B(hq.wood,4.83,1.025,-4.4,1.15,.198,3.1,.04);barrier(4.83,-4.4,1.12,3)
 for(let z of [-3.14,-5.66])B(dark,4.84,.52,z,1,.93,.16)
 decal('SERVICE   ARCHIVE',5.718,1.58,-4.33,2.28,.224,'#f4c481','',-p/2)
 B(dark,-5.13,.74,-4.61,.51,.26,2.41,.045);barrier(-5.13,-4.6,.73,2.42)
@@ -240,7 +241,7 @@ let chart=put(new T.PlaneGeometry(2.83,1.66),new T.MeshBasicMaterial({map:topoma
 prop(base,'industrial_wall_lamp',5.52,2.8,-1.21,.54,-p/2)
 B(dark,4.82,1.12,-4.385,.74,.025,2.72)
 for(let j=0;j<6;j++){B(j%2?canvas:wood,1.03,.98+j*.022,-4.58,.46,.021,.32).rotation.y=.16*rnd()}
-const updateOffice=officeDetails({T,s,put,B,barrier,decal,wood,dark,blue,steel,white,hot})
+const updateOffice=officeDetails({T,s,put,B,barrier,decal,wood:hq.trim,dark,blue,steel,white,hot})
 batch(officeSet);parent=set
 // Open-span aircraft maintenance bay. Structural ribs sit inside the zinc cladding.
 const fx=-6,fz=-37
@@ -373,14 +374,7 @@ prop(base,'worn_metal_rack',2,.03,-46.3,2.43)
 blocks.push({x:-16.94,z:-34,w:1.75,d:.83,c:cos(1.6),s:sin(1.6),o:base})
 prop(base,'metal_tool_chest',-16.94,.034,-34,1.75,1.6)
 for(let i=0;i<13;i++)B(yellow,fx-10.78+i*1.78,.031,-25.48,.13,.028,.91).rotation.y=p/4
-// Power and communications hardware
-for(let x of [-.85,2.43,5.8]){rod(dark,[x,0,-9.4],[x,3.91,-9.4],.06);rod(dark,[x,3.91,-9.4],[x,3.91,-8.46],.063)}
-for(let z of [-6.2,-3.83,-1.43]){
- B(steel,-6.3,2.52,z,.45,.86,1.63)
- for(let j=0;j<8;j++)B(dark,-6.54,2.29+.065*j,z,.075,.033,1.54)
-}
-
-const campus=buildCampus({s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select:o=>parent=o})
+const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select:o=>parent=o})
 parent=set
 let avi=aviation({base,parent,truck,cam,B,rod,put,group,wire,flare,decal,mat,cool,hot,ruby,glass,dark,steel,white,yellow,red,barrier,blocks,setParent:o=>parent=o})
 batch(set,[flag,mountains])

@@ -117,6 +117,10 @@ export function weather({scene,base,sun,sky,cam,r,s}){
  grime*=shadowAt(xz-vec2(20.35,9.5),vec2(2.11,.47));
  grime*=mix(1.,shadowAt(xz-vec2(25.,-4.),vec2(1.12,2.79)),truckHere);
 
+ // HQ projection, west/east returns and rear signals annex.
+ grime*=shadowAt(xz-vec2(-1.38,-9.76),vec2(1.81,.69));
+ grime*=shadowAt(vec2(abs(xz.x),xz.y)-vec2(1.46,2.24),vec2(.145,.19));
+ grime*=shadowAt(xz-vec2(2.72,-9.313),vec2(1.74,.213));
  // Door threshold cuts through the old baked hangar wall shadow.
  grime=mix(grime,1.,(1.-smoothstep(1.65,2.43,abs(xz.x+6.)))*(1.-smoothstep(.4,1.5,abs(xz.y+48.))));
  diffuseColor.rgb*=grime*(1.-puddle*.59);
@@ -132,7 +136,7 @@ export function weather({scene,base,sun,sky,cam,r,s}){
  vec3 refl=texture2D(mirrorTex,clamp(coord,.001,.999)).rgb;
  vec3 warm=vec3(1.,.52,.16);
  float spread=mix(.105,.017,puddle);
- vec3 emit=lightRay(vGround,rd,vec3(0.,2.602,1.24),vec2(1.32,.065),warm*2.,spread);
+ vec3 emit=lightRay(vGround,rd,vec3(0.,2.65,2.37),vec2(1.32,.065),warm*2.,spread);
  emit+=lightRay(vGround,rd,vec3(-1.94,3.514,3.12),vec2(.68,.16),vec3(1.6,1.83,2.),spread);
  emit+=lightRay(vGround,rd,vec3(1.94,3.514,3.12),vec2(.22,.16),warm*2.6,spread);
  emit+=lightRay(vGround,rd,vec3(-38.35,.16,3.53),vec2(.125,.09),vec3(2.,.3,.04),spread);
