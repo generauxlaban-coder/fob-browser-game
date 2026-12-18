@@ -1,0 +1,38 @@
+:root{--ice:#edf5f6;--gold:#ffd88e}
+#shade{background:radial-gradient(ellipse farthest-corner,#0000 45%,#070b16a3),linear-gradient(#02091169,#02091100 23%,transparent 78%,#000a1257)}
+#brand{border:0;font:1000 italic 16px Arial;letter-spacing:2.6px;display:flex;align-items:center;gap:8px;padding:0;color:#fff}
+#brand:before{content:"";width:22px;height:15px;transform:skew(-24deg);background:linear-gradient(90deg,#fff 21%,transparent 21% 37%,#fff 37% 58%,transparent 58% 74%,#ffc064 74%)}
+#hud{inset:max(14px,3vh) max(3vw,env(safe-area-inset-right)) max(16px,3vh) max(3vw,env(safe-area-inset-left))}
+header{gap:6px}
+#area,#compass{font:600 10px 'Courier New',monospace;letter-spacing:1.6px;text-shadow:0 1px 4px #000a}
+#area{color:#ffda9c;letter-spacing:1.45px;margin-top:6px}
+#compass{font-size:12px;top:8px;filter:drop-shadow(0 1px 3px #0009)}
+#compass:before{content:"";display:block;width:158px;height:6px;background:repeating-linear-gradient(90deg,white 0 1px,transparent 1px 9px);margin:0 auto 6px;mask-image:linear-gradient(90deg,transparent,#fff 28%,#fff 72%,transparent)}
+#compass:after{content:"";display:block;margin:3px auto 0;border-bottom:5px solid var(--gold);border-left:4px solid transparent;border-right:4px solid transparent;width:0}
+button{border-radius:1px;min-height:39px;background:#081017a8;border:1px solid #d8e9ed4f;letter-spacing:1.6px}
+header button{display:grid;place-content:center;width:42px;height:42px;background:#0b121886;border:1px solid #dbeefb51;clip-path:polygon(0 0,100% 0,100% 75%,75% 100%,0 100%);padding:0}
+svg{width:21px;height:21px}
+#watch{bottom:1%;left:0;transform:none;padding:4px 7px 4px 9px;border:0;border-left:2px solid var(--gold);background:linear-gradient(90deg,#0a1019a1,transparent);box-shadow:none;border-radius:0;text-shadow:0 2px 3px #000;color:var(--gold);font:700 9px monospace;letter-spacing:2px;text-align:left}
+#watch b{background:none;color:var(--ice);font:600 16px monospace;border:0;padding:0;margin-top:1px}
+#watch.big{background:#162023;color:white;border:5px solid #2c3437;border-radius:15px;box-shadow:0 4px 18px #0008;padding:10px 14px;left:50%;bottom:50%;text-align:center}
+#watch.big b{font-size:19px;background:#a5bb9e;color:#13211c;padding:2px 6px;margin-top:4px;text-shadow:none;border:2px solid #090e0c}
+#stick{bottom:16%;width:clamp(84px,21vh,119px);border:1px solid #f3ffff48;background:radial-gradient(transparent 51%,#0b152238 52%);box-shadow:inset 0 0 0 6px #08121d16}
+#nub{inset:29%;border:1px solid #ffffff70;background:#e3fbff29;box-shadow:0 1px 4px #0b14204f}
+#stick:before{content:"";position:absolute;top:7%;left:46%;width:7%;height:7%;border-top:2px solid #fff9;border-left:2px solid #fff9;transform:rotate(45deg)}
+#cross{height:3px;width:3px;opacity:.9}
+footer{right:0;bottom:2%}
+body:not(.field) #run{border-radius:50%;width:48px;height:48px;font-size:9px;padding:0;background:#07101d70}
+body:not(.field) #run.active{background:var(--gold)}
+body:not(.field) #use{border:1px solid #f9c98199;background:linear-gradient(120deg,#151e29df,#0b131a95);border-left:3px solid #ffbc60;color:var(--ice);clip-path:polygon(0 0,100% 0,100% 80%,94% 100%,0 100%);min-width:121px;min-height:44px}
+body:not(.field) #use:before{content:"◇";font-size:15px;color:#ffcc7d;vertical-align:-1px;margin-right:8px}
+#tip{border-radius:0}
+article{background:linear-gradient(102deg,#0b141cef,#1c2834f2);border:1px solid #d5eef52b;border-top:2px solid #ffbc60}
+h2{text-transform:uppercase;font-style:italic}
+#clean{position:fixed;right:max(18px,env(safe-area-inset-right));top:14px;opacity:.52;display:none}
+body.clean #hud{visibility:hidden}body.clean #clean{display:block}
+#boot{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 120%,#263439,#070d12 75%);display:grid;place-content:center;z-index:4;text-align:center;pointer-events:none;transition:opacity .7s}
+#boot b{font:1000 italic 5vw Arial;letter-spacing:.14em;padding:18px 0}
+#boot span{font:bold 11px monospace;color:#ffd38b;letter-spacing:4px}
+#boot progress{height:3px;width:100%;accent-color:#f2cb89;border:0}
+#turn{z-index:6}
+@media(max-height:490px){#brand{font-size:13px}#area{font-size:9px}header button{width:37px;height:37px;min-height:37px}#watch b{font-size:14px}#compass{top:2px;font-size:10px}#stick{bottom:19%}footer{max-width:34%}}

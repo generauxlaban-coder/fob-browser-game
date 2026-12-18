@@ -1,0 +1,150 @@
+import * as T from './three.module.min.js'
+const tex=new T.TextureLoader(), C=x=>new T.Color(x)
+export function texture(src,linear=false){
+ const m=tex.load(src);if(!linear)m.colorSpace=T.SRGBColorSpace
+ m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=4;return m
+}
+const common=`
+float hash(vec2 p) {
+ vec3 b=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));b+=dot(b,b.yzx+33.33);return fract((b.x+b.y)*b.z);
+}
+float val(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}`
+export function weather({scene,base,sun,sky,cam,r,s}){
+ const time={value:0},day={value:1},dusk={value:1},sunDir={value:new T.Vector3()},haze={value:C(0x849598)}
+ const moon=texture('materials/qwantani_night_puresky_sky.jpg'),morning=texture('ridge/clouds.jpg'),evening=texture('ridge/dusk.jpg')
+ const uniforms={time,day,dusk,sunDir,haze,moon:{value:moon},morning:{value:morning},evening:{value:evening}}
+ const dome=new T.Mesh(new T.SphereGeometry(205,48,28),new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
+ vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 direction;uniform sampler2D moon,morning,evening;uniform vec3 sunDir,haze;uniform float time,day,dusk;
+ void main(){
+ vec3 v=normalize(direction);float tilt=asin(v.y)*.31831;
+ float az=atan(v.x,-v.z)*.159155;
+ vec2 a=vec2(.618+az-time*.00015,clamp(.436+tilt*1.41,.502,.995));
+ vec3 cloud=texture2D(evening,a).rgb;
+ vec3 blue=texture2D(morning,a+vec2(.017,0.)).rgb;
+ vec3 stars=texture2D(moon,vec2(.39+az,.5+tilt)).rgb*vec3(.096,.17,.28);
+ vec3 C=mix(stars,pow(blue,vec3(1.44))*vec3(.91,1.,1.19),day);
+ C=mix(C,pow(cloud,vec3(1.56))*vec3(1.52,1.17,.97),dusk);
+ float l=max(dot(v,sunDir),0.);
+ C+=vec3(1.,.51,.18)*(2.35*pow(l,414.)+.19*pow(l,20.)+10.*smoothstep(.99993,1.,l))*dusk;
+ C+=vec3(1.,.96,.77)*pow(l,800.)*day*(1.-dusk);
+ C=mix(haze,C,smoothstep(-.07,.115,v.y));
+ gl_FragColor=vec4(C,1.);
+ #include <colorspace_fragment>
+ }`}))
+ dome.renderOrder=2000;scene.add(dome)
+ let env=tex.load('materials/reflection.jpg',t=>{t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;scene.environment=t})
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+ Object.assign(sun.shadow.camera,{left:-26,right:26,top:23,bottom:-23,near:1,far:124});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00032;sun.shadow.normalBias=.022
+ function update(h,mission){
+ let a=(h-6)*Math.PI/12,alt=Math.sin(a),d=T.MathUtils.smoothstep(alt,-.22,.18),e=1-T.MathUtils.smoothstep(Math.abs(alt-.09),.025,.43)
+ day.value=d;dusk.value=e;sunDir.value.set(-.071,Math.max(.207,alt*1.15),Math.cos(a)).normalize()
+ sun.position.copy(sunDir.value).multiplyScalar(65)
+ sun.color.set(0xfff1d1).lerp(C(0xffb063),e)
+ sun.intensity=.04+d*(2.3+alt*.88)+2.2*e
+ sky.color.set(0x7399ce).lerp(C(0xdbeaff),d*.72).lerp(C(0xb5c8ea),e)
+ sky.groundColor.set(0x747474).lerp(C(0xa38d7c),e)
+ sky.intensity=.33+1.61*d+.32*e
+ haze.value.set(0x213445).lerp(C(0x9badb8),d).lerp(C(0xcfb59a),e*.42)
+ scene.fog.color.copy(haze.value);scene.fog.density=mission?.012:.008
+ scene.background.copy(haze.value)
+ if(Math.abs(h-(update.last||-9))>.038||update.prevMission!==mission){r.shadowMap.needsUpdate=true;update.last=h;update.prevMission=mission}
+ }
+ // Low resolution mirror pass for building and vehicle detail. World-space reflection rays
+ // supplement the rasterized image by intersecting the individual emissive panels.
+ let rt=new T.WebGLRenderTarget(624,304,{minFilter:T.LinearMipmapLinearFilter,generateMipmaps:true})
+ rt.texture.generateMipmaps=true;rt.texture.minFilter=T.LinearMipmapLinearFilter
+ const mirror=new T.PerspectiveCamera(),mt=new T.Matrix4(),v=new T.Vector3()
+ const surf=new T.MeshStandardMaterial({map:texture('ridge/asphalt_06_diff.jpg'),normalMap:texture('ridge/asphalt_06_nor_gl.jpg',true),roughness:.74,metalness:.16,color:0xc8cbc9})
+ surf.map.repeat.set(12,10);surf.normalMap.repeat.copy(surf.map.repeat);surf.normalScale.set(.58,.58)
+ const floor=new T.Mesh(new T.PlaneGeometry(57,49),surf);floor.rotation.x=-Math.PI/2;floor.position.set(-3.5,0,2);floor.receiveShadow=true;base.add(floor)
+ const u={mirrorTex:{value:rt.texture},mVP:{value:mt},wet:{value:1},flakeTex:{value:texture('ridge/cracked_concrete_02_diff.jpg')},grit:{value:texture('ridge/hangar_concrete_floor_diff.jpg')},groundTime:time,truckHere:{value:1}}
+ surf.onBeforeCompile=sh=>{
+ Object.assign(sh.uniforms,u)
+ sh.vertexShader='varying vec3 vGround;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGround=(modelMatrix*vec4(position,1.)).xyz;')
+ sh.fragmentShader=`
+ varying vec3 vGround;uniform mat4 mVP;uniform sampler2D mirrorTex,flakeTex,grit;uniform float wet,groundTime,truckHere;
+ ${common}
+ float sdRect(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.0))+min(max(q.x,q.y),0.);}
+ float rect(vec2 p,vec2 s){return 1.-smoothstep(-.012,.012,sdRect(p,s));}
+ float shadowAt(vec2 p,vec2 b){return 1.-.83*exp(-max(sdRect(p,b),0.)*2.7);}
+ // Single bounce: ray / rectangular area emitter intersection, softened by footprint
+ vec3 lightRay(vec3 o,vec3 d,vec3 center,vec2 halfSize,vec3 emission,float spread){
+ float t=(center.z-o.z)/(d.z+.00001);
+ vec2 delta=(o+d*t-center).xy;
+ float edge=max(0.,sdRect(delta,halfSize));
+ return t<0.?vec3(0.):emission*exp(-edge/(spread*t+.008))*min(1.,5./t);
+ }
+ `+sh.fragmentShader.replace('#include <map_fragment>',`
+ #include <map_fragment>
+ vec2 xz=vGround.xz;
+ vec2 huv=xz-vec2(-14.,.4);
+ float r=length(huv);
+ vec3 cc=texture2D(flakeTex,xz*.11).rgb;
+ vec3 detail=texture2D(grit,xz*.155).rgb;
+ float grain=clamp(1.7*(detail.r+cc.g),.08,1.5);
+ float poolNoise=val(xz*.46)+.47*val(xz*1.15)+.16*val(xz*3.1)+.30*cc.g;
+ float paintwear=smoothstep(.14,.58,grain+val(xz*8.)*.28);
+ diffuseColor.rgb*=.4+cc*2.4;
+ diffuseColor.rgb=mix(diffuseColor.rgb,detail*.89,1.-smoothstep(8.3,8.34,r));
+ vec2 tile=abs(fract(xz/4.)-.5);
+ diffuseColor.rgb*=.72+.28*(1.-smoothstep(.495,.5,max(tile.x,tile.y)));
+ float white=rect(vec2(abs(huv.x)-1.17,huv.y),vec2(.29,2.25))+rect(huv,vec2(1.18,.29))+(1.-smoothstep(.085,.11,abs(r-6.1)));
+ vec2 lane=vec2(xz.x+.33*xz.y,xz.y);
+ float yellow=rect(vec2(abs(lane.x)-1.64,lane.y-13.),vec2(.055,10.));
+ yellow+=rect(vec2(lane.x,lane.y-4.),vec2(1.6,.068));
+ yellow+=rect(vec2(lane.x,lane.y-4.36),vec2(1.6,.21))*step(.51,fract(lane.x*2.-lane.y*2.));
+ yellow+=(1.-smoothstep(.05,.073,abs(r-7.7)))*step(.3,fract(atan(huv.y,huv.x)*7.6394));
+ yellow+=rect(vec2(lane.x,lane.y-10.),vec2(.071,5.))*step(.36,fract(lane.y*.37));
+ yellow+=rect(vec2(abs(lane.x)-.44*(lane.y-9.5),lane.y-10.04),vec2(.097,.54));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.64,.57),min(1.,white)*paintwear*.81);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.51,.06),min(1.,yellow)*paintwear*.94);
+ float puddle=smoothstep(.782,.964,poolNoise+detail.g*.15)*wet;
+ float grime=shadowAt(xz-vec2(0.,-4.),vec2(6.1,5.2))*shadowAt(xz-vec2(13.,-3.),vec2(4.,7.));
+ grime*=mix(1.,shadowAt(xz-vec2(11.,10.7),vec2(2.83,1.39)),truckHere);
+ grime*=.29+.71*smoothstep(.2,1.3,length(huv*vec2(.24,.44)));
+ grime*=shadowAt(xz-vec2(-4.45,2.42),vec2(1.39,.27))*shadowAt(xz-vec2(3.8,2.4),vec2(1.44,.28));
+ diffuseColor.rgb*=grime*(1.-puddle*.59);
+ `).replace('#include <opaque_fragment>',`
+ vec3 eye=normalize(cameraPosition-vGround);
+ vec3 n=normalize((vec4(normal,0.)*viewMatrix).xyz);
+ vec2 ripple=vec2(val(xz*4.+groundTime*.21),val(xz*3.6-groundTime*.24))-.5;
+ vec3 wn=normalize(mix(vec3(0.,1.,0.),n,.44-.36*puddle)+vec3(ripple.x,0.,ripple.y)*.016);
+ vec3 rd=reflect(-eye,wn);
+ vec4 projected=mVP*vec4(vGround,1.);
+ vec2 coord=.5+.5*projected.xy/projected.w+wn.xz*.18;
+ float face=pow(1.-max(dot(eye,wn),0.),3.);
+ vec3 refl=texture2D(mirrorTex,coord,2.55-1.43*puddle).rgb;
+ vec3 warm=vec3(1.,.52,.16);
+ float spread=mix(.105,.017,puddle);
+ vec3 emit=lightRay(vGround,rd,vec3(0.,2.78,2.03),vec2(1.32,.065),warm*2.,spread);
+ emit+=lightRay(vGround,rd,vec3(-6.55,5.24,2.45),vec2(.68,.16),vec3(1.6,1.83,2.),spread);
+ emit+=lightRay(vGround,rd,vec3(5.85,5.73,1.6),vec2(.22,.16),warm*2.6,spread);
+ emit+=lightRay(vGround,rd,vec3(-9.35,.16,6.93),vec2(.125,.09),vec3(2.,.3,.04),spread);
+ float strength=(.042+.38*face+.26*puddle)*wet*grime*(1.-.58*clamp(yellow+white,0.,1.));
+ outgoingLight=mix(outgoingLight,refl*1.25,strength)+emit*strength;
+ #include <opaque_fragment>
+ `)
+ }
+ let last=-1,oldCam=new T.Vector3(999,999,999),oldOri=new T.Quaternion()
+ function render(t,mission,truck,low){
+ time.value=t*.001;dome.position.copy(cam.position)
+ if(mission)return
+ u.truckHere.value=truck.visible?1:0;u.wet.value=s.dry?0:1
+ if(s.dry||cam.position.z<.8&&Math.abs(cam.position.x)<6)return
+ const changing=cam.position.distanceToSquared(oldCam)>.005||1-Math.abs(oldOri.dot(cam.quaternion))>.00003
+ const lite=low||s.lite
+ if(last>0&&t-last<(changing?(lite?165:s.quality?42:85):(low?4000:560)))return
+ last=t;oldCam.copy(cam.position);oldOri.copy(cam.quaternion)
+ let width=lite?320:s.quality?896:624
+ if(rt.width!==width)rt.setSize(width,width/2)
+ mirror.position.copy(cam.position);mirror.position.y*=-1
+ cam.getWorldDirection(v);v.y=-v.y;mirror.up.set(0,-1,0);mirror.lookAt(v.add(mirror.position));mirror.projectionMatrix.copy(cam.projectionMatrix)
+ mirror.updateMatrixWorld();mt.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+ floor.visible=false;r.setRenderTarget(rt);r.render(scene,mirror);r.setRenderTarget(null);floor.visible=true
+ }
+ return {render,update,uniforms}
+}

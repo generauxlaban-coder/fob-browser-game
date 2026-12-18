@@ -1,0 +1,128 @@
+import * as T from './three.module.min.js'
+import {GLTFLoader} from './gltf.js'
+const loader=new GLTFLoader(),cache=new Map(),{sin,cos,abs,min,max}=Math
+const clamp=(x,a=0,b=1)=>max(a,min(x,b))
+export function asset(id){
+ if(!cache.has(id))cache.set(id,loader.loadAsync('field/'+id+'.glb').then(({scene})=>{
+  const model=scene.children[0],g=model.geometry,m=model.material
+  g.computeBoundingBox();m.envMapIntensity=.39;m.normalScale.set(.76,.76);m.map.anisotropy=4
+  m.roughness=.94;m.metalness=.86
+  if(id==='pickup'){
+   // Preserve chrome, highlights, tint and tyres. Only repaint body panels.
+   m.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 panel;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanel=position;')
+    sh.fragmentShader='varying vec3 panel;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    float paint=smoothstep(.19,.52,panel.y)*smoothstep(.058,.34,diffuseColor.g);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.035,.415,.48),paint);`)
+   }
+  }
+  return model
+ }))
+ return cache.get(id)
+}
+let stain
+export function contact(parent,x,z,w,d,opacity=.63,h=.018){
+ if(!stain){
+  const c=document.createElement('canvas');c.width=c.height=128;let ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64)
+  for(let [p,a] of [[0,1],[.36,.83],[.68,.29],[1,0]])g.addColorStop(p,'rgba(0,0,0,'+a+')')
+  ctx.fillStyle=g;ctx.fillRect(0,0,128,128);stain=new T.CanvasTexture(c)
+ }
+ let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:stain,color:0x05080d,opacity,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
+ o.rotation.x=-Math.PI/2;o.position.set(x,h,z);parent.add(o);return o
+}
+// Bind the sculpt to a 16-joint skeleton in local, feet-at-zero space.
+const rigs=new Map()
+function rig(src,id){
+ const g=src.geometry,h=g.boundingBox.max.y
+ let bones=[]
+ function joint(p,x,y,z){
+  const o=new T.Bone()
+  if(p){p.add(o);o.position.set(x-p.origin.x,y-p.origin.y,z-p.origin.z)}
+  o.origin=new T.Vector3(x,y,z);o.idx=bones.length;bones.push(o);return o
+ }
+ const hip=joint(null,0,0,0),spine=joint(hip,0,h*.52,0),neck=joint(spine,0,h*.81,.003)
+ const sides=[-1,1].map(dir=>{
+  let leg=joint(hip,dir*.118,h*.49,0),knee=joint(leg,dir*.153,h*.265,.018),boot=joint(knee,dir*.17,h*.057,0)
+  let arm=joint(spine,dir*.202,h*.759,-.013),elbow=joint(arm,dir*.302,h*.603,-.014),wrist=joint(elbow,dir*.333,h*.483,.015)
+  return {dir,leg,knee,boot,arm,elbow,wrist}
+ })
+ if(!rigs.has(id)){
+  let geom=g.clone(),pos=g.attributes.position,count=pos.count,I=new Uint16Array(count*4),W=new Float32Array(count*4)
+  for(let j=0;j<count;j++){
+   let x=pos.getX(j),y=pos.getY(j)/h,ax=abs(x),{leg,knee,boot,arm,elbow,wrist}=sides[+(x>0)]
+   let ids=[hip],w=[1],blend=clamp((y-.464)/.095)
+   if(y>.785){ids=[spine,neck];let a=clamp((y-.787)/.063);w=[1-a,a]}
+   else if(ax>.195&&y>.374&&id!=='generaux'&&id!=='aircrew'&&id!=='guard'&&id!=='civ'&&id!=='marshaller'){
+    let a=clamp((ax-.188)/.072)*clamp((.811-y)/.069)*clamp((y-.374)/.047),b=clamp((.645-y)/.081),c=clamp((.495-y)/.044)
+    ids=[spine,arm,elbow,wrist];w=[1-a,a*(1-b),a*(b-c),a*c]
+   }else if(y>.46){ids=[hip,spine];w=[1-blend,blend]}
+   else{
+    let a=clamp((.46-y)/.068),b=clamp((.327-y)/.115),c=clamp((.098-y)/.064)
+    ids=[hip,leg,knee,boot];w=[1-a,a*(1-b),a*(b-c),a*c]
+   }
+   for(let i=0;i<w.length;i++){I[j*4+i]=ids[i].idx;W[j*4+i]=w[i]}
+  }
+  geom.setAttribute('skinIndex',new T.Uint16BufferAttribute(I,4))
+  geom.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4))
+  rigs.set(id,geom)
+ }
+ const m=src.material.clone()
+ m.envMapIntensity=.32;m.metalness=.51
+ m.color.multiplyScalar(id==='raven'?1.69:id==='generaux'?1.26:1.03)
+ // In the rescue mission, keep the old green civilian / amber hostile visual distinction.
+ if(id==='guard'||id==='civ'){
+  m.onBeforeCompile=sh=>{
+   sh.vertexShader='varying float shirt;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshirt=position.y;')
+   sh.fragmentShader='varying float shirt;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   if(shirt>.857&&shirt<1.536){float l=dot(diffuseColor.rgb,vec3(.25,.59,.16));diffuseColor.rgb=mix(diffuseColor.rgb,(.075+l)*${id==='guard'?'vec3(2.7,.47,.08)':'vec3(.06,2.1,.9)'},.91);}`)
+  }
+  m.customProgramCacheKey=()=>id
+ }
+ const skin=new T.SkinnedMesh(rigs.get(id),m)
+ skin.add(hip);skin.updateMatrixWorld(true);skin.bind(new T.Skeleton(bones));skin.castShadow=skin.receiveShadow=true;skin.frustumCulled=false
+ return {skin,spine,neck,hip,sides}
+}
+const heights={generaux:1.95,raven:1.886,sand:1.83,aircrew:1.81,jump:1.84,pilot:1.874,guard:1.811,civ:1.784,marshaller:1.8}
+let order=0
+export function member(parent,id,x,z,yaw=0){
+ const person=new T.Group();person.position.set(x,0,z);person.rotation.y=yaw;parent.add(person)
+ person.userData.human=true
+ const officer=id==='generaux',seed=order++*2.399
+ let body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0
+ const feet=contact(person,0,.015,.97,.76,.73,officer?.023:.014)
+ asset(id).then(src=>{
+  if(disposed)return
+  body=rig(src,id);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
+  body.skin.position.y=officer?.021:0;person.add(body.skin)
+  person.updateMatrixWorld(true)
+ })
+ person.release=()=>{disposed=true;feet.geometry.dispose();feet.material.dispose();if(body){body.skin.material.dispose();body.skin.skeleton.dispose()}}
+ person.animate=(t,dt,cam,follow=false)=>{
+  if(!body)return
+  const dx=person.position.x-prevX,dz=person.position.z-prevZ,length=Math.hypot(dx,dz)
+  prevX=person.position.x;prevZ=person.position.z
+  let walk=length>0.0001&&length<1.2?clamp(length/Math.max(.0001,dt)/1.3):0
+  stride+=(walk-stride)*clamp(dt*12);if(walk)step+=length*4.44
+  const {spine,neck,hip,sides}=body,phase=t*.001+seed
+  const angle=Math.atan2(cam.position.x-person.position.x,cam.position.z-person.position.z)-person.rotation.y
+  const bearing=Math.atan2(sin(angle),cos(angle))
+  const watch=follow||cam.position.distanceToSquared(person.position)<16&&abs(bearing)<1.45
+  neck.rotation.y=watch?clamp(bearing,-.68,.68)*.82:.14*sin(phase*.87)+.106*sin(phase*.35)
+  neck.rotation.x=(watch?clamp((heights[id]-.185-cam.position.y)*.48,-.18,.24):.032)+.023*sin(phase*1.67)
+  neck.rotation.z=.023*cos(phase*.813)
+  spine.rotation.y=.037*sin(phase*.76)+.12*stride*sin(step)+(watch?clamp(bearing,-.85,.85)*.14:0)
+  spine.rotation.x=.016*sin(phase*2.11)+.066*stride
+  spine.scale.y=1+.008*sin(phase*2.14)
+  hip.position.y=-.037*stride*Math.cos(step)**2
+  hip.rotation.z=.012*sin(phase*1.02)+.039*stride*cos(step)
+  for(let {dir,leg,knee,boot,arm,elbow} of sides){
+   let swing=sin(step)*dir*stride,flex=Math.max(0,cos(step)*dir)*stride
+   leg.rotation.x=-.448*swing-.215*flex+.024*dir*(1-stride)
+   knee.rotation.x=.665*flex+.025;boot.rotation.x=-.182*flex+.11*swing
+   arm.rotation.z=-dir*(id==='jump'?.195:.145)+.021*sin(phase*1.3)
+   arm.rotation.x=.102+.367*swing+.043*dir*cos(phase*.75)
+   elbow.rotation.x=-.29-.18*stride-.079*sin(phase*.94+dir)
+  }
+ }
+ return person
+}

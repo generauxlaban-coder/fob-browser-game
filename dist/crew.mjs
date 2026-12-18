@@ -1,0 +1,285 @@
+import {gait,cycleLength,bend} from './gait.mjs'
+import {uniform,dress} from './outfit.mjs'
+import * as T from './three.module.min.js'
+import {GLTFLoader} from './gltf.js'
+const loader=new GLTFLoader(),cache=new Map(),{sin,cos,abs,min,max}=Math
+const clamp=(x,a=0,b=1)=>max(a,min(x,b))
+export function asset(id){
+ if(!cache.has(id))cache.set(id,loader.loadAsync('field/'+id+'.glb').then(({scene})=>{
+  const model=scene.children[0],g=model.geometry,m=model.material
+  g.computeBoundingBox();m.envMapIntensity=.39;m.normalScale.set(.76,.76);m.map.anisotropy=4
+  m.roughness=.94;m.metalness=.86
+  if(id==='pickup'){
+   // Separate the tyre envelope from the suspension. Retain source-space
+   // body coordinates for the paint mask while lowering the frame and cab.
+   const v=g.attributes.position
+   g.setAttribute('stockPosition',v.clone())
+   for(let i=0;i<v.count;i++){
+    const y=v.getY(i),x=v.getX(i),z=v.getZ(i),center=z>0?.618:-.599
+    const wheel=y<.425&&abs(x)>.276&&Math.hypot(y-.209,z-center)<.217
+    if(wheel){
+     v.setXYZ(i,Math.sign(x)*(.352+(abs(x)-.372)*.655),y*.82,center+(z-center)*.685)
+    }else v.setY(i,y-.11*clamp(y/.395))
+   }
+   g.computeBoundingBox()
+   m.onBeforeCompile=sh=>{
+    sh.vertexShader='attribute vec3 stockPosition;varying vec3 panel;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanel=stockPosition;')
+    sh.fragmentShader='varying vec3 panel;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    float py=panel.y;
+    float paint=smoothstep(.395,.44,py)*(1.-smoothstep(.77,.79,py)+smoothstep(.892,.911,py));
+    paint*=1.-smoothstep(.83,.898,panel.z)*(1.-smoothstep(.658,.7,py));
+    paint*=1.-smoothstep(.797,.847,panel.z)*(1.-smoothstep(.648,.675,py));
+    float l=clamp(dot(diffuseColor.rgb,vec3(.33))*.94,.0,.65);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.235,.239)*(.387+3.8*l),paint);
+    if(panel.z>.88&&py<.695)diffuseColor.rgb*=1.42;
+    `)
+   }
+  }
+  return model
+ }))
+ return cache.get(id)
+}
+let stain
+export function contact(parent,x,z,w,d,opacity=.63,h=.018){
+ if(!stain){
+  const c=document.createElement('canvas');c.width=c.height=128;let ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64)
+  for(let [p,a] of [[0,1],[.36,.83],[.68,.29],[1,0]])g.addColorStop(p,'rgba(0,0,0,'+a+')')
+  ctx.fillStyle=g;ctx.fillRect(0,0,128,128);stain=new T.CanvasTexture(c)
+ }
+ let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:stain,color:0x05080d,opacity,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
+ o.rotation.x=-Math.PI/2;o.position.set(x,h,z);parent.add(o);return o
+}
+// Bind the sculpt to a 16-joint skeleton in local, feet-at-zero space.
+// Solve shoulder and elbow in the torso frame. The supplied models have
+// different sleeve lengths and hand positions even at the same standing height.
+function holdTrainer(side,spine,scale,kick){
+ const {arm,elbow,dir,palm}=side
+ const target=new T.Vector3(dir>0?.115:.10,dir>0?1.35:1.41,(dir>0?.296:.56)-kick*.058)
+ target.divideScalar(scale).sub(spine.position).applyQuaternion(spine.quaternion.clone().invert())
+ target.y/=spine.scale.y
+ target.sub(arm.position)
+ const upper=elbow.position.length(),lower=palm.length()
+ const d=clamp(target.length(),Math.abs(upper-lower)+.001,upper+lower-.001)
+ const axis=target.normalize(),pole=new T.Vector3(dir*.48,-1,-.35)
+ pole.addScaledVector(axis,-axis.dot(pole)).normalize()
+ const length=(upper*upper-lower*lower+d*d)/(2*d)
+ const bend=axis.clone().multiplyScalar(length).addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-length*length)))
+ arm.quaternion.setFromUnitVectors(elbow.position.clone().normalize(),bend.clone().normalize())
+ const forward=axis.multiplyScalar(d).sub(bend).normalize().applyQuaternion(arm.quaternion.clone().invert())
+ elbow.quaternion.setFromUnitVectors(palm.clone().normalize(),forward)
+}
+// Below the elbows, overlapping hip pouches and hands cannot be separated
+// by width. Weld the UV seams virtually and follow connected triangles.
+function sleeveMask(g){
+ const pos=g.attributes.position,indices=g.index.array
+ const parent=new Int32Array(pos.count),same=new Map(),limb=new Uint8Array(pos.count)
+ const root=i=>{while(parent[i]!==i)i=parent[i]=parent[parent[i]];return i}
+ for(let i=0;i<pos.count;i++){
+  const key=Math.round(pos.getX(i)*1000)*1e7+Math.round(pos.getY(i)*1000)*1000+Math.round(pos.getZ(i)*1000)
+  parent[i]=same.get(key)??i
+  same.set(key,parent[i])
+ }
+ for(let k=0;k<indices.length;k+=3){
+  const a=indices[k],b=indices[k+1],c=indices[k+2]
+  if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))>1.16)continue
+  const r=root(a)
+  parent[root(b)]=r
+  parent[root(c)]=r
+ }
+ for(let i=0;i<pos.count;i++)if(abs(pos.getX(i))>.317&&pos.getY(i)<1.16)limb[root(i)]=1
+ for(let i=0;i<pos.count;i++)limb[i]=limb[root(i)]
+ return limb
+}
+const rigs=new Map()
+function rig(src,id,staff){
+ const g=src.geometry,h=g.boundingBox.max.y
+ let bones=[]
+ function joint(p,x,y,z){
+  const o=new T.Bone()
+  if(p){p.add(o);o.position.set(x-p.origin.x,y-p.origin.y,z-p.origin.z)}
+  o.origin=new T.Vector3(x,y,z);o.idx=bones.length;bones.push(o);return o
+ }
+ const hip=joint(null,0,0,0),spine=joint(hip,0,h*.52,0),neck=joint(spine,0,h*.81,.003)
+ const sides=[-1,1].map(dir=>{
+  let leg=joint(hip,dir*.118,h*.49,0),knee=joint(leg,dir*.153,h*.265,.018),boot=joint(knee,dir*.17,h*.057,0)
+  let arm=joint(spine,dir*.202,h*.759,-.013),elbow=joint(arm,dir*.302,h*.603,-.014),wrist=joint(elbow,dir*.333,h*.483,.015)
+  const reach=id==='jump'?.436:id==='sand'?.378:.341
+  const palm=new T.Vector3(dir*reach,.868,id==='jump'?.093:.062).sub(elbow.origin)
+  return {dir,leg,knee,boot,arm,elbow,wrist,palm}
+ })
+ if(!rigs.has(id)){
+  const sleeves=['raven','sand','jump'].includes(id)?sleeveMask(g):null
+  let geom=g.clone(),pos=g.attributes.position,count=pos.count,I=new Uint16Array(count*4),W=new Float32Array(count*4)
+  for(let j=0;j<count;j++){
+   let x=pos.getX(j),y=pos.getY(j)/h,ax=abs(x),{leg,knee,boot,arm,elbow,wrist}=sides[+(x>0)]
+   let ids=[hip],w=[1],blend=clamp((y-.464)/.095)
+   if(y>.785){ids=[spine,neck];let a=clamp((y-.787)/.063);w=[1-a,a]}
+   else if(ax>.195&&y>.374&&(!sleeves||pos.getY(j)>1.16||sleeves[j])&&id!=='generaux'&&id!=='aircrew'&&id!=='guard'&&id!=='civ'&&id!=='marshaller'){
+    const edge=(id==='jump'?.29:id==='sand'?.257:.25)-.071*clamp((y-.55)/.177)
+    let a=sleeves?.[j]?1:clamp((ax-edge)/.027)*clamp((.811-y)/.069)*clamp((y-.374)/.025),b=clamp((.645-y)/.081),c=clamp((.495-y)/.044)
+    ids=[spine,arm,elbow,wrist];w=[1-a,a*(1-b),a*(b-c),a*c]
+   }else if(y>.46){ids=[hip,spine];w=[1-blend,blend]}
+   else{
+    let a=clamp((.46-y)/.068),b=clamp((.327-y)/.115),c=clamp((.098-y)/.064)
+    ids=[hip,leg,knee,boot];w=[1-a,a*(1-b),a*(b-c),a*c]
+   }
+   for(let i=0;i<w.length;i++){I[j*4+i]=ids[i].idx;W[j*4+i]=w[i]}
+  }
+  geom.setAttribute('skinIndex',new T.Uint16BufferAttribute(I,4))
+  geom.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4))
+  rigs.set(id,geom)
+ }
+ const m=src.material.clone()
+ m.envMapIntensity=.48;m.metalness=.035
+ m.color.multiplyScalar(id==='raven'?1.69:id==='generaux'?1.26:1.03)
+ uniform(m,id)
+ // Change the original navy cotton dye only. Preserve the fabric folds,
+ // skin tones and trousers when posing the model.
+ if(!staff&&id==='civ'){
+  m.onBeforeCompile=sh=>{
+   sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec3 dye=diffuseColor.rgb;
+    float fabric=smoothstep(.04,.22,(dye.b-max(dye.r,dye.g))/max(.001,dye.b));
+    diffuseColor.rgb=mix(dye,dye.b*vec3(.31,1.51,.79),fabric);
+   `)
+  }
+  m.customProgramCacheKey=()=> 'pine-polo'
+ }
+ const skin=new T.SkinnedMesh(rigs.get(id),m)
+ skin.add(hip);skin.updateMatrixWorld(true);skin.bind(new T.Skeleton(bones));skin.castShadow=skin.receiveShadow=true;skin.boundingSphere=new T.Sphere(new T.Vector3(0,.96,0),1.21);skin.frustumCulled=true
+ // A shadow pass can cache the previous skeleton for the next colour pass.
+ // The root has an identity inverse bind. Compare it to the actual pose
+ // before drawing so gear and skinned fabric always use the same transform.
+ skin.onBeforeRender=()=>{
+  const s=skin.skeleton,b=s.boneMatrices,w=hip.matrixWorld.elements
+  if(Math.abs(b[12]-w[12])+Math.abs(b[13]-w[13])+Math.abs(b[14]-w[14])>1e-5)s.update()
+ }
+ return {skin,spine,neck,hip,sides,h}
+}
+const heights={generaux:1.95,raven:1.886,sand:1.83,aircrew:1.81,jump:1.84,pilot:1.874,guard:1.811,civ:1.784,marshaller:1.8}
+let order=0
+export function member(parent,id,x,z,yaw=0,look){
+ const person=new T.Group();person.position.set(x,0,z);person.rotation.y=yaw;parent.add(person)
+ person.userData.human=true
+ const officer=id==='generaux',seed=order++*2.399
+ let body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0
+ const feet=contact(person,0,.015,.97,.76,.73,officer?.023:.014)
+ asset(id).then(src=>{
+  if(disposed)return
+  body=rig(src,id,person.userData.staff);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
+  body.kit=dress(body,id,look)
+  body.skin.position.y=officer?.021:0;person.add(body.skin)
+  person.updateMatrixWorld(true)
+ })
+ person.release=()=>{disposed=true;feet.geometry.dispose();feet.material.dispose();if(body){body.skin.material.dispose();body.skin.skeleton.dispose()}}
+ person.animate=(t,dt,cam,follow=false)=>{
+  if(!body)return
+  if(body.kit)body.kit.head.visible=body.kit.body.visible=cam.position.distanceToSquared(person.position)<144
+  if(cam.position.distanceToSquared(person.position)<110)body.skin.layers.enable(21);else body.skin.layers.disable(21)
+  const dx=person.position.x-prevX,dz=person.position.z-prevZ,length=Math.hypot(dx,dz)
+  prevX=person.position.x;prevZ=person.position.z
+  const treadmill=person.userData.pose==='treadmill',jog=treadmill||person.userData.jog
+  const walking=length>0.0001&&length<1.2
+  const {spine,neck,hip,sides}=body,phase=t*.001+seed
+  if(treadmill){
+   step=phase*8.9;stride=1
+  }else if(dt>0){
+   stride+=clamp((walking?1:0)-stride,-dt*5,dt*7)
+   if(walking)step+=length*2*Math.PI/cycleLength(jog)
+  }
+  const cycle=step/(2*Math.PI)%1
+  const legs=stride?gait(cycle,jog,heights[id]):null
+  const swingPhase=Math.cos(step-(jog?-.42:.12))
+  const {partner,speaking}=person.userData
+  const look=partner?.position||cam.position
+  const angle=Math.atan2(look.x-person.position.x,look.z-person.position.z)-person.rotation.y
+  const bearing=Math.atan2(sin(angle),cos(angle))
+  const watch=partner||follow||cam.position.distanceToSquared(person.position)<16&&abs(bearing)<1.45
+  neck.rotation.y=watch?clamp(bearing,-.68,.68)*.82:.14*sin(phase*.87)+.106*sin(phase*.35)
+  neck.rotation.x=(watch?clamp((heights[id]-.185-cam.position.y)*.48,-.18,.24):.032)+.023*sin(phase*1.67)
+  neck.rotation.z=.023*cos(phase*.813)
+  spine.rotation.y=.037*sin(phase*.76)+.12*stride*swingPhase+(watch?clamp(bearing,-.85,.85)*.14:0)
+  spine.rotation.x=.016*sin(phase*2.11)+.066*stride
+  spine.scale.y=1+.008*sin(phase*2.14)
+  hip.position.y=legs?-legs.drop*stride/body.skin.scale.y:0
+  hip.rotation.z=.012*sin(phase*1.02)*(1-stride)
+  hip.position.x=-.023*stride*sin(step)
+  const task=person.userData.pose
+  const sitting=task==='bench',squat=task==='training'?Math.pow(.5+.5*sin(phase*1.79),1.48):task==='mechanic'?.82+.04*sin(phase*1.3):0
+  hip.position.z=0
+  if(sitting){
+   hip.position.y=(.579/heights[id]-.49)*body.h
+   spine.rotation.x=.136+.052*sin(phase)
+   neck.rotation.x+=.24+.087*cos(phase*.82)
+  }else if(squat){
+   hip.position.y=-.375*squat
+   hip.position.z=-.167*squat
+   spine.rotation.x=.418*squat
+   neck.rotation.x+=task==='mechanic'?.368:-.254*squat
+  }
+  if(partner){
+   neck.rotation.x=(speaking?.05:.025)*sin(phase*5)
+   neck.rotation.y=clamp(bearing,-.77,.77)
+   spine.rotation.y=clamp(bearing,-.94,.94)*.27
+  }else if(task==='remember'){
+   neck.rotation.x=.3+.024*sin(phase)
+  }else if(task==='observe'){
+   neck.rotation.y=.24*sin(phase*.77)
+   neck.rotation.x=.06
+  }
+  for(const side of sides){
+   const {dir,leg,knee,boot,arm,elbow}=side
+   arm.rotation.y=elbow.rotation.y=elbow.rotation.z=0
+   const swing=-swingPhase*dir*stride
+   if(legs)bend(side,legs.feet[+(dir>0)],legs.drop,body.skin.scale.y,stride)
+   else{
+    leg.rotation.x=.024*dir
+    knee.rotation.x=.025;boot.rotation.x=-.025
+   }
+   arm.rotation.z=-dir*(id==='jump'?.195:.145)+.021*sin(phase*1.3)
+   arm.rotation.x=.102+.367*swing+.043*dir*cos(phase*.75)
+   elbow.rotation.x=-.29-.18*stride-.079*sin(phase*.94+dir)
+   if(jog){
+    spine.rotation.x=.17
+    arm.rotation.x=.38+.48*swing
+    elbow.rotation.x=-1.23
+   }
+   if(task==='chart'){
+    arm.rotation.x=dir===1?-.75+.12*sin(phase):.12
+    elbow.rotation.x=dir===1?-.6+.09*cos(phase):-.25
+    neck.rotation.x=.26+.07*sin(phase)
+    spine.rotation.x=.13
+   }
+   if(task==='practice'){
+    const kick=person.userData.recoil
+    spine.rotation.x=.095-.08*kick
+    spine.rotation.y=-.18
+    neck.rotation.x=.12
+    neck.rotation.y=.16
+    neck.rotation.z=.16
+    holdTrainer(side,spine,body.skin.scale.x,kick)
+   }
+   if(task==='locker'){
+    const reach=.5+.5*sin(phase*1.8+dir*1.45)
+    spine.rotation.x=.13
+    neck.rotation.x=.22+.21*sin(phase*1.8)
+    arm.rotation.x=-.32-.99*reach
+    arm.rotation.z=dir*.08
+    elbow.rotation.x=-1.3+.89*reach
+   }
+   if(speaking&&dir===1&&!sitting){
+    arm.rotation.x=-.26+.18*sin(phase*2.7)
+    elbow.rotation.x=-1.03+.22*cos(phase*3.9)
+   }
+   if(sitting){
+    leg.rotation.x=-1.449;knee.rotation.x=1.603;boot.rotation.x=-.154
+    arm.rotation.x=-.193+.073*cos(phase+dir);elbow.rotation.x=-1.195+.171*sin(phase*1.4+dir)
+   }else if(squat){
+    leg.rotation.x=-1.248*squat;knee.rotation.x=2.047*squat;boot.rotation.x=-.799*squat
+    arm.rotation.x=task==='mechanic'?-1.261+.146*sin(phase*3+dir):-1.65*squat
+    elbow.rotation.x=task==='mechanic'?-.796+.233*sin(phase*3+dir):-.284
+   }
+  }
+ }
+ return person
+}

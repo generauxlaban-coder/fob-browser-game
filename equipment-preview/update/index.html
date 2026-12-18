@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BLACKLINE | Coastal FOB</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1116;color:#eef3f5;font:16px system-ui;margin:auto;padding:4vw;max-width:1400px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #344047;padding-bottom:20px}b{letter-spacing:.18em}header a{background:#ffcd80;color:#14191b;text-decoration:none;font:bold 14px system-ui;padding:12px 17px}h1{font-size:clamp(30px,5vw,62px);letter-spacing:-.04em;margin-bottom:15px}section{display:grid;grid-template-columns:1fr 1fr;gap:16px}img{width:100%;display:block}figure{margin:0}figcaption,p{color:#b7c6cb;margin:9px 0 26px;font-size:15px;line-height:1.45}h2{font-size:21px;color:#ffcd80} @media(max-width:720px){section{display:block}}
+</style>
+<header><b>/// BLACKLINE</b><a href="../fob/">ENTER FOB ↗</a></header>
+<h1>Coastal FOB</h1>
+<h2>Operator movement · 9 seconds</h2>
+<video controls playsinline muted loop preload="metadata" style="width:100%;max-width:960px" src="stride.mp4"></video>
+<p>Three in-game uniforms on a level test floor. Rendered at 24 fps for inspection. <a style="color:#ffcd80" href="stride.mp4">Open video</a></p>
+<details><summary>Compare running poses</summary>
+<p>In the third frame, the original helmet fittings and vest moved ahead of the operator.</p>
+<figure><a href="run-before.jpg"><img src="run-before.jpg" alt="Old running cycle"></a><figcaption>Before</figcaption></figure>
+<figure><a href="run-after.jpg"><img src="run-after.jpg" alt="New running cycle"></a><figcaption>Current</figcaption></figure></details>
+<h2>Inside the FOB</h2>
+<main></main>
+<script>
+const main=document.querySelector('main')
+function group(title,...views){
+ if(title)main.append(Object.assign(document.createElement('h2'),{textContent:title}))
+ const row=main.appendChild(document.createElement(views.length===1?'div':'section'))
+ for(const [name,caption] of views){
+ const file=name.includes('.')?name:name+'.png'
+ row.insertAdjacentHTML('beforeend','<figure><a href="'+file+'"><img src="'+file+'" alt="'+caption+'"></a><figcaption>'+caption+'</figcaption></figure>')
+ }
+}
+group('', ['plaza','Headquarters plaza at dusk'])
+group('On base',['locker','Personal locker bay'],['practice','Operator at the firing line'])
+group('Locker customization',['kit','Doc · Graphite uniform and carbon vest'],['kit-change','Doc · Woodland uniform and coyote vest'])
+group('Carbine',['ready','Ready position'],['aim','Aiming through the optic'])
+group('Character materials · studio lighting',['civ-before.jpg','Before · Color spilled onto skin and trousers'],['civ-after.jpg','After · The green dye stays on the shirt'])
+group('Field menu',['menu','Landscape touch layout'])
+</script></html>

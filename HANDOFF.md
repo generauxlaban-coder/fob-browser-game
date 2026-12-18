@@ -1,0 +1,200 @@
+# BLACKLINE • Forward Base
+## Codex handoff | 17 December 2026
+
+**Start here.** This ZIP is a source transfer. The owner's latest instruction was to package the game as it stood and make no redesign. The playable tree is the complete V4 revision `ce9c0278e3b4b198455b9834e463a15aa2c10c7d`. No game file in that revision was edited for this export. Open this directory as the project root. Serve only `dist/`. That folder contains the editable source and all runtime assets.
+
+The next design direction is a **modern naval campus with glass, pale concrete and clean interiors**. The owner chose a **large overhead mission map beside compact orders** on a landscape phone. The current build still shows the older briefing. Early work on the next version is preserved separately. Read the design record below before continuing. Ask the owner for direction on major visual choices and show playable results on the phone.
+
+### Run and verify
+
+Extract the whole ZIP. From the folder containing this file, run one of the following.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+On Windows with the Python launcher, use `py -3 -m http.server 8000 --bind 127.0.0.1 --directory dist`. Open [the game](http://127.0.0.1:8000/) in a modern WebGL browser. The server serves ES modules, so use HTTP instead of opening the HTML as a file. Make sure the host serves .mjs as JavaScript. No package installation, bundler, remote CDN, database, API key or account is needed for local play. Python is only one way to serve the folder. Preserve filename case and the relative directory structure.
+
+For a phone, use a private HTTPS static preview of `dist/` in landscape. The loopback address above refers to the device opening it. For the Xbox test, pair the controller with the phone, focus the game and press a button. Try Safari if an embedded viewer has trouble exposing the gamepad. Check the actual reported frame rate under Menu → Graphics while moving, turning and entering interiors.
+
+Optional checks, from the extraction root, before making any edits:
+
+```sh
+python3 verify.py
+node test.cjs
+```
+
+Python 3.9+ and recent Node suffice. The snapshot was checked with Python 3.12 and Node 24. The first test checks the transfer manifest, module imports, asset references, glTF buffers and GLB structure. It is meant for a fresh extraction. The second runs the existing game logic and menu tests with stand-ins for rendering. It exercises 30 rescue simulations across team sizes, 11 clock checks, 18 destination selections, drone return, menus and base activities. It does not benchmark a GPU, render screenshots or test a physical controller. Several tests extract functions by source boundaries, so renaming functions can break the harness.
+
+### What is where
+
+| Path | Contents and ownership |
+|---|---|
+| `dist/index.html`, `dist/ops.css` | Entry point, HUD, landscape prompt, menus, map overlays and touch areas. Some CSS is inline. |
+| `dist/game.mjs` | Game loop, input, state, clock, rendering, navigation, range, Cedar House, simulation, tactical canvas, combat, results and awards. |
+| `dist/station.mjs`, `dist/campus.mjs` | Base geometry, captain's office, aviation logistics, buildings, interiors, furniture, static obstacles, signage and lighting. |
+| `dist/airfield.mjs`, `dist/vehicles.mjs`, `dist/crew.mjs` | Destination coordinates, zone names, props, vehicles, crew placement, skeletons, poses, routes and schedules. |
+| `dist/hub.mjs` | Interactive stations, saved kits, operator roster, activity and recovery records, staging choices, base map SVG. |
+| `dist/weather.mjs`, `dist/mirror.mjs`, `dist/material.mjs` | Daylight, sky, reflection camera, shader patches, light rays, texture library and mesh batching. |
+| `dist/three.module.min.js`, `gltf.js`, `merge.js`, `round.js` | Vendored Three.js r160 and local helper modules, all under dist. Keep together. |
+| `dist/field/`, `materials/`, `ridge/`, model folders | Characters, vehicles, props, texture sets, sky, baked ground occlusion, markings, glTF JSON, binary geometry and image files. Includes unused legacy assets. |
+| `dist/CREDITS.txt`, `dist/LICENSE` | Source attributions and Three.js licensing. Keep with the game. |
+| `.openai/hosting.json` | Original private Site association and static path. Local serving does not use this. Keep existing access private. A new deployment needs its own authorization. |
+| `work-in-progress/` | Separate draft files, fonts, materials, 26 GLB props, photo atlas and four unconnected modules. See its README. No active import from V4. |
+| `references/` | The owner's two feedback screenshots. The early FOB and middle-of-screen briefing are examples of what needs improvement. |
+| `history/` | All five saved source revisions. Repeated files share bytes with the root and other revisions. Restore from a pristine extraction. |
+| `verify.py`, `SHA256SUMS`, `test.cjs` | Export validation, SHA-256 manifest and the original game tests. |
+
+To reconstruct an earlier revision, run `python3 history/restore.py` to list hashes, then for example `python3 history/restore.py 8e1fcbb ../blackline-previous`. Choose a new directory. This copies a complete saved tree. The oldest four are for reference. The V4 files at the root are ready to use as-is. No Git credentials, editor sessions, personal device saves or unrelated chat history are in the archive. Temporary authoring scripts outside the source repository are not runtime dependencies. The baked assets themselves are included.
+
+### First five minutes in V4
+
+1. Spawn at HQ Plaza. Open **Wait → Golden Hour** for 17:34. The wrist display and both command clocks should agree. Walk through command to meet Captain Generaux. He and the parked truck are on duty from 07:00 to 12:00 and from 13:00 to 19:00, excluding the end times.
+2. Use **Menu → Base Map** or the contextual Base Map button away from a station. Walk, choose a numbered destination, or fly the drone and land back at the previous position. The whole connected base is about 132 × 108 metres.
+3. Visit the mess hall for dinner and check the 20-minute time advance. Try a hand of cards. Visit Lockers, change an operator's kit, select the opening tool at Armory and start a Range drill. Hit five plates in ten shots. The dial, kit, best score and records share the browser save.
+4. Open **Deploy** or use the briefing room. Choose 1–12 operators, standard or hardcore, then **Plan Mission**. Start with standard and six. Tap an operator, draw a route to the green H and back to the gold south gate, then launch. Other operators need their own orders. Move close to the civilian with a clear line of sight, then escort them through the middle of the exit. Inspect the after-action report.
+5. Repeat in first person, try a different operator, check Awards and return to the captain to collect available coins. Check the memorial and clinic after losses or injuries.
+
+### Controls in the shipped build
+
+**Touch.** Left virtual stick moves. Drag the view to look. Run/Sprint toggles. The contextual button opens the nearest activity, lands the drone, reloads or opens Base Map. The watch enlarges. The header offers time, awards and menu. On mission, use Map, OP +, the rifle/stun toggle, NV, ADS and Fire. Command view selects operators by tapping, draws paths by dragging and enters first person by double-tapping the selected operator or using First Person. The command bar offers launch or standard pause/resume, previous/next, clear, first person and menu. The drill offers End, ADS and Fire. Dedicated touch jump and crouch buttons are missing in V4.
+
+**Default Xbox mapping and keyboard equivalents.** Pairing happens through the device. V4 polls the first standard Gamepad API slot. Movement or a button press switches to pad mode, which hides the stick and action footer. A pointer press restores touch mode. Menu → Controls permits reassignment of 14 logical actions and reset. It currently displays numeric button indices. Menus and tactical view reinterpret the same logical actions.
+
+| Xbox default | Keyboard / mouse | V4 action |
+|---|---|---|
+| Left stick | W A S D | Move. In overhead mode the stick controls a cursor. Use the mouse or touch to plot directly. |
+| Right stick | Drag view, left/right arrows | Look. Arrows affect yaw. |
+| LS click | Left Shift | Toggle sprint. |
+| A | Space | Jump, confirm a menu choice, or place a waypoint. |
+| B | C | Toggle crouch, close a menu, enter FPS from command, or end a range drill. |
+| X | E | Interact or reload, confirm, launch from planning, fire in a drill. |
+| Y | Y | Next living operator in FPS, clear the selected route in command mode when allowed. |
+| LB / RB | Q / F | Switch stun/rifle and fire respectively. In command mode cycle previous/next. |
+| LT / RT | Z toggles aim / F fires | Hold LT to zoom, RT fires on press. These also have hard-coded handling. |
+| View / Menu | M / Escape | Switch views or open base directory, and open or close the field menu. |
+| RS click | Z | Toggle aim. |
+| D-pad up / down | T / N | Enlarge watch / toggle night vision. |
+| D-pad left / right | [ / ] | Previous / next operator. In menus left/up and right/down change focus. |
+
+### Working scope and limits
+
+- **FOB.** All 18 stops are reachable on foot in the last collision-grid check. In directory order they are HQ Plaza, Captain's Office, Operations, Briefing Room, Memorial, Mess Hall, Barracks, Gym, Medical, Lockers, Armory, Range, Helicopter, Motor Pool, Cargo Plane, Hangar 05, Staff Lot and South Gate. The station names, coordinates and proximity actions live in separate files. Keep them synchronized.
+- **Time and life on base.** A common simulated clock drives the watch, signs, daylight, nighttime, captain and truck presence, and mealtime staffing. Rates 1×, 12× and 60× are available. NPCs idle, patrol, sit, exercise or make a maintenance gesture. Meals, coffee, cards, rest, workouts and service advance time or save results. Several are menu actions with limited animation.
+- **Team and progression.** Kestrel, Pike, Grit, Doc, Wire and West form the first six. Atlas, Reed, Cinder, Delta, North and Cole form the second six. Roles repeat as Lead, Point, Breacher, Medic, Tech and Support. Each slot saves a Graphite, Desert or Woodland model. The armory sets rifle or stun as the starting tool. Point receives an 8% movement bonus in direct control. Other specialties are mostly labels. There are 16 awards, up to 12 displayed coins, a mission history showing the latest ten entries, a loss log and an injury timer. The briefings, intelligence and deployment choices all lead to Cedar House.
+- **Current mission.** One single-floor rescue with a fixed shell, three guards and a civilian chosen from five spots. Some guard placement varies. The command map and FPS share simulation state and orders. Simple checks cover sight, target angle, detection meter, armor depletion, health, stun, lethal hits, magazine reloads, downed operators, following and extraction. Day/night changes detection range. Live hardcore locks route editing and keeps the simulation running through menus. Standard allows pausing from command. First Person can start the mission itself.
+- **Graphics.** Real-time Three.js/WebGL with textured surfaces, normal maps, dynamic sky, directional shadow map, local lights, baked occlusion, reflections from a reduced secondary camera plus analytical light intersections. The user calls this “ray tracing.” It is a hybrid effect with no full-scene hardware path tracing. Low reflections, dry pavement, dynamic resolution, shadow refresh intervals and interior visibility reduce cost. Quality targets 30 fps and Performance targets 60. The owner reported around 10 fps in an earlier reflection-heavy build. The V4 phone frame rate is unverified. The original 85 ms reflection cap was removed. Neither smoothness nor visual parity with a console title has been established.
+- **State.** Browser-local JSON under `localStorage.blackline1`, saved periodically and after actions. There is no backend, save migration UI or live mission save. Changing browser or origin starts separate storage. Preserve existing saves and add defaults when extending state. A test profile avoids damaging the owner's data.
+
+## Known issues and gaps
+
+**Observed by the owner.** The current briefing is a generic modal with a dense paragraph, cramped choices, weak hierarchy and a small landscape preview. The buildings reuse a common rectangular shell, doors, windows and repeated furniture. The old hangar rear, vehicle proportions and lighting-to-material mismatch were especially noticeable. V4 improved the hangar, staff parking and reflections, but the owner still wants much more distinctive, believable buildings and consistent surfaces. Keep the sky, sunset, lighting character and operator direction. The truck is a customized generic model. The captain is a placeholder likeness. Neither the owner's facial scan nor a recorded voice was supplied.
+
+**Code review findings to reproduce before changing anything.**
+
+| Area | Limit or risk |
+|---|---|
+| Command view | The green H is exposed immediately. Hostiles are drawn by proximity and line of sight with limited field-of-view logic. There is no true floor switching, fog-of-war memory, synchronized breach system or live chest-device transition. Paths use a small hard-coded navigation graph. Unreachable segments can be skipped with little feedback. |
+| Team control | Command mode routes work. Teammates lack autonomous combat, formation discipline and role-specific behavior. The selected operator is manually controlled in FPS and can resume old orders upon returning to command. Death and return-to-map cases need regression tests. |
+| Health and AI | Operators start each sortie at 100 health, 40 armor and 24 rounds. Armor gates hits even when its remaining amount is smaller than the hit. The guard AI is primarily a visibility meter and timer. There is no genuine arrest, surrender, panic, medic, wound or campaign persistence system yet. The clinic timer and memorial log do not restrict redeployment. |
+| Deployment | All three transport selections use the same south-gate spawn. The aircraft, LTV and drone are base features. The drone supplies a flyable overview at a fixed height. |
+| Controls | Touch and pad coverage differ. LT zoom and RT fire are separate from the remap table, which calls RB Fire. An RT reassignment can conflict. Firing is press-based. A controller connected in a slot other than zero may be ignored. Stick drift, controller reconnection, overlays and orientation changes need real device tests. |
+| Camera and movement | Dynamic and Tactical currently differ mainly by a 0.83 speed multiplier. Walking, sprint and crouch use 3.55, 6.4 and 1.9 units per second before modifiers. Jump changes eye height. Collision remains horizontal. ADS, night vision, recoil and reload are prototypes. Some state, notably reload timing and tool selection, is shared across operators. |
+| Time and UI | Standard pause is available on the map. There is no selectable 10% slowdown. Standard menus suspend simulation. Hardcore keeps running after launch while menus are open. Test controller behavior with a menu over the map. Clock progression is capped during very slow frames. |
+| Rendering | Low-end adaptive resolution can soften labels and textures. Idle throttling on severely slow hardware can make standing animations or reflection updates appear delayed. The reflection proxy omits small detail. There can be light leaks, clipping and floating props. Texture and shader startup may vary by iOS GPU. A loading fallback can reveal the scene before every asset resolves. Some loader errors are swallowed. |
+| Audio | Web Audio tones and simple stereo panning are present. There is no recorded cast, narration, room acoustics or complete directional sound mix. A pointer gesture currently initializes audio. |
+| Testing | Existing tests do not exercise every imported mesh, Safari, controller hardware or actual frame timings. They use simplified stubs and some source extraction. Test on the target device before promising performance. |
+
+## Design record for the next developer
+
+The following sections describe the intended game. Treat the latest explicit corrections as controlling. Proposed numbers and names are starting points for playtests. Unfinished mechanics are listed here so they survive the transfer.
+
+### Concept and development order
+
+BLACKLINE follows a fictional American maritime special-operations team under Navy Captain Generaux, the recurring O-6 commander. The player lives at a functional forward operating base, gathers imperfect intelligence, accepts a brief, selects a team and loadouts, plans, deploys, receives radio updates, extracts, reviews a detailed after-action report and returns to a base that reflects the consequences. Campaign and sandbox are both intended. Establish and optimize single-player first. Multiplayer is a later goal.
+
+Use Door Kickers as a reference for overhead planning, Ready or Not for atmosphere and accountability, Warzone for responsive first-person movement and loadout depth, DMZ for readable suspicion feedback and the tense residential encounters of MW2019 for mood. The art target is grounded high-end realism, with modern AAA material quality and lighting. Design original environments, dialogue, characters, UI artwork and animations. Preserve the shared-world premise. A mission must be completable overhead, entirely in FPS or by freely switching between them.
+
+**Current priority from the owner:** perfect the base first and use it as the quality standard for mission maps. Keep roughly the current scale. Once development resumes, show the owner concrete options at major design decisions. Do not replace working systems or count concept imagery as a playable upgrade. The current request stops at transfer.
+
+### FOB and visual direction
+
+1. Keep a coherent command and administrative district with an office, briefing room, operations/intelligence, an outdoor memorial and a dedicated, marked staff parking lot. Separate travel, living, medical, stores, training, motor pool, logistics and flight-line activity in ways that make sense on foot. Separate noisy aviation traffic from living and medical areas. Only one LTV, one helicopter and one cargo plane are planned for staging. Preserve the functional rear hangar and its service side.
+2. Build a new-looking naval campus. Use clear glazing, structural frames, pale concrete, plausible roof spans, visible entrances and clean, functional interiors. Give each building a floor plan, footprint, silhouette, lighting and details suited to its role. Make the backs, sides, roofs and service spaces hold up to a walk-around. Keep texture scale consistent across the base and eventual missions, including furniture, equipment, trim and surfaces viewed up close. Avoid boxy characters and repeating the same room with different signs.
+3. Mess hall — large vaulted dining volume with real skylight openings and daylight, visible structure, kitchen, galley line, serving stations, dining, occupied tables and time-dependent menus. Meals, coffee, cards and conversations should feel like part of a working base.
+4. Medical — hospitality/reception desk, check-in, waiting, triage, consulting and treatment space, recovery beds, supplies and staffed circulation. Show convalescence and return-to-duty progress.
+5. Barracks — sectioned bunk rooms, personal lockers and belongings, showers and washrooms, dayroom, rest and off-duty activities. Beds, photos and possessions should respond to losses. Ideas include a guitar, football, cards, birthdays and leave conversations.
+6. Gym — real workout zones, exercise stations, free weights, strength and cardio equipment, clear walkways and exercising teammates. Keep the practice range and its scored drills distinct.
+7. Intelligence — analysts standing around a physical map, separate offices, varied workstations, a router/server room, civilian linguists and specialists. Pin photos, reports and people to a physical investigation wall. Reveal new leads and red string between photos as the campaign develops. Have the evidence change the available briefings. Avoid identical rows of monitors.
+8. Armory — distinct wall-mounted weapon silhouettes, stores, inspection tables, cases, tools and a technician who moves and works. Connect issue to personal loadouts, saved operator choices and the practice range.
+9. Daily life — staff eat, train, socialize, move around, maintain the helicopter and LTV and take shifts. Watch, in-world clocks, lighting, duty status, dialogue and meals use one time source. New activities should have meaningful effects and consequences. Keep the drone overview, direct travel and full walkability.
+
+### Captain, personal details and long-term rewards
+
+The captain's office is fixed by the creator. Its core layout stays recognizable across saves. Campaign events can alter the photographs, awards, records, classified folders and memorial details. The captain may be absent. Keep a duty-desk alternative so progression never depends on his schedule. Use the office for private briefings, mission outcomes, assignments, promotions, commendations, challenge coins, records of fallen operators, special missions and eventual retirement or service history.
+
+Personal touches should be subtle. Include Oklahoma, a Bible, a non-playable digital piano, supplied framed photos and furniture preferences when available, the original six team photo and a motorcycle reference. A future self-portrait and authorized voice for Generaux require owner-provided source material. The current captain's generic appearance is provisional.
+
+The owner's teal 2018 Chevrolet Silverado LTZ Z71 5.3L has a 7-inch lift, 26×14 wheels and 35×13.5R26 tires. Preserve recognizable proportions, paint, stance and wheels. It belongs straight in the reserved staff lot while the captain is present. Never stage it sideways at the office entrance. Dedicated vehicle reference photos would help with an exact model.
+
+Keep grindable mission-specific, career and secret achievements. Examples include designated single-operator wins, stealth, nonlethal completions, no fatalities, all preplanned, FPS-only, original six, time trials, night, hardcore and larger teams. Current awards include Nice Truck, Sooner State and Wrong Office. Further ideas include Original Photograph, reputation, classified assignments, service decorations, promotions and weapon mastery skins such as gold, platinum and diamond.
+
+### Briefing, command, switching and user interface
+
+- The current screenshot in references/briefing-feedback.jpeg captures the chief UI complaint. Replace that layout only when development resumes. Prioritize a large, legible, accurate overhead mission map alongside a compact orders panel. Make objective, staging, team count, difficulty and primary action immediately readable. Keep controls usable in the shallow landscape frame, including phone cutouts and the home indicator. Favor an original professional tactical identity and explicit focus/pressed states. Avoid long tutorial paragraphs in mission selection.
+- Unlimited preplanning before launch. Choose the team, per-person loadouts, spawn positions, routes, facing, wait conditions, assignments, door actions and synchronized A/B/C go-codes. Tap to select, drag to route, hold-drag to face, tap waypoints for actions, double-tap an operator to enter FPS, pinch to zoom, two fingers to pan, select floor and pause as allowed. Use walls, windows, lighting and current sight to reveal or conceal contacts, civilians and captives. Do not expose omniscient enemy positions.
+- Select any living operator instantly. Keep the same simulation, injuries, ammunition, AI positions and team orders across views. A preferred visual transition pulls back from the overhead map to reveal it as the selected operator's chest-mounted phone, then looks up into first person. Reverse it on return. Aim for roughly 0.65 seconds with an instant combat option. Satellite descent, helmet-camera takeover and a goggle overlay were alternatives. Do not let an effect delay control.
+- Tactical time decision D means offer three settings. A freezes time in command, B runs at 10% speed and C runs normally with manual pause. C is the intended default. Hardcore forces real time after launch, no pausing, and the team follows only its preplanned route. Standard should allow pausing at any point.
+- Phone-first landscape play with simultaneous touch and Bluetooth Xbox support. Hide virtual controls on controller activity, restore on a touch, avoid jitter from stick noise, offer remapping and preserve settings. The horizontal FOV target is 80–120°. A previous design proposal used 105°. V4 starts at 98°.
+
+### Intended controls and movement
+
+The desired controller layout differs from today's bindings. Retain a familiar shooter layout and the owner's explicit LS choice. Y is free of armor application.
+
+| Xbox input | Intended behavior |
+|---|---|
+| LS / RS | Move in any direction and look. LS click sprints, double-click tactical sprints. |
+| LT / RT | Aim down sights / fire. |
+| A | Jump, mantle or pull up as context requires. |
+| B | Crouch or slide, hold for prone or dive according to movement. |
+| X | Reload or context interaction. |
+| Y | Tap to switch weapons, hold for the squad command wheel. |
+| LB / RB | Tactical / lethal equipment. |
+| D-pad up / down / left / right | Ping / inventory / fire selector / specialist equipment. |
+| View / Menu | Tactical overhead / pause or live menu as difficulty allows. |
+
+Keep both movement presets switchable for comparison until the owner has tested both and decided whether to drop one. **Dynamic** aims for about 90% of the fast reference feel, immediate slide cancellation, quick strafing, responsive diving and moderate equipment penalties. **Tactical** aims halfway between fast and deliberate, with more recovery and greater dependence on equipment weight. Neither is tuned to those targets yet. Support 360° sprinting, strafing, slide cancellation, jumping, crawling, diving, prone, crouching, mounting, peeking, opening and kicking doors. Ordinary movement should not burn stamina. Tactical sprint consumes it. A roughly four-second burst and 0.5 m/s boost were exploratory tuning values.
+
+Prioritize high-quality first-person animation with matching third-person state. Vary reloads with occasional imperfect handling. Rare jams are a hardcore possibility. Keep ordinary door opening responsive without a compulsory hand sequence. Distinguish low and high mantles over windows, counters and ledges from a jump, grab and pull-up onto something climbable. Include reviving, dragging and specialist interactions. A human breacher should see the unlock action and progress while a teammate sees the third-person performance. A point man cannot suddenly perform the specialist unlock.
+
+### Squad, injury, equipment and perks
+
+- Default six operators, adjustable to twelve. A larger deployment may lower rewards. Provide two leads for a two-element twelve-person team. Keep the lead behind the point man with FOB comms, encounter updates and command responsibilities. Make everyone customizable.
+- Point man has wider command vision, faster movement and innate fast hands. Proposed targets are 135° versus 100° vision, 108% movement, 115% reload and equipment handling speed, and 125% switch speed. Breacher has charges, ram, snake camera and picking kit. Medic restores teammates' health only. Tech has sensors, heartbeat detection, reconnaissance drone and specialist electronics. Support is the sixth role.
+- **No mission lockouts.** Losing a specialist or leaving one behind must leave a viable path. Check alternate access, recoverable equipment, reachable objectives and extraction after losses when generating maps. A team without a medic may stabilize or extract casualties without recovering health.
+- Initial armor wears down permanently during a sortie. No replating or passive regeneration. Only the medic can restore another operator's health, never their own. Support realistic hit locations, bleeding, incapacitation, rescue, limb effects and lethal damage. Death removes the operator for that mission. Hardcore campaign has permanent death. Difficulty and friendly fire are configurable, with friendly fire on by default at higher settings.
+- Loadout goals include assault rifles, SMGs, precision rifles, pistols, launchers, melee, lethals, tacticals, attachments, optics, muzzle devices and progression. Heavy weapons slow handling and movement. Suppressor size, weapon and ammunition affect the sound enemies hear. Suppressors are valuable but do not guarantee silence. Throwing knives are intended as silent lethal equipment.
+- Three perk categories were proposed. Preserve original game-specific naming. Treat the following as working names pending final tuning. Do not let a perk override armor or healing rules.
+
+| Slot | Proposed names | Intended themes |
+|---|---|---|
+| Mobility | Sleightwork, Second Wind, Featherstep, Fluid Motion, Trailblazer, Snap Ready, Momentum, Conditioning | Handling, sprint endurance, reduced gear penalties and transitions. |
+| Survivability | Tempered Nerves, Blastguard, Steady Pulse, Dual Arsenal, Resourceful, Pain Threshold, Armorer, Refuse to Fall | Flash/stun resistance, blast resilience, steadiness, carrying options and injury response. |
+| Awareness | Sixth Sense, Trace Reader, Low Signature, Soft Sole, Systems Expert, Dark Adaptation, Extra Capacity, Neural Link | Directional warnings, tracking, electronic signature, quieter movement, equipment recognition, low light, capacity and squad information. |
+
+### Encounters, missions, sound and graphics
+
+- Individual awareness states should include relaxed, suspicious, concerned, alerted, engaged, panicked, demoralized and surrendered. Use a readable directional suspicion indicator in FPS. Model vision through windows, darkness, partial cover, sound upstairs/downstairs, commotion and nearby gunfire from either side. An unsuspecting person may leave a weapon on a counter. A hostage guard is likely already armed and vigilant. People can investigate, prepare, retreat, hide, resist, genuinely surrender or rarely fake it based on personality, fear, injuries, isolation and remaining allies.
+- Support arrest, restraint and nonlethal outcomes. The after-action report should record arrests, civilian injuries, friendly fire, detection, casualties and shots against anyone surrendering or already surrendered. Captives may be standing, prone, kneeling, tied, hooded or held at gunpoint. Innocents may freeze, flinch, run or panic. Rare changes of intent should arise from context, including a seemingly harmless person taking a dropped weapon. Keep surprises rare, varied and fair.
+- Furniture, counters and appliances provide meaningful cover for everyone. Allow broken glass, shots through windows and bouncing flash grenades. Optional breaker boxes change visibility and cause suspicion, investigation or flashlight use. Day/night, interior darkness, streetlights, weapon lights and night vision affect both sides. Light can reveal a player. Weather and rain should affect hearing and presentation where affordable.
+- “OmniSound” means listener-relative spatial audio that rotates with the camera. A shot on the left moves to the front as the player turns toward it. Give rooms, floors, doors, footsteps, gear, voices, rain, radio distortion and muffled speech distinct acoustics. Include post-blast ringing with gradual recovery, heartbeat after damage, hostage reactions and varied context-sensitive dialogue. Avoid looping the same lines. No voice pack ships in V4.
+- Future mission families include hostage rescue, timed explosives, clearing, live high-value capture, rescuing a downed teammate, intelligence recovery, securing objectives, VIP protection, civilian evacuation, escape and mixed objectives. Vary occupants and captives on every playthrough. Support authored multi-story environments, random layouts, sandbox generation and flight or ground insertion with genuine consequences.
+- Proposed environments include Suburban Residence, The Compound, High Rise, Blackwater offshore platform, Dry Dock, Night Shift hospital, Terminal airport, Crossroads neighborhood, Frostline lodge, Embassy, The Freighter and Underground facility. These are ideas. Cedar House is the only shipped mission.
+- Preserve the convincing sky, reflections and shadows the owner liked. Reduce exaggerated mirror-like pavement where it clashes with material quality. Prioritize believable scale, well-textured surfaces, contact shadows, light that fits the space, detailed people, clear silhouettes and consistent assets. Aim for stable 30–60 fps on the target iPhone Pro Max in both views. Measure actual frame pacing and thermal behavior before raising costs. Update baked shadows, masks and reflections whenever geometry moves.
+
+## Suggested continuation when authorized
+
+1. Open the unmodified build, check the ZIP, run tests and record an iPhone baseline. Walk the whole base at several times. Compare the supplied screenshots and capture the actual current view.
+2. Review the owner's two latest visual choices. Establish one production-quality facility from exterior to interior and a phone-scale briefing, then solicit feedback before spreading the design. Keep V4 recoverable. Connect the work-in-progress modules deliberately in a development copy.
+3. Validate the functional paths, NPC jobs, progression and floor plans, including after-hours interactions. Keep doors, collision, map labels, streaming, lighting and interaction radii consistent. Retest the rear elevations and drone view.
+4. Finish the FOB as the visual benchmark before expanding mission content, advanced movement, loadouts, campaign AI, sound and multiplayer. Keep a clear distinction between what the player can actually do and what remains a design goal.

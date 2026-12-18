@@ -1,0 +1,119 @@
+import {fixture} from './fixtures.mjs'
+import {board} from './dossier.mjs'
+import {chart} from './charts.mjs'
+
+export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,steel,dark,blue,hot,cool,white,table,screen,seat,rb}){
+ const ops=name==='Operations',side=ops?-1:1
+ const stone=mat('smooth_concrete_floor',0xf5f3ef,.73)
+ stone.color.multiplyScalar(1.75)
+ const oak=mat('oak_veneer_01',0xeac596,.56)
+ const pane=new T.MeshStandardMaterial({transparent:true,depthWrite:false,opacity:.27,color:0x77a6b7,roughness:.18,metalness:.45})
+ const glaze=(...args)=>{B(pane,...args).castShadow=false}
+ function shell(){
+  rb(stone,x,1.83,rear,w,3.66,.26)
+  for(const j of [-1,1]){
+   const mid=x+j*3.54
+   rb(stone,x+j*w/2,1.83,z,.26,3.66,d)
+   rb(stone,mid,.35,face,4.62,.7,.28)
+   B(blue,mid,3.1,face,4.62,1.13,.24)
+   B(stone,x+j*5.42,1.83,face,.86,3.66,.33)
+   B(dark,x+j*1.27,1.83,face,.14,3.66,.4)
+   glaze(x+j*3.15,1.62,face,3.74,1.84,.016)
+   B(dark,mid,.73,face,4.63,.08,.42)
+   for(let k=0;k<4;k++)B(steel,x+j*(1.3+k*1.23),1.62,face,.065,1.86,.15)
+   for(let k=0;k<(ops?9:5);k++){
+    const xx=x+j*(4.89-.26*k)
+    B(oak,xx,1.63,face+.21,.06,1.78,.28).rotation.y=j*.44
+   }
+   for(let k=0;k<4;k++)B(dark,x+j*(1.5+k*1.22),1.82,rear-.136,.015,3.64,.02)
+   B(steel,x+j*5.6,1.81,rear-.23,.09,3.6,.11)
+   B(dark,x+j*5.66,3.96,z,.1,.25,d+.4)
+  }
+  B(blue,x,3.1,face,2.46,1.13,.24)
+  B(hot,x,2.54,face+.16,2.4,.037,.065)
+  mark(name.toUpperCase(),x,3.05,face+.136,3.19,.31,'#19292c','#ffefd4')
+  mark(id,x+side*5.4,3.04,face+.182,.59,.44)
+  B(stone,x,3.76,z,w+.34,.22,d+.3)
+  B(dark,x,3.9,z,w+.36,.07,d+.31)
+  // Raised acoustic plant screen above the lecture room, two air handlers above signals.
+  for(const j of ops?[-1,1]:[0]){
+   const u=x+j*2.19,v=rear+2.29,len=ops?2.47:6.4
+   B(blue,u,4.39,v,len,.94,2.32)
+   for(let k=0;k<8;k++)for(const sign of [-1,1])
+    B(steel,u,4.04+k*.102,v+sign*1.19,len,.036,.105).rotation.x=sign*.36
+   for(const sign of [-1,1])B(stone,u+sign*len*.5,4.42,v,.13,1.05,2.5)
+  }
+ }
+ function interior(room){
+  const texture=new T.CanvasTexture(chart())
+  texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
+  const display=new T.MeshBasicMaterial({map:texture})
+  if(ops){
+   const refresh=board({T,put,B,dark,steel,hot,s})
+   // Offset the plotting table to leave a clear approach to the evidence board.
+   table(x-1.75,-4.32,2.95,1.84,dark,.92)
+   put(new T.PlaneGeometry(2.78,1.67),display,x-1.75,.963,-4.32).rotation.x=-Math.PI/2
+   for(const j of [-1,1])B(steel,x-1.75,.963,-4.32+j*.9,2.95,.033,.05)
+   // Glazed communications suite with an open return facing the work floor.
+   const u=x+3.02
+   barrier(u,-7.7,.1,3.1)
+   glaze(u,1.79,-7.7,.018,3.46,3.1)
+   for(const v of [-9.18,-7.64,-6.14])B(dark,u,1.8,v,.085,3.59,.085)
+   for(const y of [.13,1.21,2.53])B(steel,u,y,-7.67,.09,.061,3.09)
+   rb(blue,u+1.34,1.82,-4.9,2.76,3.64,.15)
+   mark('SIGNALS',u+1.35,2.28,-4.81,1.77,.23)
+   for(let j=0;j<3;j++){
+    const a=u+.54+j*.79
+    rb(dark,a,1.19,-8.55,.74,2.35,.92)
+    for(let k=0;k<14;k++){
+     B(steel,a,.22+k*.142,-8.07,.65,.107,.05)
+     B(dark,a-.05,.22+k*.142,-8.035,.42,.073,.03)
+     B(k%5?cool:hot,a+.23,.22+k*.142,-8.03,.043,.027,.036)
+    }
+   }
+   table(x+3.66,-2.73,3.2,1.02,oak)
+   screen(x+3.05,-2.9,1.26);screen(x+4.38,-2.9,.91)
+   seat(x+3.18,-1.88)
+   for(let j=0;j<5;j++)B(white,x+4.58,.847+.006*j,-2.53,.3,.005,.24).rotation.y=.13*j
+   table(x-4.4,-7.83,2.17,.86,oak);screen(x-4.46,-7.96)
+   seat(x-4.37,-7.1)
+   fixture(room,'plastic_thermos',x-2.97,.97,-3.6,.085)
+   fixture(room,'clipboard',x-1,.97,-4.73,.24,.2)
+   fixture(room,'stationery_supplies',x+2.32,.831,-2.68,.26)
+   fixture(room,'drawer_cabinet',x-5.23,.036,-5.32,.67,Math.PI/2)
+   barrier(x-5.23,-5.32,.74,.72)
+   // Enclose the translation desk while keeping the evidence wall accessible.
+   barrier(x-4.95,-6.39,1.5,.09)
+   glaze(x-4.95,1.8,-6.39,1.5,3.53,.025)
+   for(const a of [x-5.69,x-4.21])B(steel,a,1.8,-6.39,.055,3.53,.06)
+   B(blue,x-4.95,1.56,-6.39,1.5,.36,.05)
+   mark('LINGUIST',x-4.95,1.56,-6.355,1.15,.147)
+   return refresh
+  }
+  // Acoustic wall around the projection surface. Keep the aisle clear for twelve seats.
+  for(const j of [-1,1])for(let k=0;k<15;k++)
+   B(oak,x+j*(2.59+k*.21),1.81,rear+.21,.096,3.6,.13)
+  B(dark,x,1.89,rear+.24,5.15,3.12,.19)
+  put(new T.PlaneGeometry(4.89,2.94),display,x,1.89,rear+.343)
+  rb(blue,x-3.89,.58,-7.18,.98,1.16,.76)
+  B(oak,x-3.89,1.18,-7.18,1.09,.074,.86)
+  fixture(room,'classic_laptop',x-3.87,1.22,-7.14,.48,Math.PI)
+  for(const j of [-1,1]){
+   for(let k=0;k<3;k++){
+    const a=x+j*2.45,b=-5.46+1.79*k
+    table(a,b,3.32,.66,oak)
+    for(const n of [-1,1]){
+     seat(a+n*.79,b+.64)
+     B(dark,a+n*.79,.84,b,.43,.022,.31)
+     B(white,a+n*.79,.854,b,.37,.009,.27)
+     B(steel,a+n*.79+.2,.865,b,.016,.016,.21)
+    }
+   }
+   for(let k=0;k<8;k++)B(blue,x+j*5.65,1.83,rear+1+k*1.18,.12,2.81,1.07)
+  }
+  B(white,x,3.23,-2.6,.72,.23,.53)
+  B(dark,x,3.42,-2.6,.1,.23,.1)
+  B(cool,x,3.21,-2.88,.15,.1,.04)
+ }
+ return {shell,interior}
+}

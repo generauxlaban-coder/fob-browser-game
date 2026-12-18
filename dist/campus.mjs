@@ -1,0 +1,237 @@
+import {plaza} from './plaza.mjs'
+import {honorsGarden} from './service.mjs'
+import {motorPool} from './logistics.mjs'
+import {trainingWing} from './training.mjs'
+import {quarters} from './quarters.mjs'
+import {galley} from './galley.mjs'
+import {adminWing} from './admin.mjs'
+// Room centres, spans and signs share the same coordinate system as navigation.
+export const rooms=[
+ ['Operations',-12.2,-3.9,11.7,11,'02'],
+ ['Briefing',12.2,-3.9,11.7,11,'03'],
+ ['Armory',27,-28,12,12,'06'],
+ ['Lockers',40,-28,12,12,'07'],
+ ['Barracks',43,-4,14,14,'08'],
+ ['Gym',57,-4,11.8,14,'09'],
+ ['Mess hall',40,18,18,14,'10'],
+ ['Medical',20,18,13,12,'11'],
+ ['Motor pool',-42,19,19,12,'12']
+]
+export function buildCampus({s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
+ const pi=Math.PI,inside=[],posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
+ const rug=mat('@denim_fabric',0x545d5b),linen=mat('@denim_fabric',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
+ const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
+ function mark(text,x,y,z,width,height,bg='#19292c',fg='#f8d795',ang=0){
+  const o=decal(text,x,y,z,width,height,fg,bg,ang)
+  o.material.opacity=.98;return o
+ }
+ function lamp(x,y,z,warm=true){
+  B(dark,x,y,z,.87,.115,.25);B(warm?hot:cool,x,y-.052,z+.051,.73,.042,.19)
+  flare(x,y-.09,z+.16,2.67,1.08,warm?0xffac61:0xa4d6ff,.5)
+ }
+ function table(x,z,w,d,m=wood,h=.79){
+  rb(m,x,h,z,w,.075,d)
+  for(let i of [-1,1])for(let j of [-1,1])B(dark,x+i*(w*.5-.103),h/2,z+j*(d*.5-.104),.061,h,.061)
+ }
+ function bench(x,z,w){table(x,z,w,.38,wood,.445)}
+ function seat(x,z){
+  rb(blue,x,.462,z,.47,.091,.48);B(blue,x,.753,z+.21,.46,.54,.058).rotation.x=.1
+  for(let i of [-1,1])for(let j of [-1,1])B(dark,x+i*.18,.208,z+j*.172,.04,.42,.04)
+ }
+ function screen(x,z,w=1.04,y=1.23){
+  B(dark,x,y,z,w,w*.55,.067);B(glass,x,y,z+.036,w*.963,w*.505,.012)
+  B(steel,x,y-w*.33,z,.069,.24,.066);B(steel,x,y-w*.4,z,.33,.032,.22)
+  for(let j=0;j<4;j++)B(j?cool:hot,x-w*.16,y+w*(.14-.057*j),z+.047,w*(.27-.025*j),.009,.004)
+ }
+ const roomUpdates=[]
+ let refreshBoard,refreshMeal
+ for(const [name,x,z,w,d,id]of rooms){
+  select(shell)
+  const c=name==='Motor pool',cmd=x===12.2||x===-12.2,face=z+d*.5,rear=z-d*.5,h=3.69
+  const garage=c&&motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,clad,roof,yellow,white,put,barrier,prop})
+  const wing=cmd&&adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,steel,dark,blue,hot,cool,white,table,screen,seat,rb})
+  const mess=name==='Mess hall'&&galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,blue,white,roof,soot})
+  const quiet=(name==='Medical'||name==='Barracks')&&quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen})
+  const training=['Armory','Lockers','Gym'].includes(name)&&trainingWing({base,s,batch,T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench,red,glass,wood,group})
+  if(training)training.shell()
+  else if(quiet)quiet.shell()
+  else if(mess)mess.shell()
+  else if(wing)wing.shell()
+  else if(garage)garage.shell()
+  const room=group(0,0,0,base);inside.push({room,x,z,w,d})
+  select(room)
+  if(!mess&&!training&&!garage){
+  if(!quiet)B(rug,x,.016,z,w,.036,d)
+  B(plaster,x,h-.084,z,w,.13,d)
+  for(let side of [-1,1]){
+   B(dark,x+side*(w*.5-.16),.153,z,.063,.24,d)
+   B(dark,x+side*(w*.5-.16),h-.26,z,.065,.145,d)
+   for(let k of [-.27,.02,.31]){
+    B(steel,x+side*w*.231,h-.214,z+k*d,.38,.127,1.95)
+    B(cool,x+side*w*.231,h-.285,z+k*d,.289,.033,1.81)
+   }
+  }
+  }
+  if(wing){
+   const refresh=wing.interior(room)
+   if(refresh)refreshBoard=refresh
+  }else if(mess){
+   refreshMeal=mess.interior(room)
+   for(let i of [-1,1])for(let j of [0,1,2]){
+    let a=x+i*4.54,b=z-2.1+j*3.36
+    table(a,b,4.65,1.013)
+    for(let k=0;k<4;k++){
+     let sx=a-1.5+k,sz=b+(k%2?.218:-.218)
+     B(steel,sx,.844,sz,.368,.024,.249); B(linen,sx,.862,sz,.212,.024,.148)
+     rod(white,[sx+.218,.843,sz],[sx+.218,.963,sz],.046,.052,10)
+    }
+   }
+   rb(steel,x,.535,rear+2.62,13.3,1.06,1.15)
+   for(let j=-2;j<=2;j++){
+    let a=x+j*1.55;B(dark,a,1.074,rear+2.66,1.38,.056,.78)
+    B(steel,a-.69,1.25,rear+2.94,.043,.41,.042)
+    B(steel,a,1.108,rear+2.71,1.24,.059,.466)
+    B(hot,a,1.451,rear+2.941,1.51,.046,.117)
+   }
+   for(let j of [-1,1]){
+    let a=x+6.77*j
+    rb(steel,a,1.211,rear+.83,1.44,2.33,1.014)
+    barrier(a,rear+1.39,1.28,.148)
+    for(let i of [-1,1]){
+     B(dark,a+.303*i,1.36,rear+1.351,.572,1.642,.058)
+     B(glass,a+.303*i,1.36,rear+1.39,.497,1.53,.036)
+     B(steel,a+.096*i,1.292,rear+1.44,.042,.564,.055)
+    }
+    B(blue,a,.356,rear+1.362,1.334,.181,.067)
+   }
+  }else if(training){
+   training.interior(room)
+  }else if(quiet){
+   roomUpdates.push(quiet.interior(room))
+  }else if(garage){
+   roomUpdates.push(garage.interior(room))
+  }
+  batch(room)
+ }
+ select(always)
+ plaza({T,B,barrier,mat,put,rod,steel,dark,hot,wood,cement})
+ // Staff parking, memorial garden, sheltered firing line and walkway.
+ for(let i=0;i<4;i++)B(white,23.25+i*3.5,.019,-4,.078,.025,7.56)
+ for(let i=0;i<3;i++){B(cement,25+3.5*i,.12,-7.51,2.36,.24,.29);B(yellow,25+3.5*i,.248,-7.51,2.36,.027,.29)}
+ for(let x of [23.47,26.52])B(steel,x,.867,-8.1,.068,1.72,.072)
+ B(blue,25,1.654,-8.1,3.39,.72,.17)
+ mark('RESERVED    /    CO',25,1.67,-7.99,2.9,.31)
+ roomUpdates.push(honorsGarden({T,s,B,rb,put,mat,steel,hot,dark,rod,mark,bench}))
+ for(let j of [-1,1]){
+  rb(block,55+j*7,1.98,-35,.36,3.97,28)
+  for(let i=0;i<4;i++)B(soot,55+j*6.78,2.11,-46+i*6.97,.17,4.22,.29)
+ }
+ rb(soot,55,2.25,-49,14.5,4.5,.56)
+ B(roof,55,3.45,-24.5,14.4,.244,7.5)
+ B(blue,55,3.11,-20.75,8.22,.72,.18)
+ mark('RANGE   /   05 PLATES',55,3.14,-20.649,5.2,.42)
+ for(const v of [-21.26,-27.82]){
+  B(steel,55,3.24,v,14.21,.24,.16)
+  for(const a of [48.37,61.63])rb(dark,a,1.63,v,.22,3.26,.22)
+ }
+ for(const a of [50.5,55,59.5]){
+  B(steel,a,3.07,-24.41,.36,.11,3.8)
+  B(cool,a,3,-24.41,.23,.04,3.53)
+  B(dark,a,2.69,-27.26,1.13,.47,.13)
+  mark(a===55?'02':a<55?'01':'03',a,2.69,-27.181,.49,.28)
+ }
+ for(const a of [52,58]){
+  B(blue,a,1.11,-26,.17,2.18,2)
+  B(yellow,a,2.21,-26,.19,.068,2.03)
+ }
+ const gravel=mat('@gravelly_sand',0xc5b9a7,.95)
+ B(gravel,55,.011,-38,13.62,.023,20.68)
+ B(deck,55,.013,-24.41,13.62,.028,7.05)
+ B(yellow,55,.038,-24.27,13.23,.012,.085)
+ for(const side of [-1,1]){
+  for(const distance of [5,10,15,20]){
+   const v=-25.6-distance,a=55+side*6.74
+   B(white,a,.37,v,.12,.71,.11)
+   B(yellow,a,.83,v,.14,.19,.13)
+   mark(distance+' M',a-side*.092,1.24,v,1.51,.41,'#1c2830','#e9e7d8',-side*Math.PI/2)
+  }
+ }
+ for(const a of [50.5,55,59.5]){
+  B(dark,a,.033,-25.59,2.06,.019,2.21)
+  for(const j of [-1,1])B(white,a+j*.91,.046,-25.59,.045,.009,2.04)
+ }
+ for(let i=0;i<9;i++)B(dark,55,.32+i*.49,-48.58,13.47,.42,.31).rotation.x=-.21
+ for(let i=0;i<4;i++){
+  B(steel,55,4.27,-31-i*4.9,14.42,.18,.28)
+  B(dark,55,3.98,-31-i*4.9,13.98,.52,.14).rotation.x=.36
+ }
+ for(let x of [49,52,58,61])rb(steel,x,1.133,-26,.182,2.27,2)
+ for(let k=0;k<5;k++){
+  let x=49.8+k*2.6,z=-44+k%2*4.3
+  B(steel,x,.687,z,.087,1.37,.107)
+  const board=put(new T.CylinderGeometry(.596,.596,.093,24),white,x,1.533,z);board.rotation.x=pi/2
+  let inner=put(new T.CylinderGeometry(.357,.357,.028,24),red,x,1.533,z+.068);inner.rotation.x=pi/2
+  posts.push(inner)
+ }
+ for(let [x,z]of [[-7,9.5],[7,9.5],[-7,23],[7,23],[-28,31],[12,32],[30,6],[30,32],[48,32],[32,-17],[-23,-15],[17,-13]]){
+  B(soot,x,.29,z,.411,.58,.41);rod(dark,[x,0,z],[x,4.1,z],.081,.054);B(dark,x,4,z,.87,.12,.27)
+  lamp(x,3.94,z);barrier(x,z,.33,.33)
+ }
+ for(let [x,z,label,sub] of [[5.12,13.51,'HEADQUARTERS','← AIRFIELD     /     LIVING →'],[-23,8.7,'AIR OPERATIONS','← LIFT     /     CARGO ↑'],[29,8.32,'EAST CAMPUS','↑ TRAINING    /    MESS →'],[12,30.55,'MEDICAL','↑ CLINIC    /    MESS →']]){
+  B(dark,x,1,z,.13,2,.12);B(blue,x,1.72,z,3.44,.889,.114)
+  mark(label,x,1.88,z+.071,2.89,.281);mark(sub,x,1.52,z+.071,2.848,.174,'#162328','#e1eee7')
+  barrier(x,z,.21,.19)
+ }
+ // Covered pedestrian arcade connecting the office and admin wings.
+ const fascia=mat('smooth_concrete_floor',0xfffcf2,.76)
+ fascia.color.multiplyScalar(1.8)
+ const slat=mat('oak_veneer_01',0xdcb589,.6)
+ B(dark,0,3.755,3.18,36.75,.2,3.43)
+ B(fascia,0,3.86,4.919,36.74,.39,.18)
+ B(dark,0,4.08,4.921,36.8,.055,.24)
+ for(let j=-5;j<=5;j++)B(dark,j*3.25,3.86,5.014,.018,.39,.012)
+ for(let j of [-17,-8,-3,3,8,17]){
+  rb(fascia,j,1.83,4.59,.31,3.66,.31)
+  B(dark,j,.12,4.59,.33,.24,.33)
+  B(steel,j,3.52,3.14,.21,.25,3.29)
+ }
+ for(let i=0;i<23;i++)B(slat,0,3.59,1.94+i*.13,5.74,.12,.077)
+ B(blue,0,3.47,4.92,5.99,.91,.22)
+ B(hot,0,3.012,4.98,5.93,.024,.04)
+ decal('01',-2.27,3.48,5.039,.69,.51,'#ffca72')
+ B(steel,-1.62,3.47,5.04,.021,.58,.023)
+ decal('C O M M A N D',.56,3.48,5.039,3.56,.35,'#fff9e9')
+ for(const x of [-1.94,1.94])B(hot,x,3.514,3.12,.055,.033,2.49)
+ for(let k of [-1,1])for(let j of [0,1,2]){
+  let x=k*(4.72+j*4.881);B(hot,x,3.57,3.413,2.39,.067,.159)
+ }
+ batch(shell);batch(always,posts)
+ base.userData.range=i=>{if(i<0)posts.forEach(o=>o.material=red);else posts[i].material=hot}
+ const roomLamp=new T.PointLight(0xffe4bd,0,10)
+ base.add(roomLamp)
+ return t=>{
+  for(const refresh of roomUpdates)refresh(t,cam)
+  refreshBoard?.();refreshMeal?.()
+  let near
+  for(let a of inside){
+   let dx=Math.abs(cam.position.x-a.x),dz=Math.abs(cam.position.z-a.z)
+   a.room.visible=(cam.position.y<7||a.x===40&&a.z===18)&&dx<a.w/2+8&&dz<a.d/2+14
+   if(dx<a.w/2+1&&dz<a.d/2+3)near=a
+  }
+  if(Math.abs(cam.position.x-55)<7&&Math.abs(cam.position.z+24.5)<4&&cam.position.y<4){
+   roomLamp.position.set(cam.position.x<52?50.5:cam.position.x>58?59.5:55,2.91,-25.68)
+   roomLamp.color.setHex(0xe4f1ff)
+   roomLamp.intensity=14
+   roomLamp.distance=6
+   return
+  }
+  roomLamp.color.setHex(0xffe4bd)
+  if(cam.position.z< -14&&Math.abs(cam.position.x+6)<22){
+   roomLamp.position.set(-8.7,6.11,-30.12);roomLamp.intensity=308;roomLamp.distance=18
+   return
+  }
+  roomLamp.distance=near&&near.w>=16?14:11
+  roomLamp.intensity=near?(near.w>=16?101:59):0
+  if(near)roomLamp.position.set(near.x,3.11,near.z+.98)
+ }
+}

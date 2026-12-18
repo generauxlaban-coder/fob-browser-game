@@ -1,0 +1,184 @@
+import {trainingProps} from './training5.mjs'
+import {armoryProps} from './armory5.mjs'
+import {names} from './roster.mjs'
+import {fixture} from './fixtures.mjs'
+
+export const stations=[
+ ['TREADMILL',54.6,.55,'Endurance',20],
+ ['CYCLE',60.3,1.61,'Intervals',15],
+ ['WEIGHTS',53.47,-4.25,'Free weights',25],
+ ['CABLES',54.11,-7.64,'Cable circuit',20],
+ ['RACK',60.39,-6.27,'Strength',30],
+ ['BAG',61.36,-2.24,'Heavy bag',10]
+]
+export function lockerPosition(i){return [40+(i<6?-1:1)*5.28,-32.59+i%6*1.78]}
+export function trainingWing(api){
+ const {T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench}=api
+ const gym=name==='Gym',issue=name==='Armory',h=gym?5.1:3.69
+ const panel=mat('smooth_concrete_floor',0xf4f3ed)
+ panel.color.multiplyScalar(1.78)
+ const glass=new T.MeshStandardMaterial({transparent:true,opacity:.23,color:0x7799ab,depthWrite:false,metalness:.35,roughness:.18})
+ const pane=(...args)=>{B(glass,...args).castShadow=false}
+ const oak=mat('oak_veneer_01',0xebc39a)
+ function shell(){
+  rb(panel,x,h/2,rear,w,h,.29)
+  for(const j of [-1,1]){
+   const a=x+j*w/2,b=x+j*(w/4+.65),span=w/2-1.3
+   const sill=gym?.48:issue?2.16:1.46
+   rb(panel,b,sill/2,face,span,sill,.32)
+   B(dark,b,sill,face,span,.075,.4)
+   pane(b,(sill+2.82)/2,face,span,2.82-sill,.023)
+   for(let i=0;i<=4;i++)B(steel,x+j*(1.3+i*span/4),(sill+2.82)/2,face,.066,2.82-sill,.14)
+   B(blue,b,3.25,face,span,.9,.31)
+   B(panel,a-j*.32,1.85,face,.63,3.7,.45)
+   B(dark,x+j*1.28,1.84,face,.17,3.67,.47)
+   B(steel,a-j*.22,1.84,rear-.22,.13,3.67,.12)
+   rb(panel,a,1.85,z,.27,3.7,d)
+   if(gym){
+    pane(a,4.35,z,.024,1.3,d)
+    for(let i=0;i<=7;i++)B(steel,a,4.35,rear+i*2,.12,1.37,.076)
+    B(blue,a,4.99,z,.31,.25,d)
+   }else{
+    for(let i=0;i<4;i++)B(dark,a,1.85,rear+1.5+3*i,.285,3.7,.016)
+    B(steel,b,2.46,rear-.25,2.42,1.13,.31)
+    for(let i=0;i<10;i++)B(dark,b,2.03+.1*i,rear-.42,2.23,.044,.051)
+   }
+  }
+  B(blue,x,3.25,face,2.6,.9,.31)
+  B(panel,x,h+.12,z,w+.75,.25,d+.77)
+  B(dark,x,h+.29,z,w+.82,.11,d+.79)
+  if(gym){
+   pane(x,4.35,face,w,1.3,.025)
+   for(let i=-4;i<=4;i++)B(dark,x+1.46*i,4.35,face,.078,1.39,.18)
+   for(let i=0;i<4;i++)B(steel,x,3.81+i*.33,face+.22,w,.065,.38).rotation.x=-.21
+  }
+  const len=gym?8.8:5.46
+  B(dark,x,2.83,face+.81,len,.15,1.83)
+  B(hot,x,2.743,face+1.19,2.64,.05,.083)
+  B(blue,x,3.27,face+1.66,len,.83,.17)
+  mark(id+'    /    '+(gym?'HUMAN PERFORMANCE':issue?'ARMORY':'TEAM LOCKERS'),x,3.28,face+1.76,len*.77,.34)
+  for(const j of [-1,1]){
+   const u=x+j*(len/2-.33)
+   rod(steel,[u,2.91,face+1.42],[u,3.6,face+.19],.032)
+   B(steel,x+j*2.46,h+.68,rear+1.82,2.24,.68,1.66)
+   for(let k=0;k<7;k++)B(dark,x+j*2.46,h+.41+.09*k,rear+2.66,2,.043,.066)
+  }
+ }
+ function interior(room){
+  B(mat(gym?'rubber_tiles':'smooth_concrete_floor',gym?0x737f87:0xcdd2d6),x,.02,z,w,.04,d)
+  for(let i=0;i<5;i++){
+   const v=rear+1.1+i*(d-2.2)/4
+   B(dark,x,h-.15,v,w,.3,.14)
+   for(const j of [-1,1]){
+    B(steel,x+j*w*.23,h-.33,v,2.84,.13,.32)
+    B(cool,x+j*w*.23,h-.411,v,2.67,.046,.24)
+    if(gym)rod(steel,[x+j*5.74,3.25,v],[x+j*4,h-.23,v],.065)
+   }
+  }
+  if(gym){
+   trainingProps(api)
+   mark('STRENGTH     /     CONDITIONING',57,3.44,-10.84,6.71,.37)
+   for(const j of [-1,1])B(blue,x+j*5.73,1.82,z,.09,3.62,d-.31)
+   fixture(room,'plastic_thermos',58.29,.041,-3.12,.11)
+   return
+  }
+  if(issue){
+   armoryProps({...api,room,wood:oak})
+   for(const j of [-1,1]){
+    const a=x+j*4.97
+    for(let i=0;i<3;i++){
+     const v=-31.93+i*3.2
+     rb(dark,a,.62,v,1.18,1.15,2.72)
+     B(steel,a,1.23,v,1.28,.086,2.81)
+     for(let k=0;k<4;k++){
+      B(green,a,1.51,v-1.02+k*.68,.95,.46,.57)
+      for(const n of [-1,1])B(dark,a,1.51,v-1.02+k*.68+n*.18,.97,.48,.048)
+      B(white,a-j*.49,1.51,v-1.02+k*.68,.013,.104,.217)
+     }
+    }
+   }
+   fixture(room,'clipboard',25.43,1.03,-30.41,.25,-.14)
+   fixture(room,'security_camera_01',31.6,2.84,-33.27,.36,-.63)
+   return
+  }
+  // Door plates and bench positions match the kit selection triggers.
+  const {base,batch,s}=api
+  const doors=base.userData.lockers=[],templates=new Map()
+  const canvas=mat('@denim_fabric',0x79816b),khaki=mat('@denim_fabric',0xac9467)
+  const gray=mat('@denim_fabric',0x384453)
+  for(let i=0;i<12;i++){
+   const [a,v]=lockerPosition(i),j=i<6?-1:1
+   barrier(a,v,1.14,1.68)
+   B(dark,a+j*.53,1.23,v,.06,2.38,1.68)
+   for(const k of [-1,1])B(blue,a,1.23,v+k*.81,1.14,2.38,.06)
+   for(const y of [.11,.47,1.91,2.36])B(steel,a,y,v,1.14,.057,1.56)
+   B(blue,a-j*.56,2.15,v,.085,.46,1.58)
+   mark(String(i+1).padStart(2,'0')+'  /  '+names[i].toUpperCase(),a-j*.61,2.14,v,1.14,.16,'#172632','#f0dfbb',-j*Math.PI/2)
+   const gear=new T.Group()
+   room.add(gear)
+   const swatches=[gray,khaki,canvas],cloth=swatches[s.uniforms?.[i]??i%3].clone()
+   // Folded kit, field bag, hanging vest and boots behind split doors.
+   for(let k=0;k<3;k++)gear.add(B(k===1?gray:cloth,a-j*.19,.55+k*.109,v-.37,.54,.109,.58,.022))
+   gear.add(B(canvas,a-j*.16,.76,v+.34,.51,.51,.56,.061))
+   for(const k of [-1,1]){
+    gear.add(B(dark,a-j*.43,.74,v+.34+k*.17,.04,.48,.055))
+    gear.add(B(dark,a-j*.21,.226,v+k*.15,.42,.16,.18,.04))
+    gear.add(B(dark,a-j*.12,.342,v+k*.15,.21,.18,.17,.026))
+   }
+   gear.add(rod(steel,[a,1.81,v-.77],[a,1.81,v+.77],.022))
+   gear.add(B(cloth,a-j*.14,1.37,v,.24,.53,.58,.042))
+   for(const k of [-1,1])gear.add(B(cloth,a-j*.12,1.71,v+k*.195,.22,.23,.117,.03))
+   for(let k=-1;k<=1;k++)gear.add(B(canvas,a-j*.31,1.26,v+k*.17,.12,.23,.152,.016))
+   batch(gear)
+   const leaves=[]
+   for(const k of [-1,1]){
+    const leaf=new T.Group()
+    leaf.position.set(a-j*.588,0,v+k*.772)
+    const key=j+','+k
+    if(!templates.has(key)){
+      leaf.add(B(blue,0,1,-k*.382,.05,1.756,.753))
+      leaf.add(B(steel,j*.034,1,-k*.383,.03,1.68,.699))
+      leaf.add(B(dark,-j*.055,1.02,-k*.68,.076,.264,.045,.01))
+      for(let n=0;n<5;n++)leaf.add(B(dark,-j*.029,1.58+n*.047,-k*.366,.013,.018,.46))
+      for(const y of [.34,1.67])leaf.add(B(steel,-j*.033,y,0,.054,.11,.047))
+      batch(leaf)
+      const copies=leaf.children.map(part=>{
+       const mesh=new T.InstancedMesh(part.geometry,part.material,6)
+       mesh.userData.lockerFront=part.material===blue
+       mesh.castShadow=part.castShadow
+       mesh.receiveShadow=true
+       mesh.frustumCulled=false
+       room.add(mesh)
+       part.updateMatrix()
+       return {mesh,offset:part.matrix}
+      })
+      templates.set(key,copies)
+      leaf.clear()
+    }
+    const transform=new T.Matrix4()
+    function place(){
+     leaf.updateMatrix()
+     for(const {mesh,offset} of templates.get(key)){
+      mesh.setMatrixAt(i%6,transform.multiplyMatrices(leaf.matrix,offset))
+      mesh.instanceMatrix.needsUpdate=true
+     }
+    }
+    place()
+    leaves.push({leaf,sign:j*k,place})
+   }
+   gear.visible=false
+   doors.push({leaves,gear,open:0,x:a-j*.56,z:v,swatches,cloth})
+  }
+  for(const j of [-1,1]){
+   const u=40+j*2.48
+   for(const v of [-30.82,-25.51])bench(u,v,1.87)
+   B(yellow,u,.042,-28,.048,.003,2.96)
+  }
+  fixture(room,'rubber_boots',37.21,.042,-25,.41)
+  fixture(room,'plastic_thermos',42.12,.49,-25.51,.096)
+  mark('PERSONAL   EQUIPMENT',40,2.82,-33.84,5.55,.36)
+  B(blue,41.74,.063,-30,1.6,.047,1.44)
+  mark('KIT PREVIEW',41.74,.74,-33.84,1.83,.2)
+ }
+ return {shell,interior}
+}

@@ -1,0 +1,136 @@
+import * as T from './three.module.min.js'
+import {asset,contact,member} from './crew.mjs'
+const pi=Math.PI,{sin,cos,abs,max}=Math
+// metres. x, z, width, height, length, heading, collision width and length
+export const lots=[
+ ['carrier',-2.19,11.44,2.62,2.54,5.17,-.67,2.18,4.91],
+ ['light',-8.14,8.68,1.41,4.56,2.37,.79,1,1.59],
+ ['fort',7.67,1.99,2.45,1.12,.62,0],['fort',8.5,-4.4,2.45,1.12,.62,pi/2],
+ ['mule',11.74,-9.68,1.36,1.49,2.44,-.76],['utility',-22.1,9.32,2.59,2.19,5.14,.47],
+ ['gate',-1,48.05,11.1,5.35,10.5,pi,10.8,7.8],
+ ['fort',6.48,44.1,2.72,1.27,.69,.18],['fort',-8.46,44.33,2.72,1.27,.69,-.21],
+ ['cargo',-36,-34.52,34.1,11.74,30.65,.33,4.9,27.66],
+ ['tug',-25.22,-23.7,2.18,1.97,3.36,-.65],
+ ['hangar',-2,-39,23,10.44,25.51,0,22,24.27],
+ ['atc',17.69,-42,7.39,22.94,7.26,-.18,5.4,5.4],
+ ['light',-16.5,-25,1.38,4.51,2.33,.36,1,1.53],
+ ['light',-46,-20,1.38,4.51,2.33,-.36,1,1.53],
+ ['vtol',42.53,-35.4,24.7,6.02,18.92,-.6,3.82,16.13],
+ ['genny',49.3,-24.54,1.28,1.43,2.03,-.26],
+ ['tandem',-45.3,10.68,16.9,6.35,25.2,.51,4.58,18.4],
+ ['lift',-37.57,24.2,1.64,2.73,3.94,-1],
+ ['genny',-31,6.5,1.28,1.43,2.03,-.12],
+ ['light',-55.1,22.37,1.36,4.8,2.34,2.41,1,1.6],
+ ['truck',-50.67,40,2.73,3.23,7.54,2.47],
+ ['truck',-43.7,40,2.73,3.23,7.54,2.47],
+ ['truck',-36.1,40,2.73,3.23,7.54,2.47],
+ ['water',-22.36,42,5.38,16.53,5.34,0],
+ ['lodging',24.4,45.22,16.4,5.51,7.85,pi,15.2,7.42],
+ ['lodging',45.16,45.22,16.4,5.51,7.85,pi,15.2,7.42],
+ ['lodging',55.02,29.6,16.4,5.51,7.85,-pi/2,15.2,7.42],
+ ['mule',28.12,38.4,1.36,1.49,2.44,2.2],
+ ['utility',46,36.28,2.56,2.19,5.15,-2.33],
+ ['shed',-53.7,-3.5,11.7,6.01,9.74,pi/2],
+ ['shed',-53.7,-14.05,11.7,6.01,9.74,pi/2],
+ ['lift',32.15,21.65,1.64,2.73,3.94,.53],
+ ['light',53.9,14.1,1.38,4.56,2.35,-2.26,1,1.58],
+ ['drone',42.3,2.16,13.89,3.25,8.91,.18,1.88,8.32],
+ ['genny',48.42,6.55,1.31,1.51,2.04,-.14],
+ ['tug',36.38,-3.52,2.13,1.87,3.36,2.45]
+]
+export const districts=[
+ ['NORTH APRON',-23.7,-13.48,-.19,.087],
+ ['FLIGHT LINE',-6.55,16.5,.101,.012],
+ ['HELICOPTER',-10.6,9,-.36,.036],
+ ['MOTOR POOL',5.71,14.57,.975,-.08],
+ ['COMMAND',0,7.98,0,.219],
+ ['CAPTAIN’S OFFICE',.16,-3.71,-.063,-.056],
+ ['HANGAR 05',41.1,16.33,.078,.046],
+ ['WEST LIFT',-33.2,26,-.621,.13],
+ ['BARRACKS',30.1,27.6,2.60,.079],
+ ['EAST APRON',28.5,-19.04,.71,.052],
+ ['SOUTH GATE',4.11,32.12,-2.86,.06]
+]
+export function zone(x,z){
+ if(z< -20||z< -11&&x< -16)return x>23?'EAST APRON':'NORTH APRON'
+ if(x>29&&z<20)return 'HANGAR 05'
+ if(x< -27)return z>31?'LOGISTICS':'WEST LIFT'
+ if(z>27)return x>14?'QUARTERS':'SOUTH GATE'
+ if(x>8&&z>2)return 'MOTOR POOL'
+ return abs(x)<6.4&&z<1.64&&z> -9.1?'COMMAND':'FLIGHT LINE'
+}
+export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,waitMenu,drone,group}){
+ let scenery=[],crew=[],time=0
+ function obstacle(o,x,z,w,d,yaw=0){blocks.push({x,z,w,d,o,c:cos(yaw),s:sin(yaw)})}
+ function place(id,x,z,w,h,d,yaw=0,cw=w,cd=d,holder=null){
+  const obj=holder||group(x,0,z,base);obj.rotation.y=yaw
+  obstacle(obj,x,z,cw,cd,yaw)
+  let flat=id==='cargo'||id==='vtol'||id==='drone'||id==='tandem'
+  const reach=max(w,h,d)
+  if(flat){contact(obj,0,0,cw*2.13,cd*1.34,.52);contact(obj,0,-d*.06,w*1.28,d*.42,.32)}
+  else contact(obj,0,0,w*1.6,d*1.58,.78)
+  const spec={obj,holder,range:reach>8?154:reach>3?63:38,loaded:false,load(){
+   if(this.loaded)return
+   this.loaded=true
+   asset(id).then(src=>{
+    const thing=src.clone(),bbox=src.geometry.boundingBox.getSize(new T.Vector3())
+    thing.scale.set(w/bbox.x,h/bbox.y,d/bbox.z);thing.castShadow=thing.receiveShadow=true
+    if(id==='cargo'||id==='atc'||id==='vtol'){thing.material=thing.material.clone();thing.material.color.set(0xbbc2ca)}
+    if(id==='pickup'){thing.material=thing.material.clone();thing.material.onBeforeCompile=src.material.onBeforeCompile;thing.material.color.setRGB(.37,1.79,2.21);thing.material.envMapIntensity=.83}
+    obj.add(thing);r.shadowMap.needsUpdate=true
+   })
+  }}
+  scenery.push(spec)
+  if(reach>8||Math.hypot(x+6,z-16)<37)spec.load()
+ }
+ place('pickup',11,10.7,2.52,2.4,5.94,-1.98,2.33,5.73,truck)
+ for(const row of lots)place(...row)
+ function staff(id,x,z,yaw,target=null,speed=1.16){
+  const o=member(base,id,x,z,yaw)
+  if(!target)obstacle(o,x,z,.385,.385)
+  crew.push({o,x,z,yaw,target,speed,len:target?Math.hypot(target[0]-x,target[1]-z):1})
+ }
+ staff('raven',-4.81,13.94,-.99)
+ staff('sand',-9.02,12.71,1.04)
+ staff('pilot',-11.14,4.81,-.57)
+ staff('aircrew',-12.45,4.96,1.58)
+ staff('jump',3.61,3.72,2.2)
+ staff('sand',5,7,0,[5,21.77],1.29)
+ staff('raven',-5.88,-20.22,0,[-19.64,-20.22],1.14)
+ staff('aircrew',-26.02,-15.65,.68)
+ staff('marshaller',-30.24,-16.25,2.88)
+ staff('pilot',-36,19.78,1.16)
+ staff('jump',-32.64,10.4,0,[-32.64,21.6])
+ staff('sand',-12,37,0,[12,37])
+ staff('raven',2.13,42.94,-2.53)
+ staff('pilot',39.61,8.26,1.91)
+ staff('aircrew',40.87,7.87,-.674)
+ staff('jump',23.25,26.03,1.21,[23.25,36.1])
+ staff('raven',28.73,-17.71,0,[49.82,-17.71])
+ spot(-30.55,-18.34,'DEPLOY',brief,5.45)
+ spot(-38.2,19.87,'DEPLOY',brief,6.41)
+ spot(36.6,-26,'DEPLOY',brief,6.8)
+ spot(42.28,8.76,'RECON',drone,5.18)
+ spot(25,40.86,'REST',waitMenu,5.6);spot(44,41,'ROSTER',records,5.91)
+ spot(-1,42.5,'DEPLOY',brief,5.4)
+ return function animate(t,dt,mission,focus){
+  if(mission)return
+  time+=dt
+  for(let a of scenery){
+   let distance=cam.position.distanceToSquared(a.obj.position)
+   if(!a.holder)a.obj.visible=distance<a.range**2
+   if(!a.loaded&&distance<(a.range+8)**2)a.load()
+  }
+  if(captain.visible)captain.animate(t,dt,cam,focus)
+  for(const {o,x,z,target,speed,len} of crew){
+   if(target){
+    const progress=(time*speed)%(len*2+2),u=Math.min(1,progress/len,Math.max(0,(len*2+1-progress)/len))
+    const dx=target[0]-x,dz=target[1]-z
+    o.position.set(x+u*dx,0,z+u*dz)
+    o.rotation.y=Math.atan2(dx,dz)+pi*(Math.min(1,Math.max(0,progress-len))+Math.max(0,progress-len*2-1))
+   }
+   o.visible=cam.position.distanceToSquared(o.position)<36**2
+   if(o.visible)o.animate(t,dt,cam)
+  }
+ }
+}
