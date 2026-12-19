@@ -247,25 +247,52 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
 // before evaluating the BRDF rather than disabling fixtures at runtime.
 function installRoomLighting(){
  const chunks=T.ShaderChunk
- const volumes=[...rooms.map(([,x,z,w,d])=>[x,z,w/2,d/2,3.7]),
+ const volumes=[...rooms.map(([name,x,z,w,d])=>[x,z,w/2,d/2,3.7,name==='Motor pool'?5.46:3.7]),
   [0,-3.86,5.79,4.88,3.7],[-6,-37,11.72,11,8]]
  const f=n=>n.toFixed(3)
- const boxes=volumes.map(([x,z,w,d,h])=>
-  'if(blWorld.y<'+f(h)+' && all(lessThanEqual(abs(blWorld.xz-vec2('+f(x)+','+f(z)+')),vec2('+f(w)+','+f(d)+'))))blIndoor=1.;').join('\n')
+ // All campus entrances face +Z. Depth and width are measured at the
+ // shaded surface, so looking through glazing uses the same room response.
+ const boxes=volumes.map(([x,z,w,d,h,ceiling=h])=>`
+ if(all(lessThanEqual(abs(blWorld.xz-vec2(${f(x)},${f(z)})),vec2(${f(w)},${f(d)})))){
+  blIndoor=float(blWorld.y<${f(h)});
+  blDay=float(blWorld.y<${f(ceiling)});
+  blRoom=vec2(abs(blWorld.x-(${f(x)}))/${f(w)},(${f(z+d)}-blWorld.z)/${f(2*d)});
+ }`).join('\n')
  const condition='#if defined(STANDARD) && NUM_HEMI_LIGHTS == 1 && NUM_POINT_LIGHTS > 10 && defined(TONE_MAPPING)'
  const direct='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'
  chunks.lights_fragment_begin=chunks.lights_fragment_begin.replace(direct,'if(directLight.visible) '+direct)+`
  ${condition}
  vec3 blWorld=cameraPosition+(vec4(geometryPosition,0.)*viewMatrix).xyz;
- float blIndoor=0.;
+ float blIndoor=0.,blDay=0.;
+ vec2 blRoom=vec2(0.);
  ${boxes}
  float blHigh=clamp((toneMappingExposure-1.)*5.,0.,1.);
  irradiance+=blIndoor*(2.7-1.9*blHigh)*normalize(max(hemisphereLights[0].skyColor,vec3(.001)))*1.5;
+ // Cool sky through the opening plus neutral room bounce. Retain
+ // the direct lights and their shadows, with less fill on downward faces.
+ blDay*=blHigh;
+ if(blDay>0.){
+  vec3 n=(vec4(geometryNormal,0.)*viewMatrix).xyz;
+  float opening=(1.-.65*blRoom.y)*(1.-.48*blRoom.x);
+  float facing=max(0.,dot(n,vec3(0.,.38,.925)));
+  irradiance+=blDay*(vec3(1.30,1.42,1.54)*(1.+.35*n.y)
+                  +vec3(3.5,4.,4.65)*opening*facing);
+ }
  #endif
  `
  chunks.opaque_fragment=`
  ${condition}
  outgoingLight*=1.+blIndoor*.12/toneMappingExposure;
+ // Shape indoor luminance in linear space before the exterior tone curve.
+ // Lift shaded detail, then roll highlights off together to retain hue.
+ if(blDay>0.){
+  float y=dot(outgoingLight,vec3(.2126,.7152,.0722));
+  float lift=1.+.83/(1.+10.*y);
+  float excess=max(0.,lift*y-.27);
+  float mapped=min(lift*y,.27)+excess/(1.+excess/.44);
+  vec3 balanced=mix(outgoingLight,vec3(y),.14)*mapped/max(y,.00001);
+  outgoingLight=mix(outgoingLight,balanced,blDay);
+ }
  #endif
  `+chunks.opaque_fragment
 }
