@@ -554,7 +554,7 @@ if(focus&&t-lastSubmitted<66&&!updateDraw)return
 // events at rest. Camera or settings changes bypass this idle limit.
 const low=slowFrames>=3
 const moved=drawPos.distanceToSquared(cam.position)>1e-8||1-Math.abs(drawDir.dot(cam.quaternion))>1e-8||drawFov!==cam.fov
-if(low&&!mission&&!moved&&!updateDraw&&t-lastSubmitted<1800)return
+if(low&&!mission&&!moved&&!skyTime.settling&&!updateDraw&&t-lastSubmitted<1800)return
 if(!canDraw(t))return
 if(!open&&lastSubmitted&&(!low||moved||mission))adapt(Math.min(1,(t-lastSubmitted)/1000))
 drawPos.copy(cam.position);drawDir.copy(cam.quaternion);drawFov=cam.fov

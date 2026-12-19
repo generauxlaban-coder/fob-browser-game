@@ -219,7 +219,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  base.userData.range=i=>{if(i<0)posts.forEach(o=>o.material=red);else posts[i].material=hot}
  const roomLamp=new T.PointLight(0xffe4bd,0,10)
  base.add(roomLamp)
- return t=>{
+ return (t,lightPosition)=>{
   for(const refresh of roomUpdates)refresh(t,cam)
   refreshBoard?.();refreshMeal?.()
   let near,fill=0
@@ -229,7 +229,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
    // All room entrances face +Z. Bring the shared lamp up on approach,
    // reaching full output before the doorway. Keep the fade clear of
    // adjacent rooms so the light changes position only at zero output.
-   const side=a.w/2-dx,rear=a.d/2+cam.position.z-a.z,front=a.d-rear
+   const side=a.w/2-Math.abs(lightPosition.x-a.x),rear=a.d/2+lightPosition.z-a.z,front=a.d-rear
    if(side<=-.5||rear<=-1||front<=-7)continue
    near=a
    fill=T.MathUtils.smoothstep(front,-7,-2)*T.MathUtils.smoothstep(Math.min(side+.5,rear+1),0,1.1)

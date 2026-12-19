@@ -386,13 +386,14 @@ for(let [x,y,z,color] of [[-6.69,5.31,2.75,0xa0ccff],[6.66,5.29,2.75,0x9abfff],[
  let mesh=new T.Mesh(g,m);mesh.position.set(x,h*.5,z+h*.18);mesh.rotation.x=-.34;base.add(mesh);shafts.push(mesh)}
 
 return (t,mission)=>{
+ const lightPosition=skyTime.sampleInterior(mission)
  if(mission)return
  // Keep the furnished office visible across the plaza through its glazed frontage.
  const {x,z}=cam.position
  officeSet.visible=cam.position.distanceToSquared(captain.position)<18*18 ||
   (z>0 && z<32 && Math.abs(x)<8+z*.65 && cam.position.y<7)
  if(officeSet.visible)updateOffice()
- campus(t);let sec=t*.001
+ campus(t,lightPosition);let sec=t*.001
  for(let j=0;j<pos.count;j++){
  let l=1.735-anchor[3*j],y=anchor[3*j+1]
  pos.setXYZ(j,anchor[3*j]+.11*l* Math.sin(sec*1.45+l*.7),y-.145*l+.055*l*sin(l*3.5-sec*4.1+y*.46),.16*l*sin(l*4.28-sec*4.17+y*.6)+.068*l*sin(l*6-sec*5))

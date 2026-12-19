@@ -210,8 +210,25 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  const tungsten=C(0xffc277),officeWhite=C(0xffefd6)
  // Reuse the room envelopes for gradual adaptation at entrances. Keep the
  // daylight gain separate from indoor fill to preserve night exteriors.
+ // Movement continues while the GPU fence skips submissions. Sample room
+ // lighting once per submitted frame so a stall cannot skip the whole ramp.
+ const sample=new T.Vector3(),previous=new T.Vector3()
+ let tracking=false,settling=false
+ function sampleInterior(mission){
+  const p=cam.position
+  const reset=mission||!tracking||previous.distanceToSquared(p)>16
+  previous.copy(p);tracking=!mission
+  sample.y=p.y
+  const gap=sample.distanceTo(p)
+  // Follow normal walking exactly. Catch up after missed frames, including
+  // at rest, but reset immediately on camera cuts and fast travel.
+  settling=!reset&&gap>.2
+  if(settling)sample.lerp(p,Math.max(.2/gap,.2))
+  else sample.copy(p)
+  return sample
+ }
  function lighting(mission){
-  const {x,y,z}=cam.position
+  const {x,y,z}=tracking?sample:cam.position
   let interior=0,office=0
   if(!mission&&y<4){
    for(let i=0;i<portals.length;i++){
@@ -264,5 +281,5 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  r.setRenderTarget(rt);r.render(scene,mirror);r.setRenderTarget(null)
  r.shadowMap.needsUpdate=pending
  }
- return {render,update,uniforms,prepare:()=>buildMirror(base,dome,day,sunDir,haze)}
+ return {render,update,uniforms,sampleInterior,get settling(){return settling},prepare:()=>buildMirror(base,dome,day,sunDir,haze)}
 }
