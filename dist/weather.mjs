@@ -1,3 +1,4 @@
+import {lightLimits} from './light-limits.mjs'
 import {rooms} from './campus.mjs'
 import {buildMirror} from './mirror.mjs'
 import * as T from './three.module.min.js'
@@ -208,27 +209,10 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
   return true
  }
  const tungsten=C(0xffc277),officeWhite=C(0xffefd6)
- // Reuse the room envelopes for gradual adaptation at entrances. Keep the
- // daylight gain separate from indoor fill to preserve night exteriors.
- // Movement continues while the GPU fence skips submissions. Sample room
- // lighting once per submitted frame so a stall cannot skip the whole ramp.
- const sample=new T.Vector3(),previous=new T.Vector3()
- let tracking=false,settling=false
- function sampleInterior(mission){
-  const p=cam.position
-  const reset=mission||!tracking||previous.distanceToSquared(p)>16
-  previous.copy(p);tracking=!mission
-  sample.y=p.y
-  const gap=sample.distanceTo(p)
-  // Follow normal walking exactly. Catch up after missed frames, including
-  // at rest, but reset immediately on camera cuts and fast travel.
-  settling=!reset&&gap>.2
-  if(settling)sample.lerp(p,Math.max(.2/gap,.2))
-  else sample.copy(p)
-  return sample
- }
+ const limits=lightLimits()
+ let indoorGain=0,officeGain=0
  function lighting(mission){
-  const {x,y,z}=tracking?sample:cam.position
+  const {x,y,z}=cam.position
   let interior=0,office=0
   if(!mission&&y<4){
    for(let i=0;i<portals.length;i++){
@@ -244,6 +228,9 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
     if(cx===0)office=weight
    }
   }
+  // Limit proximity contributions independently of the time-of-day baseline.
+  interior=indoorGain=limits.step(indoorGain,interior,1.5)
+  office=officeGain=limits.step(officeGain,office,1.5)
   const high=daylight.value
   r.toneMappingExposure=1+.2*high+.12*interior
   sky.intensity=ambient+interior*(2.7-1.9*high)
@@ -252,14 +239,31 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
   lamp.decay=2-.61*office
   lamp.distance=14-4*office
  }
+ const right=new T.Vector3(),up=new T.Vector3()
+ function alignShadow(target){
+  const camera=sun.shadow.camera
+  right.crossVectors(camera.up,sunDir.value).normalize()
+  up.crossVectors(sunDir.value,right)
+  const sx=78/sun.shadow.mapSize.x,sy=72/sun.shadow.mapSize.y
+  const x=target.dot(right),y=target.dot(up)
+  const dx=Math.round(x/sx)*sx-x,dy=Math.round(y/sy)*sy-y
+  camera.left=-39+dx;camera.right=39+dx
+  camera.bottom=-36+dy;camera.top=36+dy
+  camera.updateProjectionMatrix()
+ }
  function render(t,mission,truck,low){
  lighting(mission)
  time.value=t*.001;dome.position.copy(cam.position)
- const x=mission?0:Math.round(cam.position.x/9)*9,z=mission?0:Math.round(cam.position.z/9)*9
- if(x!==sun.target.position.x||z!==sun.target.position.z||t-shadowTime>(low?1600:mission?135:s.quality?350:740)){
-  sun.target.position.set(x,0,z);sun.position.copy(sunDir.value).multiplyScalar(65).add(sun.target.position)
-  sun.target.updateMatrixWorld();r.shadowMap.needsUpdate=true;shadowTime=t
+ // Track the camera continuously. Keep the existing timed shadow refresh,
+ // with a world-aligned texel grid so moving the map does not rephase shadows.
+ const target=sun.target.position
+ limits.move(target,mission?0:cam.position.x,0,mission?0:cam.position.z,120)
+ sun.position.copy(sunDir.value).multiplyScalar(65).add(target)
+ sun.target.updateMatrixWorld()
+ if(t-shadowTime>(low?1600:mission?135:s.quality?350:740)){
+  r.shadowMap.needsUpdate=true;shadowTime=t
  }
+ if(r.shadowMap.needsUpdate)alignShadow(target)
  if(mission)return
  floor.visible=apronVisible()
  if(!floor.visible){last=-1;return}
@@ -281,5 +285,5 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  r.setRenderTarget(rt);r.render(scene,mirror);r.setRenderTarget(null)
  r.shadowMap.needsUpdate=pending
  }
- return {render,update,uniforms,sampleInterior,get settling(){return settling},prepare:()=>buildMirror(base,dome,day,sunDir,haze)}
+ return {render,update,uniforms,limits,get settling(){return limits.pending},prepare:()=>buildMirror(base,dome,day,sunDir,haze)}
 }

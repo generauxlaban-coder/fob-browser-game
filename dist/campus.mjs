@@ -217,9 +217,11 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  }
  batch(shell);batch(always,posts)
  base.userData.range=i=>{if(i<0)posts.forEach(o=>o.material=red);else posts[i].material=hot}
- const roomLamp=new T.PointLight(0xffe4bd,0,10)
+ const warmLight=new T.Color(0xfff1dd),rangeLight=new T.Color(0xe4f1ff)
+ const roomLamp=new T.PointLight(0xfff1dd,0,10)
+ roomLamp.decay=1.15
  base.add(roomLamp)
- return (t,lightPosition)=>{
+ return (t,limits)=>{
   for(const refresh of roomUpdates)refresh(t,cam)
   refreshBoard?.();refreshMeal?.()
   let near,fill=0
@@ -229,30 +231,21 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
    // All room entrances face +Z. Bring the shared lamp up on approach,
    // reaching full output before the doorway. Keep the fade clear of
    // adjacent rooms so the light changes position only at zero output.
-   const side=a.w/2-Math.abs(lightPosition.x-a.x),rear=a.d/2+lightPosition.z-a.z,front=a.d-rear
-   if(side<=-.5||rear<=-1||front<=-7)continue
+   const side=a.w/2-dx,rear=a.d/2+cam.position.z-a.z,front=a.d-rear
+   // Prepare the slot silently before the unchanged seven-metre fade.
+   if(side<=-.5||rear<=-1||front<=-10)continue
+   if(near&&front<=-7)continue
    near=a
    fill=T.MathUtils.smoothstep(front,-7,-2)*T.MathUtils.smoothstep(Math.min(side+.5,rear+1),0,1.1)
   }
-  // Broad overhead pools reuse the existing light slot. Fade before
-  // reassigning it to another room instead of throwing light across walls.
-  roomLamp.decay=1.15
   if(Math.abs(cam.position.x-55)<7&&Math.abs(cam.position.z+24.5)<4&&cam.position.y<4){
-   roomLamp.position.set(cam.position.x<52?50.5:cam.position.x>58?59.5:55,2.91,-25.68)
-   roomLamp.color.setHex(0xe4f1ff)
-   roomLamp.intensity=15
-   roomLamp.distance=6
-   return
+   const lane=cam.position.x<52?50.5:cam.position.x>58?59.5:55
+   return limits.point(roomLamp,15,60,lane,2.91,-25.68,6,1.15,rangeLight)
   }
-  roomLamp.color.setHex(0xfff1dd)
-  if(cam.position.z< -14&&Math.abs(cam.position.x+6)<22){
-   roomLamp.position.set(-8.7,6.11,-30.12);roomLamp.intensity=182;roomLamp.decay=1.56;roomLamp.distance=21
-   return
-  }
-  if(!near){roomLamp.intensity=0;return}
+  if(cam.position.z< -14&&Math.abs(cam.position.x+6)<22)
+   return limits.point(roomLamp,182,60,-8.7,6.11,-30.12,21,1.56,warmLight)
+  if(!near){roomLamp.intensity=limits.step(roomLamp.intensity,0,60);return}
   const {x,z,w}=near
-  roomLamp.distance=w>=16?16:12
-  roomLamp.intensity=fill*(w>=16?51:26)
-  roomLamp.position.set(x,w>=16?3.45:2.72,z)
+  limits.point(roomLamp,fill*(w>=16?51:26),60,x,w>=16?3.45:2.72,z,w>=16?16:12,1.15,warmLight)
  }
 }

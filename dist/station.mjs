@@ -64,7 +64,7 @@ function halo(){
  let a=document.createElement('canvas');a.width=a.height=128;let c=a.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);for(let [k,v] of [[0,1],[.053,.74],[.18,.32],[.43,.097],[1,0]])g.addColorStop(k,'rgba(255,255,255,'+v+')');c.fillStyle=g;c.fillRect(0,0,128,128);return new T.CanvasTexture(a)}
 let glow=halo(),flares=[]
 function flare(x,y,z,w,h,color,power=.72,par=parent){
- let m=new T.SpriteMaterial({map:glow,color,transparent:true,opacity:power,blending:T.AdditiveBlending,depthWrite:false,fog:false})
+ let m=new T.SpriteMaterial({map:glow,color,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})
  let o=new T.Sprite(m);o.scale.set(w,h,1);o.position.set(x,y,z);par.add(o);flares.push([o,power]);return o}
 function barrier(x,z,w,d){blocks.push({x,z,w,d,o:base})}
 function fence(x,y,z,len,ang=0){
@@ -378,7 +378,7 @@ const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,pr
 parent=set
 let avi=aviation({base,parent,truck,cam,B,rod,put,group,wire,flare,decal,mat,cool,hot,ruby,glass,dark,steel,white,yellow,red,barrier,blocks,setParent:o=>parent=o})
 batch(set,[flag,mountains])
-let glint=new T.PointLight(0xaacbff,185,13);glint.position.set(-11,5.5,6.3);base.add(glint)
+let glint=new T.PointLight(0xaacbff,121,13);glint.position.set(-8.51,5.31,11.36);base.add(glint)
 let shafts=[]
 for(let [x,y,z,color] of [[-6.69,5.31,2.75,0xa0ccff],[6.66,5.29,2.75,0x9abfff],[0,2.48,2.22,0xf7c670]]){
  let h=y-.052,g=new T.CylinderGeometry(.47,h*.54,h,20,1,true),m=new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{light:{value:new T.Color(color)}},vertexShader:`varying vec2 vUv;varying float fade;
@@ -386,26 +386,28 @@ for(let [x,y,z,color] of [[-6.69,5.31,2.75,0xa0ccff],[6.66,5.29,2.75,0x9abfff],[
  let mesh=new T.Mesh(g,m);mesh.position.set(x,h*.5,z+h*.18);mesh.rotation.x=-.34;base.add(mesh);shafts.push(mesh)}
 
 return (t,mission)=>{
- const lightPosition=skyTime.sampleInterior(mission)
+ const {limits}=skyTime
+ limits.begin(t)
  if(mission)return
  // Keep the furnished office visible across the plaza through its glazed frontage.
  const {x,z}=cam.position
  officeSet.visible=cam.position.distanceToSquared(captain.position)<18*18 ||
   (z>0 && z<32 && Math.abs(x)<8+z*.65 && cam.position.y<7)
  if(officeSet.visible)updateOffice()
- campus(t,lightPosition);let sec=t*.001
+ campus(t,limits);let sec=t*.001
  for(let j=0;j<pos.count;j++){
  let l=1.735-anchor[3*j],y=anchor[3*j+1]
  pos.setXYZ(j,anchor[3*j]+.11*l* Math.sin(sec*1.45+l*.7),y-.145*l+.055*l*sin(l*3.5-sec*4.1+y*.46),.16*l*sin(l*4.28-sec*4.17+y*.6)+.068*l*sin(l*6-sec*5))
  }pos.needsUpdate=true;flag.geometry.computeVertexNormals()
  let d=skyTime.uniforms.day.value;evergreen.color.set(0x1a2428).lerp(new T.Color(0x797d7f),d)
- for(let [o,pow] of flares){o.visible=cam.position.distanceToSquared(o.position)<2304;o.material.opacity=pow*(1.08-.37*d)}
- for(let b of beacons)b.material.opacity=.12+.88*Math.pow(Math.max(0,cos(sec*3.75)),5)
- if(cam.position.z< -14&&abs(cam.position.x+6)<22){
-   glint.position.set(-4.5,6.42,-41.3);glint.intensity=384;glint.distance=19
- }else{
-   glint.position.set(-8.51,5.31,11.36);glint.intensity=121+sin(sec*.551)*2;glint.distance=13
+ for(let [o,pow] of flares){
+  const value=beacons.includes(o)?.12+.88*Math.pow(Math.max(0,cos(sec*3.75)),5):pow*(1.08-.37*d)
+  const visible=cam.position.distanceToSquared(o.position)<2304
+  limits.sprite(o,visible,value)
  }
+ if(cam.position.z< -14&&abs(cam.position.x+6)<22)
+  limits.point(glint,384,512,-4.5,6.42,-41.3,19,2,glint.color)
+ else limits.point(glint,121+sin(sec*.551)*2,512,-8.51,5.31,11.36,13,2,glint.color)
  avi(sec)
 }
 }
