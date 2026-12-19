@@ -222,11 +222,17 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  return t=>{
   for(const refresh of roomUpdates)refresh(t,cam)
   refreshBoard?.();refreshMeal?.()
-  let near
+  let near,fill=0
   for(let a of inside){
    let dx=Math.abs(cam.position.x-a.x),dz=Math.abs(cam.position.z-a.z)
    a.room.visible=(cam.position.y<7||a.x===40&&a.z===18)&&dx<a.w/2+8&&dz<a.d/2+14
-   if(dx<a.w/2+1&&dz<a.d/2+3)near=a
+   // All room entrances face +Z. Bring the shared lamp up on approach,
+   // reaching full output before the doorway. Keep the fade clear of
+   // adjacent rooms so the light changes position only at zero output.
+   const side=a.w/2-dx,rear=a.d/2+cam.position.z-a.z,front=a.d-rear
+   if(side<=-.5||rear<=-1||front<=-7)continue
+   near=a
+   fill=T.MathUtils.smoothstep(front,-7,-2)*T.MathUtils.smoothstep(Math.min(side+.5,rear+1),0,1.1)
   }
   // Broad overhead pools reuse the existing light slot. Fade before
   // reassigning it to another room instead of throwing light across walls.
@@ -244,9 +250,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
    return
   }
   if(!near){roomLamp.intensity=0;return}
-  const {x,z,w,d}=near
-  const margin=Math.min(w/2-Math.abs(cam.position.x-x),d/2-Math.abs(cam.position.z-z))
-  const fill=T.MathUtils.smoothstep(margin,-1,.6)
+  const {x,z,w}=near
   roomLamp.distance=w>=16?16:12
   roomLamp.intensity=fill*(w>=16?51:26)
   roomLamp.position.set(x,w>=16?3.45:2.72,z)

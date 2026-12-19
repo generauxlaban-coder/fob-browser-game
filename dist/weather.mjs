@@ -214,10 +214,15 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
   const {x,y,z}=cam.position
   let interior=0,office=0
   if(!mission&&y<4){
-   for(const [cx,cz,w,d] of portals){
-    const margin=Math.min(w-Math.abs(x-cx),d-Math.abs(z-cz))
-    if(margin<=-1.15)continue
-    const weight=T.MathUtils.smoothstep(margin,-1.15,1.3)*(1-T.MathUtils.smoothstep(y,3.4,4))
+   for(let i=0;i<portals.length;i++){
+    const [cx,cz,w,d]=portals[i]
+    // Spread adaptation across six metres at shared-lamp entrances.
+    // Keep side and rear walls, HQ and the hangar on their existing curves.
+    const front=d+cz-z
+    const margin=Math.min(w-Math.abs(x-cx),d+z-cz)
+    if(margin<=-1.15||front<=-3)continue
+    const entrance=i<rooms.length ? T.MathUtils.smoothstep(front,-3,3) : T.MathUtils.smoothstep(front,-1.15,1.3)
+    const weight=Math.min(entrance,T.MathUtils.smoothstep(margin,-1.15,1.3))*(1-T.MathUtils.smoothstep(y,3.4,4))
     interior=Math.max(interior,weight)
     if(cx===0)office=weight
    }
