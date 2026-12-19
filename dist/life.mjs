@@ -151,7 +151,7 @@ export function life({base,blocks,cam,s,report}){
      o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*6)
     }
    }
-   o.visible=cam.position.distanceToSquared(o.position)<(s.quality?37:30)**2
+   o.visible=true
   }
   drills.tick(people,dt,drill)
   for(const {o} of people)if(o.visible)o.animate(t,dt,cam)

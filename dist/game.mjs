@@ -1,3 +1,4 @@
+import {loaded,placed} from './loading.mjs'
 import {locomotion} from './motion.mjs'
 import {studio} from './studio.mjs'
 import {appearance} from './outfit.mjs'
@@ -16,10 +17,8 @@ import {build,batch} from './material.mjs'
 import * as T from './three.module.min.js'
 const $=id=>document.getElementById(id),PI=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),pad=n=>String(Math.floor(n)).padStart(2,'0'),pick=a=>a[Math.floor(Math.random()*a.length)]
 let baseOps,drill=null,ready=false,focus=false,droneReturn=null,crewNumber=0
-function reveal(){if(ready)return;ready=true;$('prog').value=1;$('boot').style.opacity=0;setTimeout(()=>$('boot').hidden=true,820)}
+const boot=$('boot')
 T.DefaultLoadingManager.onProgress=(url,n,total)=>$('prog').value=Math.min(.96,n/total)
-T.DefaultLoadingManager.onLoad=()=>requestAnimationFrame(()=>requestAnimationFrame(reveal))
-setTimeout(reveal,11000)
 $('clean').onclick=()=>document.body.classList.remove('clean')
 
 const defaults={subtitles:true,voices:true,sec:17*3600+34*60,earned:[],runs:[],medals:0,rate:12,fov:98,quality:false,mode:0,hard:false,team:6,motion:0,bind:bindings()}
@@ -194,16 +193,16 @@ gun.visible=false
 const roles=['Lead','Point','Breacher','Medic','Tech','Support']
 
 import {GLTFLoader} from './gltf.js'
-const occlude=[],models=new Map(),loader=new GLTFLoader()
+const models=new Map(),loader=new GLTFLoader()
 function prop(parent,n,x,y,z,w,angle=0){
 if(!models.has(n))models.set(n,loader.loadAsync(n+'/model.gltf').then(g=>g.scene))
-models.get(n).then(src=>{
-let item=src.clone(),wrap=group(x,y,z,parent);wrap.add(item);if(parent===base){if(z<0&&z> -10&&x>-6&&x<6)occlude.push([wrap,11]);else if(n.includes("grass")||n.includes("shrub"))occlude.push([wrap,17]);else occlude.push([wrap,31])}
+placed(models.get(n).then(src=>{
+let item=src.clone(),wrap=group(x,y,z,parent);wrap.add(item);wrap.name=n
 let bounds=new T.Box3().setFromObject(item),sz=bounds.getSize(new T.Vector3()),ctr=bounds.getCenter(new T.Vector3())
 item.position.sub(new T.Vector3(ctr.x,bounds.min.y,ctr.z));wrap.scale.setScalar(w/Math.max(sz.x,sz.z,sz.y));wrap.rotation.y=angle
 item.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.castShadow=w>1.18;m.material.envMapIntensity=.25}})
 r.shadowMap.needsUpdate=true
-}).catch(()=>{})}
+}))}
 const fly=station({s,base,scene,r,blocks,prop,group,skyTime,truck,cam,captain,coins})
 skyTime.prepare()
 const crewTick=airfield({base,blocks,cam,captain,r,truck,spot,brief,records,waitMenu,drone,group,s})
@@ -449,7 +448,7 @@ function command(i){if(i===6)document.body.classList.remove('clean');if(!$('pane
 if(drill&&i===1)return endPractice()
 if(plan){if(i===0&&!(live&&s.hard))addPoint({...cursor});if(i===1||i===7)fps();if(i===2&&!live)launch();if(i===4||i===5)cycle(i===4?-1:1);if(i===6)settings();if(i===3&&!(live&&s.hard))me.path=[];return}
 ;[jumpNow,duckNow,interact,()=>cycle(1),swap,shoot,settings,mapKey,sprintNow,()=>aim=!aim,()=>$('watch').click(),()=>nvg=!nvg,()=>cycle(-1),()=>cycle(1)][i]?.()}
-onkeydown=e=>{if(e.repeat)return;keys[e.code]=1;let i=['Space','KeyC','KeyE','KeyY','KeyQ','KeyF','Escape','KeyM','ShiftLeft','KeyZ','KeyT','KeyN','BracketLeft','BracketRight'].indexOf(e.code);if(i>=0)command(i)}
+onkeydown=e=>{if(!ready||e.repeat)return;keys[e.code]=1;let i=['Space','KeyC','KeyE','KeyY','KeyQ','KeyF','Escape','KeyM','ShiftLeft','KeyZ','KeyT','KeyN','BracketLeft','BracketRight'].indexOf(e.code);if(i>=0)command(i)}
 onkeyup=e=>keys[e.code]=0
 let padIndex
 function controller(dt){
@@ -510,7 +509,7 @@ function updateHUD(){
   hud('use','RELOAD')
  }
 }
-function frame(t){requestAnimationFrame(frame);if(document.hidden||t-prev<(s.quality?31:15))return;let realDt=Math.min(.32,(t-prev)/1e3),dt=Math.min(.08,realDt);prev=t;let axes=controller(dt),open=!$('panel').hidden,active=(!open||mission&&s.hard)&&(!mission||live&&!paused)
+function frame(t){if(ready){requestAnimationFrame(frame);if(document.hidden||t-prev<(s.quality?31:15))return;}let realDt=Math.min(.32,(t-prev)/1e3),dt=Math.min(.08,realDt);prev=t;let axes=ready?controller(dt):[0,0,0,0],open=!$('panel').hidden,active=ready&&(!open||mission&&s.hard)&&(!mission||live&&!paused)
 if(active){const wasRecovering=s.sec<s.readyAt;s.sec+=(mission?dt:realDt*s.rate);if(wasRecovering&&s.sec>=s.readyAt)updateDraw=true;clock();if(mission)sim(dt);if(reload>0&&(reload-=dt)<=0){reload=0;me.ammo=24}}
 if(plan)return drawPlan()
 if(mission){for(let a of squad)a.obj.visible=a!==me}
@@ -560,7 +559,7 @@ if(!open&&lastSubmitted&&(!low||moved||mission))adapt(Math.min(1,(t-lastSubmitte
 drawPos.copy(cam.position);drawDir.copy(cam.quaternion);drawFov=cam.fov
 lastSubmitted=t;updateDraw=false
 firstRender=false
-for(let [o,d] of occlude)o.visible=o.position.distanceToSquared(cam.position)<d*d;fly(t,mission)
+fly(t,mission)
 if(mission){
  for(let a of squad)if(a!==me&&a.hp>0)a.obj.animate(t,dt,cam)
  for(let e of enemies)if(!e.down)e.obj.animate(t,dt,cam)
@@ -573,4 +572,38 @@ skyTime.render(t,mission,truck,low||!!droneReturn||!!avgFps&&avgFps<25);r.render
 // Keep the separate locker studio at its calibrated exposure.
 r.toneMappingExposure=1
 if(gl.fenceSync){sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}}
-actions();clock();requestAnimationFrame(frame);addEventListener('pagehide',save);setInterval(save,10000)
+async function startWorld(){
+ await loaded()
+ boot.querySelector('span').textContent='PREPARING BASE'
+ await new Promise(requestAnimationFrame)
+ // Submit all active meshes to a private target, including the rooms
+ // behind the player. Restore normal frustum tests for the spawn pass.
+ const culled=[],target=new T.WebGLRenderTarget(32,32)
+ try{
+  base.traverseVisible(o=>{if(o.isMesh&&o.frustumCulled){culled.push(o);o.frustumCulled=false}})
+  r.setRenderTarget(target)
+  r.shadowMap.needsUpdate=true
+  r.render(scene,cam)
+ }finally{
+  r.setRenderTarget(null);target.dispose()
+  for(const o of culled)o.frustumCulled=true
+ }
+ r.shadowMap.needsUpdate=true
+ frame(performance.now())
+ // A single synchronous readback at boot waits for the shadow, reflection
+ // and final color draws. No elapsed-time fallback can reveal a partial map.
+ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+ if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Incomplete GPU frame')
+ await new Promise(requestAnimationFrame)
+ ready=true;prev=performance.now()
+ $('prog').value=1;boot.hidden=true
+ performance.mark('blackline-spawn')
+ requestAnimationFrame(frame);
+}
+actions();clock()
+startWorld().catch(error=>{
+ console.error(error)
+ boot.querySelector('span').textContent='BASE LOAD FAILED · TAP TO RETRY'
+ boot.onclick=()=>location.reload()
+})
+addEventListener('pagehide',save);setInterval(save,10000)

@@ -378,6 +378,7 @@ const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,pr
 parent=set
 let avi=aviation({base,parent,truck,cam,B,rod,put,group,wire,flare,decal,mat,cool,hot,ruby,glass,dark,steel,white,yellow,red,barrier,blocks,setParent:o=>parent=o})
 batch(set,[flag,mountains])
+const hangarLight=new T.PointLight(0xaacbff,384,19);hangarLight.position.set(-4.5,6.42,-41.3);base.add(hangarLight)
 let glint=new T.PointLight(0xaacbff,121,13);glint.position.set(-8.51,5.31,11.36);base.add(glint)
 let shafts=[]
 for(let [x,y,z,color] of [[-6.69,5.31,2.75,0xa0ccff],[6.66,5.29,2.75,0x9abfff],[0,2.48,2.22,0xf7c670]]){
@@ -389,12 +390,8 @@ return (t,mission)=>{
  const {limits}=skyTime
  limits.begin(t)
  if(mission)return
- // Keep the furnished office visible across the plaza through its glazed frontage.
- const {x,z}=cam.position
- officeSet.visible=cam.position.distanceToSquared(captain.position)<18*18 ||
-  (z>0 && z<32 && Math.abs(x)<8+z*.65 && cam.position.y<7)
- if(officeSet.visible)updateOffice()
- campus(t,limits);let sec=t*.001
+ updateOffice()
+ campus(t);let sec=t*.001
  for(let j=0;j<pos.count;j++){
  let l=1.735-anchor[3*j],y=anchor[3*j+1]
  pos.setXYZ(j,anchor[3*j]+.11*l* Math.sin(sec*1.45+l*.7),y-.145*l+.055*l*sin(l*3.5-sec*4.1+y*.46),.16*l*sin(l*4.28-sec*4.17+y*.6)+.068*l*sin(l*6-sec*5))
@@ -402,12 +399,9 @@ return (t,mission)=>{
  let d=skyTime.uniforms.day.value;evergreen.color.set(0x1a2428).lerp(new T.Color(0x797d7f),d)
  for(let [o,pow] of flares){
   const value=beacons.includes(o)?.12+.88*Math.pow(Math.max(0,cos(sec*3.75)),5):pow*(1.08-.37*d)
-  const visible=cam.position.distanceToSquared(o.position)<2304
-  limits.sprite(o,visible,value)
+  limits.sprite(o,true,value)
  }
- if(cam.position.z< -14&&abs(cam.position.x+6)<22)
-  limits.point(glint,384,512,-4.5,6.42,-41.3,19,2,glint.color)
- else limits.point(glint,121+sin(sec*.551)*2,512,-8.51,5.31,11.36,13,2,glint.color)
+ glint.intensity=limits.step(glint.intensity,121+sin(sec*.551)*2,512)
  avi(sec)
 }
 }

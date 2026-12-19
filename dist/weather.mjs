@@ -34,6 +34,7 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
    return exposed+(shoulder-excess)*smoothstep(1.,1.12,toneMappingExposure);
   }`)
  r.toneMapping=T.CustomToneMapping
+ installRoomLighting()
  const uniforms={time,day,dusk,daylight,sunDir,haze,moon:{value:moon},morning:{value:morning},evening:{value:evening}}
  const dome=new T.Mesh(new T.SphereGeometry(205,48,28),new T.ShaderMaterial({uniforms,extensions:{derivatives:true,shaderTextureLOD:true},side:T.BackSide,depthWrite:false,
  vertexShader:`varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -70,13 +71,13 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  }`}))
  dome.renderOrder=2000;scene.add(dome)
  let env=tex.load('materials/reflection.jpg',t=>{t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;scene.environment=t})
- r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun.target)
- Object.assign(sun.shadow.camera,{left:-39,right:39,top:36,bottom:-36,near:1,far:124});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00032;sun.shadow.normalBias=.022
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun.target)
+ Object.assign(sun.shadow.camera,{left:-88,right:88,top:88,bottom:-88,near:1,far:208});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00032;sun.shadow.normalBias=.022
  function update(h,mission){
  let a=(h-6)*Math.PI/12,alt=Math.sin(a),d=T.MathUtils.smoothstep(alt,-.22,.18),e=1-T.MathUtils.smoothstep(Math.abs(alt-.09),.025,.43)
  const high=daylight.value=T.MathUtils.smoothstep(alt,.2,.72)
  day.value=d;dusk.value=e;sunDir.value.set(-.071,Math.max(.207,alt*1.15),Math.cos(a)).normalize()
- sun.position.copy(sunDir.value).multiplyScalar(65).add(sun.target.position)
+ sun.position.copy(sunDir.value).multiplyScalar(104).add(sun.target.position)
  sun.color.set(0xfff1d1).lerp(C(0xffb063),e).lerp(C(0xfff6e5),high)
  sun.intensity=.04+d*(2.3+alt*.88)+2.2*e+1.71*high
  sky.color.set(0x7399ce).lerp(C(0xdbeaff),d*.72).lerp(C(0xb5c8ea),e).lerp(C(0xe2f1ff),high)
@@ -208,62 +209,15 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
   }
   return true
  }
- const tungsten=C(0xffc277),officeWhite=C(0xffefd6)
  const limits=lightLimits()
- let indoorGain=0,officeGain=0
- function lighting(mission){
-  const {x,y,z}=cam.position
-  let interior=0,office=0
-  if(!mission&&y<4){
-   for(let i=0;i<portals.length;i++){
-    const [cx,cz,w,d]=portals[i]
-    // Spread adaptation across six metres at shared-lamp entrances.
-    // Keep side and rear walls, HQ and the hangar on their existing curves.
-    const front=d+cz-z
-    const margin=Math.min(w-Math.abs(x-cx),d+z-cz)
-    if(margin<=-1.15||front<=-3)continue
-    const entrance=i<rooms.length ? T.MathUtils.smoothstep(front,-3,3) : T.MathUtils.smoothstep(front,-1.15,1.3)
-    const weight=Math.min(entrance,T.MathUtils.smoothstep(margin,-1.15,1.3))*(1-T.MathUtils.smoothstep(y,3.4,4))
-    interior=Math.max(interior,weight)
-    if(cx===0)office=weight
-   }
-  }
-  // Limit proximity contributions independently of the time-of-day baseline.
-  interior=indoorGain=limits.step(indoorGain,interior,1.5)
-  office=officeGain=limits.step(officeGain,office,1.5)
-  const high=daylight.value
-  r.toneMappingExposure=1+.2*high+.12*interior
-  sky.intensity=ambient+interior*(2.7-1.9*high)
-  // Broaden the desk pool without overexposing the captain or ceiling.
-  lamp.color.copy(tungsten).lerp(officeWhite,office)
-  lamp.decay=2-.61*office
-  lamp.distance=14-4*office
- }
- const right=new T.Vector3(),up=new T.Vector3()
- function alignShadow(target){
-  const camera=sun.shadow.camera
-  right.crossVectors(camera.up,sunDir.value).normalize()
-  up.crossVectors(sunDir.value,right)
-  const sx=78/sun.shadow.mapSize.x,sy=72/sun.shadow.mapSize.y
-  const x=target.dot(right),y=target.dot(up)
-  const dx=Math.round(x/sx)*sx-x,dy=Math.round(y/sy)*sy-y
-  camera.left=-39+dx;camera.right=39+dx
-  camera.bottom=-36+dy;camera.top=36+dy
-  camera.updateProjectionMatrix()
- }
+ lamp.color.setHex(0xffefd6);lamp.decay=1.39;lamp.distance=10
  function render(t,mission,truck,low){
- lighting(mission)
+ r.toneMappingExposure=1+.2*daylight.value
  time.value=t*.001;dome.position.copy(cam.position)
- // Track the camera continuously. Keep the existing timed shadow refresh,
- // with a world-aligned texel grid so moving the map does not rephase shadows.
- const target=sun.target.position
- limits.move(target,mission?0:cam.position.x,0,mission?0:cam.position.z,120)
- sun.position.copy(sunDir.value).multiplyScalar(65).add(target)
- sun.target.updateMatrixWorld()
+ // The origin and extent cover the whole campus even at grazing sun angles.
  if(t-shadowTime>(low?1600:mission?135:s.quality?350:740)){
   r.shadowMap.needsUpdate=true;shadowTime=t
  }
- if(r.shadowMap.needsUpdate)alignShadow(target)
  if(mission)return
  floor.visible=apronVisible()
  if(!floor.visible){last=-1;return}
@@ -286,4 +240,32 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  r.shadowMap.needsUpdate=pending
  }
  return {render,update,uniforms,limits,get settling(){return limits.pending},prepare:()=>buildMirror(base,dome,day,sunDir,haze)}
+}
+// Keep the preset sky and exterior exposure. Apply the indoor gains at
+// the surface being shaded, including moving characters behind glass.
+// Three r160 expands the point-light loop. Reject out-of-range lights
+// before evaluating the BRDF rather than disabling fixtures at runtime.
+function installRoomLighting(){
+ const chunks=T.ShaderChunk
+ const volumes=[...rooms.map(([,x,z,w,d])=>[x,z,w/2,d/2,3.7]),
+  [0,-3.86,5.79,4.88,3.7],[-6,-37,11.72,11,8]]
+ const f=n=>n.toFixed(3)
+ const boxes=volumes.map(([x,z,w,d,h])=>
+  'if(blWorld.y<'+f(h)+' && all(lessThanEqual(abs(blWorld.xz-vec2('+f(x)+','+f(z)+')),vec2('+f(w)+','+f(d)+'))))blIndoor=1.;').join('\n')
+ const condition='#if defined(STANDARD) && NUM_HEMI_LIGHTS == 1 && NUM_POINT_LIGHTS > 10 && defined(TONE_MAPPING)'
+ const direct='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'
+ chunks.lights_fragment_begin=chunks.lights_fragment_begin.replace(direct,'if(directLight.visible) '+direct)+`
+ ${condition}
+ vec3 blWorld=cameraPosition+(vec4(geometryPosition,0.)*viewMatrix).xyz;
+ float blIndoor=0.;
+ ${boxes}
+ float blHigh=clamp((toneMappingExposure-1.)*5.,0.,1.);
+ irradiance+=blIndoor*(2.7-1.9*blHigh)*normalize(max(hemisphereLights[0].skyColor,vec3(.001)))*1.5;
+ #endif
+ `
+ chunks.opaque_fragment=`
+ ${condition}
+ outgoingLight*=1.+blIndoor*.12/toneMappingExposure;
+ #endif
+ `+chunks.opaque_fragment
 }

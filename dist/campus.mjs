@@ -18,7 +18,7 @@ export const rooms=[
  ['Motor pool',-42,19,19,12,'12']
 ]
 export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
- const pi=Math.PI,inside=[],posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
+ const pi=Math.PI,posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
  const rug=mat('@denim_fabric',0x545d5b),linen=mat('@denim_fabric',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
  const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
  function mark(text,x,y,z,width,height,bg='#19292c',fg='#f8d795',ang=0){
@@ -58,7 +58,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   else if(mess)mess.shell()
   else if(wing)wing.shell()
   else if(garage)garage.shell()
-  const room=group(0,0,0,base);inside.push({room,x,z,w,d})
+  const room=group(0,0,0,base)
   select(room)
   if(!mess&&!training&&!garage){
   if(!quiet)B(rug,x,.016,z,w,.036,d)
@@ -217,35 +217,20 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  }
  batch(shell);batch(always,posts)
  base.userData.range=i=>{if(i<0)posts.forEach(o=>o.material=red);else posts[i].material=hot}
- const warmLight=new T.Color(0xfff1dd),rangeLight=new T.Color(0xe4f1ff)
- const roomLamp=new T.PointLight(0xfff1dd,0,10)
- roomLamp.decay=1.15
- base.add(roomLamp)
- return (t,limits)=>{
+ // Stationary overhead fixtures, including the hangar and all range lanes.
+ for(const [,x,z,w] of rooms){
+  const wide=w>=16
+  const light=new T.PointLight(0xfff1dd,wide?51:26,wide?16:12,1.15)
+  light.position.set(x,wide?3.45:2.72,z);base.add(light)
+ }
+ const bay=new T.PointLight(0xfff1dd,182,21,1.56)
+ bay.position.set(-8.7,6.11,-30.12);base.add(bay)
+ for(const x of [50.5,55,59.5]){
+  const light=new T.PointLight(0xe4f1ff,15,6,1.15)
+  light.position.set(x,2.91,-25.68);base.add(light)
+ }
+ return t=>{
   for(const refresh of roomUpdates)refresh(t,cam)
   refreshBoard?.();refreshMeal?.()
-  let near,fill=0
-  for(let a of inside){
-   let dx=Math.abs(cam.position.x-a.x),dz=Math.abs(cam.position.z-a.z)
-   a.room.visible=(cam.position.y<7||a.x===40&&a.z===18)&&dx<a.w/2+8&&dz<a.d/2+14
-   // All room entrances face +Z. Bring the shared lamp up on approach,
-   // reaching full output before the doorway. Keep the fade clear of
-   // adjacent rooms so the light changes position only at zero output.
-   const side=a.w/2-dx,rear=a.d/2+cam.position.z-a.z,front=a.d-rear
-   // Prepare the slot silently before the unchanged seven-metre fade.
-   if(side<=-.5||rear<=-1||front<=-10)continue
-   if(near&&front<=-7)continue
-   near=a
-   fill=T.MathUtils.smoothstep(front,-7,-2)*T.MathUtils.smoothstep(Math.min(side+.5,rear+1),0,1.1)
-  }
-  if(Math.abs(cam.position.x-55)<7&&Math.abs(cam.position.z+24.5)<4&&cam.position.y<4){
-   const lane=cam.position.x<52?50.5:cam.position.x>58?59.5:55
-   return limits.point(roomLamp,15,60,lane,2.91,-25.68,6,1.15,rangeLight)
-  }
-  if(cam.position.z< -14&&Math.abs(cam.position.x+6)<22)
-   return limits.point(roomLamp,182,60,-8.7,6.11,-30.12,21,1.56,warmLight)
-  if(!near){roomLamp.intensity=limits.step(roomLamp.intensity,0,60);return}
-  const {x,z,w}=near
-  limits.point(roomLamp,fill*(w>=16?51:26),60,x,w>=16?3.45:2.72,z,w>=16?16:12,1.15,warmLight)
  }
 }

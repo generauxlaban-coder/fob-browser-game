@@ -90,5 +90,5 @@ decal('72',1.303,1.134,-.74,.47,.329,'#b7baa1','',PI/2,heli)
 decal('72',-1.303,1.134,-.74,.47,.329,'#b7baa1','',-PI/2,heli)
 barrier(-43,-3,5.68,3.7);barrier(-39.9,-1.23,2.65,2.73);barrier(-46.89,-5.3,4.47,2.35);barrier(-50.64,-7.47,3.11,2.11)
 batch(heli)
-setParent(parent);return t=>{heli.visible=cam.position.distanceToSquared(heli.position)<61*61;rotor.rotation.y=.37+.12*t;tail.rotation.x=-.66*t}
+setParent(parent);return t=>{rotor.rotation.y=.37+.12*t;tail.rotation.x=-.66*t}
 }

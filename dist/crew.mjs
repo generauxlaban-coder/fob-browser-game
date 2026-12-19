@@ -1,3 +1,4 @@
+import {placed} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
 import * as T from './three.module.min.js'
@@ -176,18 +177,19 @@ export function member(parent,id,x,z,yaw=0,look){
  const officer=id==='generaux',seed=order++*2.399
  let body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0
  const feet=contact(person,0,.015,.97,.76,.73,officer?.023:.014)
- asset(id).then(src=>{
+ feet.material.visible=false
+ placed(asset(id).then(src=>{
   if(disposed)return
   body=rig(src,id,person.userData.staff);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
   body.kit=dress(body,id,look)
   body.skin.position.y=officer?.021:0;person.add(body.skin)
   person.updateMatrixWorld(true)
- })
+  body.skin.layers.enable(21)
+  feet.material.visible=true
+ }))
  person.release=()=>{disposed=true;feet.geometry.dispose();feet.material.dispose();if(body){body.skin.material.dispose();body.skin.skeleton.dispose()}}
  person.animate=(t,dt,cam,follow=false)=>{
   if(!body)return
-  if(body.kit)body.kit.head.visible=body.kit.body.visible=cam.position.distanceToSquared(person.position)<144
-  if(cam.position.distanceToSquared(person.position)<110)body.skin.layers.enable(21);else body.skin.layers.disable(21)
   const dx=person.position.x-prevX,dz=person.position.z-prevZ,length=Math.hypot(dx,dz)
   prevX=person.position.x;prevZ=person.position.z
   const treadmill=person.userData.pose==='treadmill',jog=treadmill||person.userData.jog

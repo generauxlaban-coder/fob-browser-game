@@ -1,3 +1,4 @@
+import {placed} from './loading.mjs'
 import {staffed} from './meals.mjs'
 import * as T from './three.module.min.js'
 import {asset,contact,member} from './crew.mjs'
@@ -52,33 +53,24 @@ export function zone(x,z){
  return Math.abs(x)<6.4&&z<1.64&&z> -9.1?'COMMAND':'HQ PLAZA'
 }
 export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,waitMenu,drone,group,s}){
- let scenery=[],crew=[],time=0
+ let crew=[],time=0
  function obstacle(o,x,z,w,d,yaw=0){blocks.push({x,z,w,d,o,c:cos(yaw),s:sin(yaw)})}
  function place(id,x,z,w,h,d,yaw=0,cw=w,cd=d,holder=null){
   const obj=holder||group(x,0,z,base);obj.rotation.y=yaw
   obstacle(obj,x,z,cw,cd,yaw)
   let flat=id==='cargo'
-  const reach=max(w,h,d)
   if(flat){contact(obj,0,0,cw*2.13,cd*1.34,.52);contact(obj,0,-d*.06,w*1.28,d*.42,.32)}
   else contact(obj,0,0,w*1.6,d*1.58,.78)
-  const spec={obj,holder,range:reach>8?154:reach>3?63:38,loaded:false,load(){
-   if(this.loaded)return
-   this.loaded=true
-   const placement=asset(id).then(src=>{
+  obj.visible=false
+  placed(asset(id).then(src=>{
     const thing=src.clone(),bbox=src.geometry.boundingBox.getSize(new T.Vector3())
     thing.scale.set(w/bbox.x,h/bbox.y,d/bbox.z);thing.castShadow=thing.receiveShadow=true
     if(id==='cargo'||id==='atc'){thing.material=thing.material.clone();thing.material.color.set(0xbbc2ca)}
     if(id==='pickup'){thing.material=thing.material.clone();thing.material.onBeforeCompile=src.material.onBeforeCompile;thing.material.color.setRGB(1,1,1);thing.material.envMapIntensity=.83}
     if(id==="pickup"||id==="carrier"||id==="cargo")thing.layers.enable(21);obj.add(thing);r.shadowMap.needsUpdate=true
-    if(id==='pickup'){
-     truck.userData.pickupPending=false
-     truck.visible=captain.visible
-    }
-   })
-   if(id==='pickup')placement.catch(error=>console.error('Pickup unavailable after retries',error))
-  }}
-  scenery.push(spec)
-  if(reach>8||Math.hypot(x+6,z-16)<37)spec.load()
+    if(holder)truck.userData.pickupPending=false
+    obj.visible=holder?captain.visible:true
+  }))
  }
  // Body, fittings, contact shadows and collision share one visibility gate.
  truck.userData.pickupPending=true
@@ -180,11 +172,6 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  function animate(t,dt,mission,focus){
   if(mission)return
   time+=dt
-  for(let a of scenery){
-   let distance=cam.position.distanceToSquared(a.obj.position)
-   if(!a.holder)a.obj.visible=distance<a.range**2
-   if(!a.loaded&&distance<(a.range+8)**2)a.load()
-  }
   if(captain.visible)captain.animate(t,dt,cam,focus)
   for(const {o,x,z,target,speed,len} of crew){
    if(o===tech){
@@ -200,7 +187,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
     o.rotation.y=Math.atan2(dx,dz)+pi*(Math.min(1,Math.max(0,progress-len))+Math.max(0,progress-len*2-1))
    }
    const h=(s.sec/3600)%24
-   o.visible=cam.position.distanceToSquared(o.position)<27**2&&(!o.userData.staff||h>=6&&h<22)&&(!dining.includes(o)||staffed(s.sec))
+   o.visible=(!o.userData.staff||h>=6&&h<22)&&(!dining.includes(o)||staffed(s.sec))
    if(o.visible)o.animate(t,dt,cam)
   }
  }

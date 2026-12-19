@@ -1,3 +1,4 @@
+import {placed} from './loading.mjs'
 import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
 const loader=new GLTFLoader(), library=new Map()
@@ -14,11 +15,11 @@ export function fixture(room,id,x,y,z,width,yaw=0){
   anchor.add(scene)
   return {anchor,span}
  }))
- return library.get(id).then(({anchor,span})=>{
+ return placed(library.get(id).then(({anchor,span})=>{
   const model=anchor.clone()
   model.scale.setScalar(width/span.x)
   model.position.set(x,y,z)
   model.rotation.y=yaw
   room.add(model)
- }).catch(err=>console.warn('Fixture '+id,err))
+ }))
 }

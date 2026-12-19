@@ -33,7 +33,6 @@ window.hq=([x,y,z,u,v,w,h])=>{
  s.sec=Math.round(h*3600);clock();cam.position.set(x,y,z);cam.lookAt(u,v,w)
  cam.fov=56;cam.updateProjectionMatrix();r.setPixelRatio(1);r.setSize(1120,630)
  const t=performance.now()
- for(let [o,d] of occlude)o.visible=o.position.distanceToSquared(cam.position)<d*d
  fly(t,false);crewTick(t,0,false,false);residents.tick(t,0,false)
  skyTime.render(t,false,truck,false);r.render(scene,cam)
  if(x===28.45&&(!truck.visible||!truck.children.some(o=>o.visible&&o.geometry?.attributes.stockPosition)))
