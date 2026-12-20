@@ -369,3 +369,7 @@ p5 entrance 5192 803 1027824 635.21
 ```
 
 Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
+
+## Fit skinned footwear across the FOB roster — reported ready, awaiting device check
+
+The treadmill capture showed smooth tan feet. Fit a separate upper, laces, welt and outsole to both feet in the cached skinned draw for nine models. Checked 24 model and kit combinations at 2 m in isolated Chromium captures. Gait and save data unchanged.

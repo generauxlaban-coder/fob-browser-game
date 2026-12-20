@@ -1,3 +1,4 @@
+import {footwear} from './footwear.mjs'
 import {plant} from './footing.mjs'
 import {placed} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
@@ -120,6 +121,7 @@ function rig(src,id,staff){
   }
   geom.setAttribute('skinIndex',new T.Uint16BufferAttribute(I,4))
   geom.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4))
+  footwear(geom,id,sides)
   rigs.set(id,geom)
  }
  const m=src.material.clone()
@@ -144,8 +146,9 @@ function rig(src,id,staff){
  m.customProgramCacheKey=()=>key+'-textile'
  m.onBeforeCompile=sh=>{
   garment.call(m,sh)
-  sh.vertexShader='varying vec3 tailoring;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntailoring=position;')
-  sh.fragmentShader='varying vec3 tailoring;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  sh.vertexShader='attribute vec3 bootDye;varying vec3 bootTint;varying vec3 tailoring;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntailoring=position;bootTint=bootDye;')
+  sh.fragmentShader='varying vec3 bootTint;varying vec3 tailoring;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   if(bootTint.r>0.)diffuseColor.rgb=bootTint;
    vec2 st=vec2(tailoring.x+.57*tailoring.z,tailoring.y+.29*tailoring.z);
    float grain=fract(52.982*fract(dot(floor(st*382.),vec2(.06711,.00584))))-.5;
    float detail=1.-smoothstep(.002,.009,length(fwidth(st)));
