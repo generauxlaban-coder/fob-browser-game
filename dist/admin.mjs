@@ -1,3 +1,4 @@
+import {fins} from './slats.mjs'
 import {fixture} from './fixtures.mjs'
 import {board} from './dossier.mjs'
 import {chart} from './charts.mjs'
@@ -7,6 +8,7 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
  const stone=mat('smooth_concrete_floor',0xf5f3ef,.73)
  stone.color.multiplyScalar(1.75)
  const oak=mat('oak_veneer_01',0xeac596,.56)
+ const slat=fins(T,B,oak)
  const pane=new T.MeshStandardMaterial({transparent:true,depthWrite:false,opacity:.27,color:0x77a6b7,roughness:.18,metalness:.45})
  const glaze=(...args)=>{B(pane,...args).castShadow=false}
  function shell(){
@@ -23,7 +25,7 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
    for(let k=0;k<4;k++)B(steel,x+j*(1.3+k*1.23),1.62,face,.065,1.86,.15)
    for(let k=0;k<(ops?9:5);k++){
     const xx=x+j*(4.89-.26*k)
-    B(oak,xx,1.63,face+.21,.06,1.78,.28).rotation.y=j*.44
+    slat(xx,1.63,face+.21,.06,1.78,.28,j*.44)
    }
    for(let k=0;k<4;k++)B(dark,x+j*(1.5+k*1.22),1.82,rear-.136,.015,3.64,.02)
    B(steel,x+j*5.6,1.81,rear-.23,.09,3.6,.11)

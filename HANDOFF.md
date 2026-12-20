@@ -381,3 +381,7 @@ The treadmill capture showed smooth tan feet. Fit a separate upper, laces, welt 
 ## Stabilize HUD across shared district edges — reported ready, awaiting device check
 
 HUD previously displayed every raw zone transition immediately. Require 1500 ms continuous residence or 3 m penetration past the shared edge. No change to gameplay zone queries. node zone-test.mjs passed for 326 edge segments in both directions across 29 neighboring zone pairs including parallel motion at Staff Lot.
+
+## Cut and weather exterior HQ fins independently — reported ready, awaiting device check
+
+Only exterior HQ and admin-wing fins. Shared rift colour and normal maps, cut across .58 × 2.74 m instead of 1.28 × 3.2 m, roughness .57 to .66, normal strength .38 to .76. Split boards with 4 mm staggered gaps and 3 mm eased edges. Rechecked close, wing and 20 m after correcting correlated joint heights. No change to interior oak.

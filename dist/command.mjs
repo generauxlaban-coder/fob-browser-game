@@ -1,8 +1,10 @@
+import {fins} from './slats.mjs'
 // Command occupies the gap between two administrative wings. Dimensions in metres.
 // The box helper maps the grain along each run. Slab UVs below are in metres.
 export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,base}){
  const stone=mat('concrete_floor_02',0xe7e8e2,.82,0)
  const wood=mat('oak_veneer_01',0xc6b39f,.56,0)
+ const slat=fins(T,B,wood)
  const trim=wood.clone()
  const alloy=new T.MeshStandardMaterial({color:0x31444d,metalness:.43,roughness:.43})
  const zinc=mat('@grey_plaster',0x9ca8ae,.52,.4)
@@ -95,7 +97,7 @@ export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,b
   }
   for(let j=0;j<5;j++){
    const x=s*(5.53-j*.142)
-   B(wood,x,1.54,1.27,.044,2.31,.24).rotation.y=s*.42
+   slat(x,1.54,1.27,.044,2.31,.24,s*.42)
   }
   for(const y of [.383,2.675])B(alloy,s*5.25,y,1.244,.8,.048,.277)
   // Glazed intake screens, with a clear centre aisle and side passages.
