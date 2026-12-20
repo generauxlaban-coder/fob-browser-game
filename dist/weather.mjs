@@ -224,8 +224,11 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  if(mission)return
  floor.visible=apronVisible()
  if(!floor.visible){last=-1;return}
- u.truckHere.value=truck.visible?1:0;u.wet.value=s.dry?0:1
- if(s.dry){last=-1;return}
+ u.truckHere.value=truck.visible?1:0
+ // The apron mirror is composited after the material BRDF. Its mask must
+ // dry out too. Preserve the wet preset at low sun, including 17:34.
+ u.wet.value=s.dry?0:1-T.MathUtils.smoothstep(daylight.value,0,.65)
+ if(u.wet.value===0){last=-1;return}
  const shift=cam.position.distanceToSquared(oldCam),turn=1-Math.abs(oldOri.dot(cam.quaternion))
  const lite=low||s.lite
  let width=lite?256:s.quality?576:384

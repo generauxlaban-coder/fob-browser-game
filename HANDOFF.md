@@ -282,3 +282,19 @@ This section supersedes the original export notes for HQ only. The playable sour
 - Tracked live WebGL texture storage at both benchmarks was 631.32 → 637.65 MiB (422 → 418 texture objects). Peak sampled across both capture circuits was 632.03 → 638.36 MiB. Counts include mipmaps, shadow and reflection textures, exclude renderbuffers, CPU copies and driver overhead. The extra 6.33 MiB is about 1%. These figures are estimates on Chromium SwiftShader and do not establish physical phone memory consumption.
 - Matched 13:30 dry-apron Chromium benchmarks, 384×216, two warmups then median of three synchronized frames. Staff Lot 2092 → 1801 ms, 351 calls and 459905 triangles on both runs. HQ entrance 5460 → 4785 ms, 773 calls and 1039208 triangles on both. No measured slowdown above 10%. The runtime restarted between the baseline and final timed captures, so treat the timing difference as noisy, not a device speedup.
 - Owner review set covers 35 matched pairs at 768×432 with 15 representative surface/location groups at close and approximately 20 m, plus Staff Lot, HQ entrance, office, briefing and Golden Hour context. Elevated inspection cameras were needed for the Staff Lot distance view and roof. Distant interior views retain glazing, occupants and obstructions. The same finishes repeat across campus, so the pairs cover finish types rather than every individual object. The pickup, flag and gameplay were left alone. node test.cjs, node lighting-test.mjs and node loading-test.mjs passed. python3 verify.py still stops at the known HANDOFF.md mismatch. Ready for owner device review. iPhone appearance, memory and performance remain unverified.
+
+
+## Campaign phase 1 — reported ready, awaiting device check
+
+Dry daylight asphalt. Default wet=1 had composited a planar mirror after roughness (.96), up to .291 before masks. Prior Dry Apron screenshots bypassed it. wet now falls to 0 by daylight=.65 everywhere on the shared ground and the mirror pass sleeps. Low sun and Dry Apron preference preserved. Captures p0/p1 lot, entrance, Armory-facing lotNPC (resident staged identically), feet, elevated 20 m far, sunset. Full 17:34 spawn PNG identical a9c8c17fad1bad21c4137e0fda589f92c84e9d057add2cdd467b148bf2214fb1. Check default apron on iPhone.
+
+Chromium SwiftShader, 384×216, median of three synchronized frames following two warmups. Phase, spot, ms, main draws, triangles, estimated live texture MiB including render targets. p0 is 86f3da4 default apron. These are software comparisons only.
+
+```
+p0 lot 2173 351 459905 638.36
+p0 entrance 5506 773 1039208 637.65
+p1 lot 1874 351 459905 638.36
+p1 entrance 5181 773 1039208 637.65
+```
+
+Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
