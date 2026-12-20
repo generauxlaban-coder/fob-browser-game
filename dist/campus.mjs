@@ -36,7 +36,10 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  }
  function bench(x,z,w){table(x,z,w,.38,wood,.445)}
  function seat(x,z){
-  rb(blue,x,.462,z,.47,.091,.48);B(blue,x,.753,z+.21,.46,.54,.058).rotation.x=.1
+  const briefing=x>7&&x<18&&z<0
+  barrier(x,z,.47,.48)
+  B(blue,x,.462,z,.47,.091,.48,briefing?.031:0)
+  B(blue,x,.753,z+.21,.46,.54,.058,briefing?.022:0).rotation.x=.1
   for(let i of [-1,1])for(let j of [-1,1])B(dark,x+i*.18,.208,z+j*.172,.04,.42,.04)
  }
  function screen(x,z,w=1.04,y=1.23){
@@ -117,7 +120,6 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  select(always)
  plaza({T,B,barrier,mat,put,rod,steel,dark,hot,wood,cement})
  // Staff parking, memorial garden, sheltered firing line and walkway.
- for(let i=0;i<4;i++)B(white,23.25+i*3.5,.019,-4,.078,.025,7.56)
  for(let i=0;i<3;i++){B(cement,25+3.5*i,.12,-7.51,2.36,.24,.29);B(yellow,25+3.5*i,.248,-7.51,2.36,.027,.29)}
  for(let x of [23.47,26.52])B(steel,x,.867,-8.1,.068,1.72,.072)
  B(blue,25,1.654,-8.1,3.39,.72,.17)

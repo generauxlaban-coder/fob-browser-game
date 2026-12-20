@@ -1,3 +1,4 @@
+import {archive,watchLog} from './reference.mjs'
 import {finishType,finish,variant,finishUV} from './finishes.mjs'
 import {officeDetails} from './service.mjs'
 import {coast} from './coast.mjs'
@@ -64,10 +65,19 @@ function wire(pts,w=.023,m=dark){let path=new T.CatmullRomCurve3(pts.map(a=>new 
 function decal(text,x,y,z,w,h,fg='#eee9d3',bg='',ry=0,par=parent){
  let c=document.createElement('canvas');c.width=w>3?768:512;c.height=Math.min(640,Math.max(44,Math.round(c.width*h/w)))
  let ctx=c.getContext('2d');ctx.scale(c.width/1024,1);if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,1024,c.height)}
- ctx.fillStyle=fg;ctx.font='900 220px Arial';ctx.textAlign='center';ctx.translate(512,c.height*.938);ctx.scale(985/ctx.measureText(text).width,c.height*.00575);ctx.fillText(text,0,0);ctx.setTransform(c.width/1024,0,0,1,0,0)
- ctx.globalCompositeOperation='destination-out';for(let i=0;i<1200;i++){ctx.globalAlpha=.12+.74*rnd();ctx.fillRect(rnd()*1024,rnd()*c.height,rnd()*4,rnd()*c.height*.007)}
- let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
- let m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.86})
+ // Preserve the lettering's aspect ratio within a small mounting margin.
+ ctx.fillStyle=fg;ctx.font='bold 200px Arial';ctx.textAlign='center'
+ const width=ctx.measureText(text).width
+ const sy=c.height*.00568,sx=Math.min(960/width,sy*1024/c.width*1.22)
+ ctx.translate(512,c.height*.9);ctx.scale(sx,sy);ctx.fillText(text,0,0)
+ ctx.setTransform(c.width/1024,0,0,1,0,0)
+ // Consume the original random sequence so later prop placement stays identical.
+ ctx.globalCompositeOperation='destination-out'
+ for(let i=0;i<1200;i++){
+  ctx.globalAlpha=.035+.18*rnd();ctx.fillRect(rnd()*1024,rnd()*c.height,rnd()*3,rnd()*c.height*.005)
+ }
+ let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+ let m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.98})
  let o=put(new T.PlaneGeometry(w,h),m,x,y,z,par);o.rotation.y=ry;return o}
 function halo(){
  let a=document.createElement('canvas');a.width=a.height=128;let c=a.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);for(let [k,v] of [[0,1],[.053,.74],[.18,.32],[.43,.097],[1,0]])g.addColorStop(k,'rgba(255,255,255,'+v+')');c.fillStyle=g;c.fillRect(0,0,128,128);return new T.CanvasTexture(a)}
@@ -209,6 +219,7 @@ B(soot,0,1.78,-8.59,5.36,2.94,.12)
 decal('BLACKLINE',0,2.79,-8.47,3.24,.37)
 decal('N A V A L    /    S P E C I A L    O P E R A T I O N S',0,2.39,-8.47,3.43,.115,'#f2b868')
 for(let x of [-4.07,4.07]){prop(base,'wooden_bookshelf_worn',x,.023,-8.04,2.74);barrier(x,-8,2.2,.82)}
+const volume=archive(T,put)
 // Naval reference volumes, binders, document boxes and brass spine stamps.
 for(let x of [-4.07,4.07]){
  for(let [level,y] of [.174,.54,.928,1.315,1.734,2.24].entries()){
@@ -221,9 +232,8 @@ for(let x of [-4.07,4.07]){
     B(wood,x+u+.184,y+.136,-7.721,.128,.043,.01);u+=.373;j++;continue
    }
    if((level+j)%13===2){u+=.12;j++;continue}
-   let z=-7.931+.027*sin(j*11)
-   B([blue,dark,canvas,wood,rust,dark,blue][Math.floor(n/3)%7],x+u+w*.5,y+h*.5,z,w,h,.322)
-   for(let dy of [.19,.82])B(n%3?wood:yellow,x+u+w*.5,y+h*dy,z+.162,w*.88,.008,.007)
+   const z=-7.927+.021*sin(j*11+level)
+   volume(x+u+w*.5,y+h*.5,z,w,h)
    u+=w+.002;j++
   }
  }
@@ -238,7 +248,11 @@ prop(base,'vintage_radio_transceiver',-1.19,.97,-5.32,.776)
 barrier(-.47,-7.43,.956,1.13)
 prop(base,'modern_arm_chair_01',-.47,.018,-7.43,1.13)
 
-B(dark,-.844,1.012,-4.74,.42,.113,.54);B(yellow,-.844,1.072,-4.74,.024,.01,.22);B(yellow,-.844,1.072,-4.79,.132,.01,.024)
+watchLog(T,put,B,steel,dark,white,blue)
+B(dark,-.844,.987,-4.74,.233,.052,.314,.009)
+B(yellow,-.844,1.015,-4.74,.011,.004,.114)
+B(yellow,-.844,1.015,-4.766,.067,.004,.011)
+B(canvas,-.844,.986,-4.582,.204,.034,.006)
 prop(base,'sofa_03',-4.91,.025,-1.15,2.96,p*.5)
 barrier(-4.91,-1.15,1.4,3)
 B(hq.wood,4.83,1.025,-4.4,1.15,.198,3.1,.04);barrier(4.83,-4.4,1.12,3)
@@ -394,8 +408,8 @@ for(let [x,z] of [[-14,-44],[-12.5,-44],[-14,-43],[1,-36],[1,-34],[-22,-26],[-47
 }
 barrier(2,-46.3,1.17,.77)
 prop(base,'worn_metal_rack',2,.03,-46.3,2.43)
-blocks.push({x:-16.94,z:-34,w:1.75,d:.83,c:cos(1.6),s:sin(1.6),o:base})
-prop(base,'metal_tool_chest',-16.94,.034,-34,1.75,1.6)
+blocks.push({x:-16.94,z:-34,w:1.36,d:.81,c:cos(1.6),s:sin(1.6),o:base})
+prop(base,'metal_tool_chest',-16.94,.034,-34,1.36,1.6)
 for(let i=0;i<13;i++)B(yellow,fx-10.78+i*1.78,.031,-25.48,.13,.028,.91).rotation.y=p/4
 const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select:o=>parent=o})
 parent=set

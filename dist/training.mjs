@@ -98,7 +98,9 @@ export function trainingWing(api){
     }
    }
    fixture(room,'clipboard',25.43,1.03,-30.41,.25,-.14)
-   fixture(room,'security_camera_01',31.6,2.84,-33.27,.36,-.63)
+   B(steel,31.6,3.265,-33.27,.043,.536,.043)
+   B(dark,31.6,3.518,-33.27,.177,.04,.177)
+   fixture(room,'security_camera_01',31.6,2.84,-33.27,.136,-.63)
    return
   }
   // Door plates and bench positions match the kit selection triggers.
@@ -174,7 +176,7 @@ export function trainingWing(api){
    for(const v of [-30.82,-25.51])bench(u,v,1.87)
    B(yellow,u,.042,-28,.048,.003,2.96)
   }
-  fixture(room,'rubber_boots',37.21,.042,-25,.41)
+  fixture(room,'rubber_boots',37.21,.042,-25,.327)
   fixture(room,'plastic_thermos',42.12,.49,-25.51,.096)
   mark('PERSONAL   EQUIPMENT',40,2.82,-33.84,5.55,.36)
   B(blue,41.74,.063,-30,1.6,.047,1.44)

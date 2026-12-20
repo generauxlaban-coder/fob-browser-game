@@ -123,12 +123,19 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  vec3 detail=texture2D(grit,mat2(.116,.081,-.081,.116)*xz).rgb;
  float contact=texture2D(aoGround,groundUV).r;
  float poolNoise=val(xz*.46)+.47*val(xz*1.15)+.39*cc.g;
- float paintwear=clamp(.19+(detail.r+cc.g)*2.6,.11,1.);
+ float paintwear=clamp(.62+(detail.r+cc.g)*1.08,.63,.97);
  // Stagger binder wear across the road without a square tile overlay.
  diffuseColor.rgb*=.90+.26*poolNoise+.23*cc.g;
  diffuseColor.rgb=mix(diffuseColor.rgb,detail*.9,lines.b);
 
- float white=lines.r,yellow=lines.g;
+ float white=smoothstep(.14,.86,lines.r),yellow=smoothstep(.14,.86,lines.g);
+ // Ten centimetre stall stripes on the road itself. Filter the edges
+ // in screen space to preserve coverage at grazing angles.
+ vec2 lot=vec2(xz.x-23.25,xz.y+4.);
+ float stripe=abs(mod(lot.x+1.75,3.5)-1.75);
+ float aa=max(fwidth(lot.x)*.58,.003);
+ if(lot.x>-.4&&lot.x<10.9&&abs(lot.y)<3.78)
+  white=(1.-smoothstep(.05-aa,.05+aa,stripe))*min(1.,.08/aa);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.64,.57),min(1.,white)*paintwear*.81);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.51,.06),min(1.,yellow)*paintwear*.94);
  float apron=1.-smoothstep(-30.,-13.,xz.x);
@@ -145,6 +152,26 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  vec3 paving=(.225+detail*.32+aggregate*.51)*vec3(1.,.99,.96)*(.95+.1*batchTone)*(1.-joint*.34);
  diffuseColor.rgb=mix(diffuseColor.rgb,paving,plaza);
  diffuseColor.rgb*=.76+.69*aggregate.r;
+ // Dual tracks bend as they leave the apron. A worn shortcut leads
+ // from the pedestrian approach to the mat at the command doors.
+ float scuff=.6+.4*smoothstep(.06,.44,aggregate.r);
+ if(abs(xz.x-28.)<6.&&xz.y> -6.&&xz.y<4.){
+  float t=mod(lot.x,3.5)-1.75+.042*lot.y+.042*max(lot.y-3.,0.)*max(lot.y-3.,0.);
+  float track=1.-smoothstep(.045,.16,abs(abs(t)-.88));
+  diffuseColor.rgb*=1.-.19*scuff*track*(1.-smoothstep(4.,8.,lot.y));
+ }
+ if(xz.y>24.&&xz.y<35.&&abs(xz.x+42.)<8.){
+  float t=mod(xz.x+44.5,5.)-2.5+.015*(xz.y-25.)*(xz.y-25.);
+  diffuseColor.rgb*=1.-.21*scuff*(1.-smoothstep(.05,.19,abs(abs(t)-.91)))*(1.-smoothstep(28.,35.,xz.y));
+ }
+ float walk=(1.-smoothstep(.28,1.51,abs(xz.x-.17)))*(1.-smoothstep(4.,16.,abs(xz.y-4.)));
+ diffuseColor.rgb*=1.-walk*scuff*.126;
+ if(abs(xz.x)<3.6&&xz.y>2.&&xz.y<5.5){
+  float rim=abs(sdRect(xz-vec2(0.,3.24),vec2(1.29,.82)));
+  float shoe=1.-smoothstep(.08,.6,abs(abs(xz.x)-.32));
+  float drag=shoe*(1.-smoothstep(.03,1.12,abs(xz.y-4.1)));
+  diffuseColor.rgb*=1.-(.34*(1.-smoothstep(.0,.16,rim))+.22*drag)*scuff;
+ }
  puddle*=mix(.73,.21,plaza);
  float grime=contact;
  for(int k=0;k<3;k++){

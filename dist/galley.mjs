@@ -128,7 +128,7 @@ export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,b
   fixture(room,'pot_enamel_01',43.44,1,11.68,.31)
   fixture(room,'industrial_storage_cart',48.12,.039,12.9,.84)
   barrier(48.12,12.9,.86,1.15)
-  fixture(room,'korean_fire_extinguisher_01',31.5,.034,14.4,.29)
+  fixture(room,'korean_fire_extinguisher_01',31.5,.034,14.4,.24)
   for(const x of [36.38,43.62]){
    B(steel,x,2.13,11.71,2.13,.33,1.06)
    for(let k=0;k<12;k++)B(dark,x-.935+k*.17,1.958,11.7,.069,.027,.74)
@@ -137,8 +137,8 @@ export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,b
    B(steel,x,1.11,13.7,1.07,.06,.65)
    for(let i=0;i<7;i++)B(white,x,1.15+i*.027,13.69,.49,.024,.34)
   }
-  fixture(room,'bananas',39.44,.95,11.7,.42)
-  fixture(room,'food_apple_01',39.94,.95,11.7,.09)
+  fixture(room,'bananas',39.44,.95,11.7,.15)
+  fixture(room,'food_apple_01',39.94,.95,11.7,.078)
   fixture(room,'plastic_thermos',44.54,.834,19.26,.103)
   const greens=mat('@grey_plaster',0x6e833c)
   const food=new T.Group()
@@ -153,7 +153,7 @@ export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,b
    food.add(lid)
    for(let j=0;j<3;j++)for(let n=0;n<4;n++){
     const piece=put(new T.SphereGeometry(.062,6,4),i===0?white:i%2?timber:greens,x-.35+n*.23,1.17,13.58+j*.13)
-    piece.scale.set(1.61,.52,.84)
+    piece.scale.set(1.19,.46,.76)
     food.add(piece)
    }
   }

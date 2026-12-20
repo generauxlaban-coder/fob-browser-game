@@ -90,7 +90,7 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
   }
   table(24.55,13.18,2.97,.97,white)
   seat(24.16,14.02);screen(23.77,12.99)
-  fixture(room,'industrial_microscope',25.5,.83,13.26,.32)
+  fixture(room,'industrial_microscope',25.5,.83,13.26,.23)
   fixture(room,'medical_box',24.57,.83,13.17,.46)
   rb(white,25.1,.44,18.01,1.13,.83,2.18)
   B(blue,25.1,.92,18.01,1.09,.14,2.11,.044)
@@ -184,8 +184,8 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
     B(steel,a-j*.05,2.08,v+.51,1.44,.046,.044)
    }
   }
-  fixture(room,'rubber_boots',38.22,.036,-6.19,.44)
-  fixture(room,'rubber_boots',48.33,.036,-8.79,.38,.3)
+  fixture(room,'rubber_boots',38.22,.036,-6.19,.327)
+  fixture(room,'rubber_boots',48.33,.036,-8.79,.327,.3)
   mark('QUARTERS   /   01 – 12',43,2.34,-10.86,3.94,.31)
   // Common room and card table.
   rb(blue,37.13,.43,.25,1.08,.78,3.68)
@@ -193,7 +193,7 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
   B(canvas,36.84,.97,.25,.32,.66,3.51,.08)
   table(39.29,.16,1.49,1.16,oak,.55)
   for(let k=0;k<5;k++)B(white,39.26+k*.057,.592,.14,.063,.003,.093).rotation.y=.25*k
-  fixture(room,'american_football',39.14,.59,-.14,.31,.37)
+  fixture(room,'american_football',39.14,.59,-.14,.263,.37)
   B(dark,38.91,1.55,-2.78,2.34,1.31,.089)
   const tv=signSurface(38.91,1.55,-2.729,2.26,1.24,512,280)
   tv.ctx.fillStyle='#102b35';tv.ctx.fillRect(0,0,512,280)

@@ -117,7 +117,19 @@ export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,b
  decal('NAVAL   SPECIAL   OPERATIONS',-4.1,3.03,1.23,2.59,.145)
  B(dark,3.67,3.025,1.3,2.47,.65,.24)
  B(steel,0,.031,2.27,2.6,.024,.29)
- B(dark,0,.023,3.24,2.58,.029,1.64)
+ // Recessed ribbed mat. Dust catches along the perimeter while the two
+ // busiest tracks wear the rubber smooth.
+ const matting=mat('@denim_fabric',0x444343,.94,0)
+ matting.onBeforeCompile=sh=>{
+  sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec2 matPos=vMapUv*3.5-vec2(1.29,.82);
+   float soil=texture2D(map,matPos*.68).r;
+   float border=smoothstep(.66,.79,abs(matPos.y))+smoothstep(1.11,1.28,abs(matPos.x));
+   float worn=1.-smoothstep(.07,.28,abs(abs(matPos.x)-.31));
+   diffuseColor.rgb*=1.+soil*(.55+border*1.6+worn*1.3);
+  `)
+ }
+ B(matting,0,.023,3.24,2.58,.029,1.64)
  for(let j=0;j<28;j++)B(zinc,0,.039,2.48+j*.056,2.53,.003,.008)
  const lobby=[[-2.66,1.07],[-1.45,2.31],[1.45,2.31],[2.66,1.07]]
  slab(alloy,lobby,.003,.022)

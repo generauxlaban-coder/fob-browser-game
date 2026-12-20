@@ -36,6 +36,22 @@ export function finish(m,type,name){
     vec2 coarse=mat2(.092,.042,-.042,.092)*(axis.y>.7?pour.xz:plane);
     float paste=texture2D(map,coarse).g;
     diffuseColor.rgb*=clamp(.86+.39*paste,.92,1.06);
+    // Keep the CO's wall finish intact. A damp dust line outside the
+    // office is tallest where grime collects at the foot of verticals.
+    if(pour.y<.38 && (abs(pour.x)>6.2 || pour.z>1.1 || pour.z< -9.1)){
+     float granule=texture2D(map,plane*.91).r;
+     float skirt=(1.-smoothstep(.03,.14+.25*paste,pour.y))*(1.-axis.y);
+     diffuseColor.rgb*=1.-skirt*clamp(.43-.45*granule,.11,.34);
+     // Wheel-stop shoulders and both portal returns see the most knocks.
+     float rim=abs(pour.y-.24);
+     if(abs(pour.z-4.59)<.2){
+      float corner=max(abs(abs(abs(pour.x)-3.)-.155),abs(abs(pour.z-4.59)-.155));
+      rim=min(rim,corner);
+      diffuseColor.rgb*=1.-.32*(1.-smoothstep(.235,.37,pour.y))*smoothstep(.16,.45,granule);
+     }
+     float edge=1.-smoothstep(.007,.026,rim);
+     diffuseColor.rgb*=1.+edge*.23*smoothstep(.32,.55,granule);
+    }
     // Form ties and a faint lift line. Filter the small marks at distance.
     vec2 cell=fract(plane/vec2(1.2,.9))-.5;
     vec2 tie=cell*vec2(1.2,.9);

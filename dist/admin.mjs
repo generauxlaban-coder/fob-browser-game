@@ -94,16 +94,30 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
   for(const j of [-1,1])for(let k=0;k<15;k++)
    B(oak,x+j*(2.59+k*.21),1.81,rear+.21,.096,3.6,.13)
   B(dark,x,1.89,rear+.24,5.15,3.12,.19)
+  for(const j of [-1,1]){
+   B(steel,x,1.89+j*1.49,rear+.351,4.97,.036,.031)
+   B(steel,x+j*2.464,1.89,rear+.351,.038,3.01,.031)
+   B(dark,x+j*2.913,2.37,rear+.428,.264,.784,.279,.026)
+   for(let i=0;i<10;i++)B(steel,x+j*2.913,2.09+.062*i,rear+.57,.195,.012,.01)
+  }
+  B(steel,x,.34,rear+.382,1.96,.036,.174)
+  B(white,x-.44,.382,rear+.401,.159,.042,.025)
   put(new T.PlaneGeometry(4.89,2.94),display,x,1.89,rear+.343)
   rb(blue,x-3.89,.58,-7.18,.98,1.16,.76)
   B(oak,x-3.89,1.18,-7.18,1.09,.074,.86)
-  fixture(room,'classic_laptop',x-3.87,1.22,-7.14,.48,Math.PI)
+  fixture(room,'classic_laptop',x-3.87,1.22,-7.14,.369,Math.PI)
   for(const j of [-1,1]){
    for(let k=0;k<3;k++){
     const a=x+j*2.45,b=-5.46+1.79*k
     table(a,b,3.32,.66,oak)
     for(const n of [-1,1]){
-     seat(a+n*.79,b+.64)
+     const chair=a+n*.79
+     seat(chair,b+.64)
+     B(dark,chair,.759,b+.892,.212,.079,.014)
+     B(steel,chair,.767,b+.901,.127,.023,.009)
+     for(const j of [-1,1])B(dark,chair+j*.181,.555,b+.843,.026,.378,.027)
+     B(blue,chair,.86,b-.086,.287,.003,.019)
+     for(let q=0;q<4+k;q++)B(dark,chair-.05,.86,b-.039+q*.018,.165+.014*q,.003,.004)
      B(dark,a+n*.79,.84,b,.43,.022,.31)
      B(white,a+n*.79,.854,b,.37,.009,.27)
      B(steel,a+n*.79+.2,.865,b,.016,.016,.21)

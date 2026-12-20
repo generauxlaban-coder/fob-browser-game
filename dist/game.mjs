@@ -199,6 +199,17 @@ function prop(parent,n,x,y,z,w,angle=0){
 if(!models.has(n))models.set(n,loader.loadAsync(n+'/model.gltf').then(g=>g.scene))
 placed(models.get(n).then(src=>{
 let item=src.clone(),wrap=group(x,y,z,parent);wrap.add(item);wrap.name=n
+if(n==='modern_arm_chair_01')item.traverse(o=>{
+ if(o.material?.name!=='modern_arm_chair_01_pillow')return
+ // Compress the seat, preserving its piped edge, frame and backrest.
+ const g=o.geometry=o.geometry.clone(),v=g.attributes.position
+ for(let i=0;i<v.count;i++){
+  const u=(v.getX(i)+.028)/.244,w=(v.getZ(i)+.066)/.269
+  const weight=Math.exp(-u*u-w*w)*T.MathUtils.smoothstep(v.getY(i),.37,.49)
+  v.setY(i,v.getY(i)-.031*weight)
+ }
+ g.computeVertexNormals()
+})
 let bounds=new T.Box3().setFromObject(item),sz=bounds.getSize(new T.Vector3()),ctr=bounds.getCenter(new T.Vector3())
 item.position.sub(new T.Vector3(ctr.x,bounds.min.y,ctr.z));wrap.scale.setScalar(w/Math.max(sz.x,sz.z,sz.y));wrap.rotation.y=angle
 item.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.castShadow=w>1.18;m.material.envMapIntensity=.25}})

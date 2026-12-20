@@ -1,3 +1,4 @@
+import {serviceFloor} from './wear.mjs'
 import {fixture} from './fixtures.mjs'
 
 // Shared operational status. Simulated time advances through the existing hub.
@@ -46,7 +47,7 @@ export function motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,c
   for(const x of [-46.31,-37.69])B(steel,x,4.27,22.64,.095,.14,4.74)
  }
  function interior(room){
-  B(deck,-42,.019,19,19,.038,12)
+  B(serviceFloor(T,deck),-42,.019,19,19,.038,12)
   for(let i=0;i<4;i++){
    const z=13.46+i*3.7
    B(dark,-42,5.23,z,18.94,.36,.19)
@@ -79,9 +80,13 @@ export function motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,c
    B(hot,a,2.86,13.56,3.75,.057,.51)
    prop(room,'metal_tool_chest',a, .04,17.13,1.53)
    barrier(a,17.13,1.67,.89)
-   fixture(room,'steel_frame_shelves_01',a+j*1.64,.039,21.61,2.17,-j*Math.PI/2)
-   barrier(a+j*1.64,21.61,1.14,2.24)
-   for(let k=0;k<3;k++)prop(room,'old_tyre',a,.04+k*.255,23.12,.87)
+   fixture(room,'steel_frame_shelves_01',a+j*1.64,.039,21.61,1.16,-j*Math.PI/2)
+   barrier(a+j*1.64,21.61,.55,1.18)
+   for(let k=0;k<3;k++){
+    const stack=new T.Group();room.add(stack)
+    stack.position.set(a,.1595+k*.239,23.12);stack.rotation.set(Math.PI/2,k*.52,0,'YXZ')
+    prop(stack,'old_tyre',0,-.427,0,.87)
+   }
    barrier(a,23.12,.94,.94)
   }
   B(steel,-42,3.91,18.68,5.53,.21,.46)

@@ -332,3 +332,21 @@ p3 entrance 4599 799 1017980 629.71
 ```
 
 Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
+
+
+## Campaign phase 4 — reported ready, awaiting device check
+
+World-space road wear, ten-centimetre stripes in the shared ground shader, dirty threshold and mat, chipped returns, wheel-stop shoulders and localized wall-base staining. The bay uses a seeded 1024 × 640 service map for tyre tracks and oil. Reduced stencil damage, fitted lettering, 8× anisotropy. New reference.mjs packs individual spines in one 1024² atlas and draws the watch bill. Desk also has messages and a pen, reduced book scale and compressed seat cushion. Briefing room adds a framed projection surface, wall speakers, rounded chairs and annotated pads. No change to exposure, lamp settings or wall paint.
+
+Measured 75 imported placements, including bananas .699 to .250 m long, camera 1.162 to .439 m deep, shelf height 4.233 to 2.263 m. Adjusted apple, serving portions, extinguisher, boots, football, microscope, laptop, hangar chest and tyre stacking. Spot checks cannot certify every sign or procedural prop. Captures p4 bay, bayfloor, threshold, corners, markings, fruit, scale (galley worker staged for scale), office, desk, watch, spines, brief, screen, rows, sunset and both benchmarks. Collision and HQ grid/lot tests passed. Extra browser smoke run timed out at initial readiness under concurrent capture. Repeat in QA.
+
+Chromium SwiftShader, 384×216, median of three synchronized frames following two warmups. Phase, spot, ms, main draws, triangles, estimated live texture MiB including render targets. p0 is 86f3da4 default apron. These are software comparisons only.
+
+```
+p3 lot 1845 367 468235 630.42
+p3 entrance 4599 799 1017980 629.71
+p4 lot 1731 366 473047 635.92
+p4 entrance 4606 803 1027824 635.21
+```
+
+Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
