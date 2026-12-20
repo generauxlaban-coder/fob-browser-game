@@ -350,3 +350,22 @@ p4 entrance 4606 803 1027824 635.21
 ```
 
 Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
+
+
+## Campaign phase 5 — reported ready, awaiting device check
+
+QA only, same dist as phase 4. See CAMPAIGN-QA.md for all five phases, limits, hashes and owner checks. Captures p5 lot, entrance, pool, bay, front, flag, office, brief, sunset, firing, street and fresh boot. Gate held to 46.75 s. First visible recorded world frame p5-cold21 followed the covered frame, with only one visible frame in the first three seconds on this renderer. The only missing resource identified was favicon.ico. Collision, HQ grid and campaign tests passed. The optional browser run timed out at startup, then passed all assertions in isolation with longer waits and a spawn check. Five moving plates scored in five scripted shots.
+
+HQ repeated 12.7% slower in the short QA run with unchanged files, counts and image hash. No game changes in this phase.
+Nine-frame follow-up after two warmups with the same 1 cm/frame camera motion measured lot 1749 ms (+1.0% vs phase 4, -19.5% vs baseline), entrance 4498 ms (-2.3% vs phase 4, -18.3% vs baseline).
+
+Chromium SwiftShader, 384×216, median of three synchronized frames following two warmups. Phase, spot, ms, main draws, triangles, estimated live texture MiB including render targets. p0 is 86f3da4 default apron. These are software comparisons only.
+
+```
+p4 lot 1731 366 473047 635.92
+p4 entrance 4606 803 1027824 635.21
+p5 lot 1773 366 473047 635.92
+p5 entrance 5192 803 1027824 635.21
+```
+
+Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
