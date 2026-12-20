@@ -113,6 +113,8 @@ function noise(x,y){let a=Math.floor(x),b=Math.floor(y),u=fract(x),v=fract(y);re
 let terrain=new T.PlaneGeometry(396,396,162,162);terrain.rotateX(-p/2)
 let at=terrain.attributes.position
 function height(x,z){
+ // Excavate only the extended rifle lane through the hillside.
+ if(z< -49&&z> -132&&x>=46&&x<=64)return -5
  let dist=Math.hypot(x,z),baseY=0
  for(let k=1;k<=32;k*=2)baseY+=(.7-abs(noise(x*k/34,z*k/34)-.5)*1.7)/k
  return -5+T.MathUtils.smoothstep(x,-70,-45)*T.MathUtils.smoothstep(dist,83,142)*(13+39*baseY+11*cos(Math.atan2(x,z)*7))
@@ -128,7 +130,7 @@ let a=[],uvs=[],indices=[],tree=fetchMap('ridge/firs.webp')
 for(let i=0;i<1390;i++){
  let u=rnd()*2*p,l=55+rnd()*70,x=l*sin(u),z=l*cos(u);if(abs(x)<69&&abs(z)<57)continue
  let y=Math.max(-1.4,height(x,z)-1.2),h=8+rnd()*14,k= Math.floor(rnd()*3)/3
- if(x< -67)continue
+ if(x< -67||z< -49&&x>42&&x<68)continue
  for(let ang of [u,u+p/2]){
  let w=h*.25,dx=cos(ang)*w,dz=-sin(ang)*w,j=a.length/3
  a.push(x-dx,y,z-dz,x+dx,y,z+dz,x+dx,y+h,z+dz,x-dx,y+h,z-dz)
@@ -143,6 +145,13 @@ for(let side of [-1,1]){
   let half=alongX?66:54,off=side*(alongX?54:66)
   for(let j=-half+3;j<half;j+=6){
    let x=alongX?j:off,z=alongX?off:j
+   if(alongX&&side===-1&&x>48){
+    if(x===63){
+     B(concrete,64,1.39,z,4,2.8,.39)
+     B(soot,64,2.8,z,4,.14,.48)
+    }
+    continue
+   }
    B(concrete,x,1.39,z,alongX?5.94:.39,2.8,alongX?.39:5.94)
    B(soot,x,2.8,z,alongX?6:.48,.14,alongX?.48:6)
    B(soot,x+(alongX?2.97:0),1.44,z+(alongX?0:2.97),.47,2.93,.47)

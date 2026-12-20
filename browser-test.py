@@ -16,7 +16,7 @@ with sync_playwright() as p:
  t.on('console',lambda m:errors.append(m.text[:200]) if m.type=='error' else None)
  def module(r):
   response=r.fetch()
-  r.fulfill(response=response,body=response.text()+"\nwindow.pose=(x,z,yaw,a,h)=>{Object.assign(me,{x,z,yaw});pitch=a;s.sec=h*3600;clock()};window.simCheck={base,controller,bindPage,views,meNow:()=>me,hit(i){lastShot=-1000;me.yaw=Math.atan2(49.8+i*2.6-me.x,me.z+44-i%2*4.3);pitch=0;rangeShot()},rangeShot,free,travel,residents,blocks,s,settings,chatter,crewTick,cam,brief,spots,close,command}")
+  r.fulfill(response=response,body=response.text()+"\nwindow.pose=(x,z,yaw,a,h)=>{Object.assign(me,{x,z,yaw});pitch=a;s.sec=h*3600;clock()};window.simCheck={base,controller,bindPage,views,meNow:()=>me,hit(i){lastShot=-1000;const a=base.userData.plates.targets[i];me.yaw=Math.atan2(a.x-cam.position.x,cam.position.z-a.z);pitch=Math.atan2(a.y-cam.position.y,Math.hypot(a.x-cam.position.x,a.z-cam.position.z));rangeShot()},rangeShot,free,travel,residents,blocks,s,settings,chatter,crewTick,cam,brief,spots,close,command}")
  t.route('**/game.mjs*',module)
  t.goto('http://127.0.0.1:%s/'%server.server_port,timeout=90000)
  t.wait_for_timeout(12000)

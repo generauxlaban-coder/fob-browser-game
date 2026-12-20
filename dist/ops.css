@@ -185,3 +185,7 @@ body:not(.field) #use:before{display:none}
 /* The boot surface owns input until a complete spawn frame is available. */
 #boot{pointer-events:auto;z-index:100}
 #boot[hidden]{display:none}
+/* Keep the longest district label clear of the centred compass. */
+#loc{max-width:calc(47vw - 86px)}
+#area{font-size:clamp(12px,2.12vw,21px);line-height:1.1;overflow-wrap:anywhere}
+#cross[hidden],body.conversation #cross{display:none}

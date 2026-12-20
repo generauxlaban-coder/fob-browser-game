@@ -314,3 +314,21 @@ p2 entrance 4580 773 1039208 628.98
 ```
 
 Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
+
+
+## Campaign phase 3 — reported ready, awaiting device check
+
+The rifle lane uses a local cut and baffles extending through the north perimeter. Moving steel radii .596 m at 50/75/100/75/50 m, travel ±.79 m, tip 190 ms, recovery complete in 1.9 s. Scoring uses the displayed carriage coordinates, one hit per shot, five distinct plates in ten shots. Three decaying partials (1140, 2098, 3282 Hz), line RESET, automatic shooter reset. One HUD area writer, crosshair gated by weapon, play and UI state. NPCs use foot anchors, angular stepping, bounded turns, idle sightline checks and bind-space textile/skin shading. Check pivots, clipping, duplicate faces, aim and HUD on hardware. First preflight exposed a module naming collision, resolved by isolating footing.mjs and restoring the original player motion.mjs. campaign-test.mjs also passed.
+
+BLOCKED: no realistic recorded cast available. No runtime TTS or legacy synthetic MP3 fallback. dist/recordings.mjs lists 20 lines, twelve named voices plus stable resident and airfield slots. Put local MP3s at voices/<speaker>/<exchange>-<reply>.mp3 and register takes in recorded. Settings disclose caption-only playback while empty. Shots include p3 firing, range (zoom), downrange, staged talk and plaza gait. Camera-only QA staging is outside the shipped game.
+
+Chromium SwiftShader, 384×216, median of three synchronized frames following two warmups. Phase, spot, ms, main draws, triangles, estimated live texture MiB including render targets. p0 is 86f3da4 default apron. These are software comparisons only.
+
+```
+p2 lot 1985 352 466979 629.7
+p2 entrance 4580 773 1039208 628.98
+p3 lot 1845 367 468235 630.42
+p3 entrance 4599 799 1017980 629.71
+```
+
+Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.

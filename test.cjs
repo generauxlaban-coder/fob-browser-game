@@ -13,7 +13,7 @@ import("./dist/dossier.mjs").then(({briefing,leads})=>{
  assert.equal(leads({earned:[3,5,6,11,12]}).filter(a=>a.known).length,6)
  const districts=eval(require("fs").readFileSync("dist/airfield.mjs","utf8").split("export const districts=")[1].split("export function zone")[0].replaceAll("pi*", "Math.PI*").replaceAll("pi/","Math.PI/"));const mapHTML=()=>"";const elements={},$=key=>elements[key]??={style:{},querySelectorAll:()=>[],append:noop},r={domElement:{width:844,height:390}}
  const body={classList:{remove:noop,add:noop}},document={body,createElement:()=>({classList:{add:noop}})}
- let zone=()=>'HQ PLAZA',keys,joy,remap,avgFps=0,updateDraw=false,resize=noop,begin=noop,finish=noop,actions=noop,clock=noop,spawn=()=>({x:-6.55,z:16.5})
+ const voiceCatalog={recorded:[]};let zone=()=>'HQ PLAZA',keys,joy,remap,avgFps=0,updateDraw=false,resize=noop,begin=noop,finish=noop,actions=noop,clock=noop,spawn=()=>({x:-6.55,z:16.5})
  Object.assign(s,{team:6,fov:98,rate:12,bind:[]})
  eval('"use strict";'+piece('function drone','function furnish')+piece('function close','function records')+piece('function until','let scaleLimit')+piece('function home','function finish')+`
  const tap=name=>{const choice=options.find(o=>o.textContent===name);assert(choice,name);choice.onclick()}

@@ -1,3 +1,4 @@
+import {voiceId,take} from './recordings.mjs'
 import {names} from './hub.mjs'
 const idle=[
  ['You headed to the range?','After I grab my kit. Save me a lane.'],
@@ -32,7 +33,7 @@ export function dialogue({s,people,crew,cam,blocks,getAudio}){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
  function speak(person,words,t){
-  const {name,o,i}=person
+  const {name,o,voice}=person
   for(const a of line.pair)a.o.userData.speaking=a===person
   caption.textContent=name+'   /   '+words
   caption.hidden=!s.subtitles
@@ -40,15 +41,15 @@ export function dialogue({s,people,crew,cam,blocks,getAudio}){
   if(!s.voices)return
   const ctx=getAudio()
   if(!ctx)return
-  const key=line.clip+'-'+Number(line.replied)
+  const key=take(voice,line.clip+'-'+Number(line.replied))
+  if(!key)return
   const token=own={}
-  if(!clips.has(key))clips.set(key,fetch('voices/'+key+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)))
+  if(!clips.has(key))clips.set(key,fetch(key).then(r=>{if(!r.ok)throw Error(key);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)))
   clips.get(key).then(buffer=>{
    if(own!==token)return
    const source=token.source=ctx.createBufferSource(),gain=ctx.createGain()
    source.buffer=buffer
    gain.gain.value=Math.max(.16,1-cam.position.distanceTo(o.position)/9)
-   source.playbackRate.value=.96+i%5*.018
    source.connect(gain)
    if(ctx.createStereoPanner){
     const pan=ctx.createStereoPanner(),v=o.position.clone().sub(cam.position).applyQuaternion(cam.quaternion.clone().invert())
@@ -72,8 +73,8 @@ export function dialogue({s,people,crew,cam,blocks,getAudio}){
   }
   return true
  }
- const cast=people.map(a=>({get o(){return a.o},get busy(){return !!a.path||!!a.o.userData.pose},name:names[a.i]||a.role||'Support',i:a.i}))
- crew.forEach(({o,target},i)=>cast.push({o,get busy(){return !!target||['mechanic','training','treadmill'].includes(o.userData.pose)},name:o.userData.role||['Watch','Duty crew','Pilot','Aircrew'][i%4],i:i+12}))
+ const cast=people.map(a=>({get o(){return a.o},get busy(){return !!a.path||!!a.o.userData.pose},voice:voiceId('resident',a.i,names[a.i]),name:names[a.i]||a.role||'Support',i:a.i}))
+ crew.forEach(({o,target},i)=>cast.push({o,get busy(){return !!target||!!o.userData.pose},voice:voiceId('crew',i),name:o.userData.role||['Watch','Duty crew','Pilot','Aircrew'][i%4],i:i+12}))
  function near(a){return a.o.visible&&cam.position.distanceToSquared(a.o.position)<49}
  function clear(a){return near(a)&&visible(cam.position,a.o.position)}
  return (t,active)=>{

@@ -34,6 +34,11 @@ export function practice(base,s,cam,report){
    const actor=people.find(a=>a.o.visible&&a.o.userData.pose==='observe'&&Math.abs(a.o.position.x-x)<.7)
    const danger=cam.position.z< -25.9&&cam.position.x>48&&cam.position.x<62&&cam.position.y<5
    const ready=actor&&!drill&&!danger&&actor.wait>1&&Math.cos(actor.o.rotation.y)<-.98
+   if(!drill&&lane.shooter!==actor){
+    lane.shooter=actor
+    const plate=base.userData.plates?.targets[x<55?0:4]
+    if(plate){plate.down=null;plate.angle=0}
+   }
    trainer.visible=!!ready
    if(!ready){lane.delay=1.6;lane.kick=0;continue}
    const o=actor.o
@@ -47,13 +52,20 @@ export function practice(base,s,cam,report){
     lane.kick=1
     flash.visible=true
     report(o.position)
+    const plate=base.userData.plates?.targets[x<55?0:4]
+    if(plate){
+     const yaw=Math.atan2(plate.x-o.position.x,o.position.z-plate.z)
+     base.userData.plates.shoot({x:o.position.x,y:1.436,z:o.position.z},yaw,.0019)
+    }
    }
    o.userData.recoil=lane.kick
    trainer.position.copy(o.position)
    trainer.position.x-=.115
    trainer.position.y+=1.436+lane.kick*.013
    trainer.position.z-=.41-lane.kick*.058
-   trainer.rotation.set(0,Math.PI/2,0,'YXZ')
+   const target=base.userData.plates?.targets[x<55?0:4]
+   const aim=target?Math.atan2(target.x-o.position.x,o.position.z-target.z):0
+   trainer.rotation.set(0,Math.PI/2-aim,0,'YXZ')
    // Apply elevation around the local model's transverse axis.
    trainer.rotation.z=.055+lane.kick*.081
   }

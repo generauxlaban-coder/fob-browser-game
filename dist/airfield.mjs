@@ -1,3 +1,4 @@
+import {face,restFacing} from './footing.mjs'
 import {placed} from './loading.mjs'
 import {staffed} from './meals.mjs'
 import * as T from './three.module.min.js'
@@ -159,14 +160,16 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
     const phase=time%22
     const u=Math.min(1,Math.max(0,(phase-6)/3),Math.max(0,(20-phase)/3))
     o.position.x=x+(target[0]-x)*u
-    o.rotation.y=phase<6?0:phase<9?pi/2:phase<17?0:phase<20?-pi/2:0
+    face(o,phase<5.6?0:phase<9?pi/2:phase<16.6?0:phase<20?-pi/2:0,dt)
     o.userData.pose=(phase<6||phase>=9&&phase<17)?'chart':null
    }else if(target){
     const progress=(time*speed)%(len*2+2),u=Math.min(1,progress/len,Math.max(0,(len*2+1-progress)/len))
     const dx=target[0]-x,dz=target[1]-z
     o.position.set(x+u*dx,0,z+u*dz)
-    o.rotation.y=Math.atan2(dx,dz)+pi*(Math.min(1,Math.max(0,progress-len))+Math.max(0,progress-len*2-1))
-   }
+    const heading=Math.atan2(dx,dz)+(progress>=len&&progress<2*len+1?pi:0)
+    if(time===dt)o.rotation.y=heading
+    else face(o,heading,dt)
+   }else if(!o.userData.pose||o.userData.partner)restFacing(o,blocks,dt)
    const h=(s.sec/3600)%24
    o.visible=(!o.userData.staff||h>=6&&h<22)&&(!dining.includes(o)||staffed(s.sec))
    if(o.visible)o.animate(t,dt,cam)

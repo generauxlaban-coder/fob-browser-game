@@ -1,3 +1,4 @@
+import {plates,radius} from './plates.mjs'
 import {plaza} from './plaza.mjs'
 import {honorsGarden} from './service.mjs'
 import {motorPool} from './logistics.mjs'
@@ -123,13 +124,13 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  mark('RESERVED    /    CO',25,1.67,-7.99,2.9,.31)
  roomUpdates.push(honorsGarden({T,s,B,rb,put,mat,steel,hot,dark,rod,mark,bench}))
  for(let j of [-1,1]){
-  rb(block,55+j*7,1.98,-35,.36,3.97,28)
-  for(let i=0;i<4;i++)B(soot,55+j*6.78,2.11,-46+i*6.97,.17,4.22,.29)
+  rb(block,55+j*7,1.98,-75,.36,3.97,108)
+  for(let i=0;i<15;i++)B(soot,55+j*6.78,2.11,-126+i*7.4,.17,4.22,.29)
  }
- rb(soot,55,2.25,-49,14.5,4.5,.56)
+ rb(soot,55,2.25,-129,14.5,4.5,.56)
  B(roof,55,3.45,-24.5,14.4,.244,7.5)
  B(blue,55,3.11,-20.75,8.22,.72,.18)
- mark('RANGE   /   05 PLATES',55,3.14,-20.649,5.2,.42)
+ mark('RANGE   /   100 M',55,3.14,-20.649,5.2,.42)
  for(const v of [-21.26,-27.82]){
   B(steel,55,3.24,v,14.21,.24,.16)
   for(const a of [48.37,61.63])rb(dark,a,1.63,v,.22,3.26,.22)
@@ -145,11 +146,11 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   B(yellow,a,2.21,-26,.19,.068,2.03)
  }
  const gravel=mat('@gravelly_sand',0xc5b9a7,.95)
- B(gravel,55,.011,-38,13.62,.023,20.68)
+ B(gravel,55,.011,-78.25,13.62,.023,100.9)
  B(deck,55,.013,-24.41,13.62,.028,7.05)
  B(yellow,55,.038,-24.27,13.23,.012,.085)
  for(const side of [-1,1]){
-  for(const distance of [5,10,15,20]){
+  for(const distance of [10,25,50,75,100]){
    const v=-25.6-distance,a=55+side*6.74
    B(white,a,.37,v,.12,.71,.11)
    B(yellow,a,.83,v,.14,.19,.13)
@@ -160,18 +161,31 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   B(dark,a,.033,-25.59,2.06,.019,2.21)
   for(const j of [-1,1])B(white,a+j*.91,.046,-25.59,.045,.009,2.04)
  }
- for(let i=0;i<9;i++)B(dark,55,.32+i*.49,-48.58,13.47,.42,.31).rotation.x=-.21
- for(let i=0;i<4;i++){
+ for(let i=0;i<9;i++)B(dark,55,.32+i*.49,-128.58,13.47,.42,.31).rotation.x=-.21
+ // Covered catch gallery beyond the perimeter cut. Baffles continue
+ // across the full run so the bare hillside isn't the backdrop.
+ B(roof,55,4.16,-91,14.35,.26,76)
+ for(let i=0;i<20;i++){
   B(steel,55,4.27,-31-i*4.9,14.42,.18,.28)
   B(dark,55,3.98,-31-i*4.9,13.98,.52,.14).rotation.x=.36
  }
  for(let x of [49,52,58,61])rb(steel,x,1.133,-26,.182,2.27,2)
- for(let k=0;k<5;k++){
-  let x=49.8+k*2.6,z=-44+k%2*4.3
-  B(steel,x,.687,z,.087,1.37,.107)
-  const board=put(new T.CylinderGeometry(.596,.596,.093,24),white,x,1.533,z);board.rotation.x=pi/2
-  let inner=put(new T.CylinderGeometry(.357,.357,.028,24),red,x,1.533,z+.068);inner.rotation.x=pi/2
-  posts.push(inner)
+ const bull=red.clone()
+ bull.polygonOffset=true;bull.polygonOffsetFactor=-1;bull.polygonOffsetUnits=-3
+ const rack=base.userData.plates=plates()
+ for(const a of rack.targets){
+  const x=49.8+a.i*2.6,z=a.z
+  B(steel,x,.113,z,2.32,.19,.34)
+  const carriage=group(x,0,z,base),pivot=group(0,.9,0,carriage)
+  select(carriage)
+  B(steel,0,.48,0,.109,.84,.12)
+  B(dark,0,.227,0,.48,.105,.39)
+  select(pivot)
+  const face=put(new T.CylinderGeometry(radius,radius,.056,32),white,0,a.y-.9,0)
+  const center=put(new T.CylinderGeometry(.322,.322,.008,32),bull,0,a.y-.9,.032)
+  center.rotation.x=face.rotation.x=pi/2
+  posts.push({a,carriage,pivot})
+  select(always)
  }
  for(let [x,z]of [[-7,9.5],[7,9.5],[-7,23],[7,23],[-28,31],[12,32],[30,6],[30,32],[48,32],[32,-17],[-23,-15],[17,-13]]){
   B(soot,x,.29,z,.411,.58,.41);rod(dark,[x,0,z],[x,4.1,z],.081,.054);B(dark,x,4,z,.87,.12,.27)
@@ -215,8 +229,15 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  for(let k of [-1,1])for(let j of [0,1,2]){
   let x=k*(4.72+j*4.881);B(hot,x,3.57,3.413,2.39,.067,.159)
  }
- batch(shell);batch(always,posts)
- base.userData.range=i=>{if(i<0)posts.forEach(o=>o.material=red);else posts[i].material=hot}
+ batch(shell);batch(always)
+ base.userData.range=()=>rack.reset()
+ roomUpdates.push(t=>{
+  rack.update(t)
+  for(const {a,carriage,pivot} of posts){
+   carriage.position.x=a.x
+   pivot.rotation.x=a.angle
+  }
+ })
  // Stationary overhead fixtures, including the hangar and all range lanes.
  for(const [,x,z,w] of rooms){
   const wide=w>=16

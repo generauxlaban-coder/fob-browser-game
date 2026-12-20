@@ -1,3 +1,4 @@
+import {face,restFacing} from './footing.mjs'
 import {appearance} from './outfit.mjs'
 import {practice} from './practice.mjs'
 import {lockerPosition} from './training.mjs'
@@ -21,7 +22,7 @@ export function walkways(blocks){
    }
  }
  // No pedestrians downrange.
- for(let z=-49;z< -26;z+=.5)for(let x=48;x<=62;x+=.5)solid[cell(x,z)]=1
+ for(let z=-53;z< -26;z+=.5)for(let x=48;x<=62;x+=.5)solid[cell(x,z)]=1
  function nearest(x,z){
   let k=cell(x,z)
   if(!solid[k])return k
@@ -127,10 +128,12 @@ export function life({base,blocks,cam,s,report}){
     if(!a.path)choose(a)
     if(a.path){
      const k=a.path[a.at], [x,z]=grid.point(k),dx=x-o.position.x,dz=z-o.position.z
-     const d=Math.hypot(dx,dz),step=Math.min(d,a.speed*dt)
+     const d=Math.hypot(dx,dz)
+     let step=0
      if(d>0){
-      const delta=Math.atan2(dx,dz)-o.rotation.y
-      o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*9)
+      const heading=Math.atan2(dx,dz)
+      face(o,heading,dt)
+      step=Math.min(d,a.speed*dt*Math.max(.04,Math.cos(heading-o.rotation.y)))
       o.position.x+=dx*step/d;o.position.z+=dz*step/d
      }
      if(step===d)a.at=k
@@ -145,11 +148,10 @@ export function life({base,blocks,cam,s,report}){
     const peer=o.userData.partner?.position
     const yaw=peer?Math.atan2(peer.x-o.position.x,peer.z-o.position.z):
      a.goal>=stops.length?(i<6?-1:1)*Math.PI/2:
-     [2,3,5,13,16,19].includes(a.goal)?Math.PI:null
+     [3,5,13,16,19].includes(a.goal)?Math.PI:null
     if(yaw!==null){
-     const delta=yaw-o.rotation.y
-     o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*6)
-    }
+     face(o,yaw,dt)
+    }else if(!o.userData.pose)restFacing(o,blocks,dt)
    }
    o.visible=true
   }

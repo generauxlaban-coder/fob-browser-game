@@ -1,3 +1,4 @@
+import {plant} from './footing.mjs'
 import {placed} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
@@ -137,6 +138,27 @@ function rig(src,id,staff){
   }
   m.customProgramCacheKey=()=> 'pine-polo'
  }
+ // Work in bind space so the weave stays attached during skinning. Suppress
+ // frequencies above the pixel footprint, especially on low-DPR handsets.
+ const garment=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.customProgramCacheKey=()=>key+'-textile'
+ m.onBeforeCompile=sh=>{
+  garment.call(m,sh)
+  sh.vertexShader='varying vec3 tailoring;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntailoring=position;')
+  sh.fragmentShader='varying vec3 tailoring;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 st=vec2(tailoring.x+.57*tailoring.z,tailoring.y+.29*tailoring.z);
+   float grain=fract(52.982*fract(dot(floor(st*382.),vec2(.06711,.00584))))-.5;
+   float detail=1.-smoothstep(.002,.009,length(fwidth(st)));
+   vec3 baseDye=diffuseColor.rgb;
+   float skinTint=smoothstep(.01,.08,baseDye.r-baseDye.b);
+   float shadowDye=1.-smoothstep(.008,.11,max(baseDye.r,max(baseDye.g,baseDye.b)));
+   float twill=sin((st.x+st.y)*1280.)*sin(st.y*995.);
+   diffuseColor.rgb+=shadowDye*(.006+baseDye*.34)*vec3(.78,.93,1.);
+   diffuseColor.rgb*=1.+detail*mix(.126*grain+.069*twill,.064*grain,skinTint);
+  `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   roughnessFactor=clamp(roughnessFactor-.17*skinTint+.08*grain*detail,.43,.96);
+  `)
+ }
  const skin=new T.SkinnedMesh(rigs.get(id),m)
  skin.add(hip);skin.updateMatrixWorld(true);skin.bind(new T.Skeleton(bones));skin.castShadow=skin.receiveShadow=true;skin.boundingSphere=new T.Sphere(new T.Vector3(0,.96,0),1.21);skin.frustumCulled=true
  // A shadow pass can cache the previous skeleton for the next colour pass.
@@ -154,7 +176,7 @@ export function member(parent,id,x,z,yaw=0,look){
  const person=new T.Group();person.position.set(x,0,z);person.rotation.y=yaw;parent.add(person)
  person.userData.human=true
  const officer=id==='generaux',seed=order++*2.399
- let body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0
+ let prevYaw=yaw,body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0
  const feet=contact(person,0,.015,.97,.76,.73,officer?.023:.014)
  feet.material.visible=false
  placed(asset(id).then(src=>{
@@ -172,16 +194,24 @@ export function member(parent,id,x,z,yaw=0,look){
   const dx=person.position.x-prevX,dz=person.position.z-prevZ,length=Math.hypot(dx,dz)
   prevX=person.position.x;prevZ=person.position.z
   const treadmill=person.userData.pose==='treadmill',jog=treadmill||person.userData.jog
-  const walking=length>0.0001&&length<1.2
+  const turn=Math.abs(person.rotation.y-prevYaw)
+  prevYaw=person.rotation.y
+  const travel=length<1.2?length:0
+  const pivot=turn>.001&&turn<1.8&&travel<turn*.21
+  const walking=travel>.0001||pivot
   const {spine,neck,hip,sides}=body,phase=t*.001+seed
   if(treadmill){
    step=phase*8.9;stride=1
   }else if(dt>0){
-   stride+=clamp((walking?1:0)-stride,-dt*5,dt*7)
-   if(walking)step+=length*2*Math.PI/cycleLength(jog)
+   stride=walking?1:Math.max(0,stride-dt*6)
+   if(walking)step+=(pivot?turn*.47:travel)*2*Math.PI/cycleLength(jog)
   }
   const cycle=step/(2*Math.PI)%1
   const legs=stride?gait(cycle,jog,heights[id]):null
+  if(pivot&&legs){
+   for(const foot of legs.feet){foot.forward*=.13;foot.lift*=.75}
+   legs.drop=.018
+  }
   const swingPhase=Math.cos(step-(jog?-.42:.12))
   const {partner,speaking}=person.userData
   const look=partner?.position||cam.position
@@ -192,7 +222,7 @@ export function member(parent,id,x,z,yaw=0,look){
   neck.rotation.x=(watch?clamp((heights[id]-.185-cam.position.y)*.48,-.18,.24):.032)+.023*sin(phase*1.67)
   neck.rotation.z=.023*cos(phase*.813)
   spine.rotation.y=.037*sin(phase*.76)+.12*stride*swingPhase+(watch?clamp(bearing,-.85,.85)*.14:0)
-  spine.rotation.x=.016*sin(phase*2.11)+.066*stride
+  spine.rotation.x=.022*sin(seed)+.016*sin(phase*2.11)+.066*stride
   spine.scale.y=1+.008*sin(phase*2.14)
   hip.position.y=legs?-legs.drop*stride/body.skin.scale.y:0
   hip.rotation.z=.012*sin(phase*1.02)*(1-stride)
@@ -224,8 +254,15 @@ export function member(parent,id,x,z,yaw=0,look){
    const {dir,leg,knee,boot,arm,elbow}=side
    arm.rotation.y=elbow.rotation.y=elbow.rotation.z=0
    const swing=-swingPhase*dir*stride
-   if(legs)bend(side,legs.feet[+(dir>0)],legs.drop,body.skin.scale.y,stride)
+   leg.position.x=leg.origin.x
+   if(legs){
+    const foot=legs.feet[+(dir>0)]
+    if(walking&&!treadmill)plant(side,foot,person,hip,body.skin.scale.y,cycle)
+    else side.anchor=null
+    bend(side,foot,legs.drop,body.skin.scale.y,stride)
+   }
    else{
+    side.anchor=null
     leg.rotation.x=.024*dir
     knee.rotation.x=.025;boot.rotation.x=-.025
    }

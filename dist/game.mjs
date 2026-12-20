@@ -1,3 +1,4 @@
+import {manifest as voiceCatalog} from './recordings.mjs'
 import {loaded,placed} from './loading.mjs'
 import {locomotion} from './motion.mjs'
 import {studio} from './studio.mjs'
@@ -76,7 +77,7 @@ let a=(hr-6)*PI/12,d=Math.sin(a),day=clamp((d+.18)*3.1,0,1),warm=clamp(1-Math.ab
 skyTime.update(hr,mission)
 captain.visible=(hr>=7&&hr<12)||(hr>=13&&hr<19);truck.visible=captain.visible&&!truck.userData?.pickupPending;lamp.intensity=day*5+19
 coins.forEach((o,i)=>o.visible=i<s.medals)
-$('area').textContent=(mission?'01 / CEDAR HOUSE':'FOB / COMMAND')+'  ·  DAY '+pad(1+n/86400)
+
 if(n%5===0)save()}
 function toast(t){clearTimeout(timer);$('msg').textContent=t;timer=setTimeout(()=>$('msg').textContent='',3200)}
 const awards=[['Nice Truck','Inspect the blue pickup.'],['Sooner State','Find Oklahoma in the office.'],['Wrong Office','Visit the captain’s desk while he’s away.'],['First Light','Finish Cedar House.'],['Party of One','Deploy alone and rescue the hostage.'],['Never Happened','Extract without a confirmed detection.'],['Everybody Goes Home','Extract with zero fatalities.'],['The Architect','Finish entirely in command view.'],['Boots on the Ground','Finish without opening the map after launch.'],['Original Six','Bring all six operators home alive.'],['Unscathed','Finish without anyone taking a hit.'],['Night Watch','Finish a night deployment.'],['No Second Chances','Complete a hardcore run.'],['Double Shift','Complete five rescues.'],['Under a Minute','Extract in less than 60 seconds.'],['Full House','Complete a twelve-person rescue.']]
@@ -153,7 +154,7 @@ function graphics(){sheet('Graphics', (avgFps?avgFps+' FPS  ·  ':'')+r.domEleme
  [s.lite?'REFLECTIONS  LOW':'REFLECTIONS  FULL',()=>toggle('lite',graphics)],
  [s.dry?'DRY APRON':'WET APRON',()=>toggle('dry',graphics)],
  ['BACK',settings]])}
-function settings(){document.body.classList.remove("clean");sheet('Field menu',mission?'Cedar House · '+(s.hard?'Hardcore · clock running':'Mission paused'):zone(me.x,me.z)+'   /   DAY '+pad(1+s.sec/86400),[...(!mission?[['DEPLOY',brief],['BASE MAP',views],[droneReturn?'LAND':'FLY DRONE',drone],['WAIT',waitMenu],['HIDE HUD',()=>{close();document.body.classList.add('clean')}],['HQ PLAZA',home]]:[['ABORT',()=>finish(false,'Withdrawn')]]),['FOV '+s.fov,()=>{s.fov=s.fov>=120?80:Math.min(120,s.fov+5);save();settings()}],['GRAPHICS',graphics],[s.motion?'TACTICAL':'DYNAMIC',()=>toggle('motion',settings)],['CONTROLS',bindPage],['SUBTITLES '+(s.subtitles?'ON':'OFF'),()=>toggle('subtitles',settings)],['VOICES '+(s.voices?'ON':'OFF'),()=>toggle('voices',settings)],['AWARDS',records]]);document.body.classList.add('fieldMenu')}
+function settings(){document.body.classList.remove("clean");sheet('Field menu',mission?'Cedar House · '+(s.hard?'Hardcore · clock running':'Mission paused'):zone(me.x,me.z)+'   /   DAY '+pad(1+s.sec/86400),[...(!mission?[['DEPLOY',brief],['BASE MAP',views],[droneReturn?'LAND':'FLY DRONE',drone],['WAIT',waitMenu],['HIDE HUD',()=>{close();document.body.classList.add('clean')}],['HQ PLAZA',home]]:[['ABORT',()=>finish(false,'Withdrawn')]]),['FOV '+s.fov,()=>{s.fov=s.fov>=120?80:Math.min(120,s.fov+5);save();settings()}],['GRAPHICS',graphics],[s.motion?'TACTICAL':'DYNAMIC',()=>toggle('motion',settings)],['CONTROLS',bindPage],['SUBTITLES '+(s.subtitles?'ON':'OFF'),()=>toggle('subtitles',settings)],[voiceCatalog.recorded.length?'VOICES '+(s.voices?'ON':'OFF'):'VOICES  ·  CAPTIONS ONLY',()=>toggle('voices',settings)],['AWARDS',records]]);document.body.classList.add('fieldMenu')}
 let labels=['Jump','Crouch','Interact / reload','Switch operator','Nonlethal','Fire','Menu','Map','Sprint','Aim toggle','Watch','Night vision','Previous','Next','Hold aim','Trigger fire']
 function bindPage(){sheet('Xbox controls','Move with LS, look with RS. Hold '+(xbox[s.bind[14]]||'Guide')+' to aim. Press '+(xbox[s.bind[15]]||'Guide')+' to fire. Select an action, then press a controller button to reassign. In command view use '+xbox[s.bind[0]]+' to place a waypoint, '+xbox[s.bind[2]]+' to start, '+xbox[s.bind[1]]+' to take control and '+xbox[s.bind[4]]+'/'+xbox[s.bind[5]]+' to cycle operators.',[...labels.map((a,i)=>[a+' · '+(xbox[s.bind[i]]||'Guide'),()=>{remap=i;$('sheet').querySelector('p').textContent='Press a button for '+a}]),['RESET',()=>{s.bind=bindings();save();bindPage()}]])}
 function brief(place=0,photo=false){
@@ -217,18 +218,26 @@ function focusUniform(id,slot,selected){
  fitting.open(id,slot,$('turntable'))
 }
 baseOps=hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,historyPage,roles,drone,travel,focusUniform,shooting(){
- travel('RANGE');drill={shots:0,hits:new Set()};gun.visible=true;actions()
+ travel('RANGE');base.userData.plates.reset();drill={shots:0,hits:new Set()};gun.visible=true;actions()
 }})
+function steelPing(){
+ if(audio?.state!=='running')return
+ for(const [hz,volume,decay] of [[1140,.095,.64],[2098,.049,.37],[3282,.022,.19]]){
+  const osc=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+.04
+  osc.frequency.value=hz
+  gain.gain.setValueAtTime(volume,start)
+  gain.gain.exponentialRampToValueAtTime(.0001,start+decay)
+  osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+decay)
+ }
+}
 function rangeShot(){
  if(!drill||performance.now()-lastShot<190)return
  lastShot=performance.now();drill.shots++;rangeReport(me)
- let ok=false
- for(let i=0;i<5;i++){
-  const x=49.8+i*2.6,z=-44+i%2*4.3,dist=me.z-z
-  const dx=me.x+Math.tan(me.yaw)*dist-x,dy=cam.position.y+Math.tan(pitch)*dist/Math.cos(me.yaw)-1.533
-  if(Math.cos(me.yaw)>0&&Math.hypot(dx,dy)<.633&&!drill.hits.has(i)){
-   drill.hits.add(i);base.userData.range?.(i);tone(me,960);ok=true;break
-  }
+ const plate=base.userData.plates.shoot(cam.position,me.yaw,pitch)
+ const ok=!!plate
+ if(ok){
+  drill.hits.add(plate.i)
+  steelPing()
  }
  toast(ok?'HIT   /   '+drill.hits.size+' OF 5':'MISS')
  if(drill.shots===10||drill.hits.size===5)endPractice()
@@ -237,7 +246,7 @@ function endPractice(){
  const score=drill.hits.size,n=drill.shots
  s.rangeBest=Math.max(s.rangeBest||0,score);save()
  travel('RANGE')
- sheet('Range report',score+(score===1?' plate':' plates')+' hit in '+n+(n===1?' shot.':' shots.')+' Best   '+s.rangeBest+' / 5.',[['RETRY',()=>{close();drill={shots:0,hits:new Set()};gun.visible=true;actions()}],['BASE MAP',views]])
+ sheet('Range report',score+(score===1?' plate':' plates')+' hit in '+n+(n===1?' shot.':' shots.')+' Best   '+s.rangeBest+' / 5.',[['RETRY',()=>{close();base.userData.plates.reset();drill={shots:0,hits:new Set()};gun.visible=true;actions()}],['BASE MAP',views]])
 }
 
 function drone(){
@@ -296,7 +305,8 @@ function blocked(b){
  return !mission&&(b.o===truck||b.o.userData?.human)&&!b.o.visible
 }
 function free(x,z,radius=.28){
- if(Math.abs(x)>=(mission?11:65.38)||Math.abs(z)>=(mission?11:53.38))return false
+ const lane=!mission&&x>48.48&&x<61.52&&z< -26&&z> -128.4
+ if(!lane&&(Math.abs(x)>=(mission?11:65.38)||Math.abs(z)>=(mission?11:53.38)))return false
  if(!mission&&droneReturn)return true
  for(const b of mission?walls:blocks){
   if(blocked(b))continue
@@ -436,7 +446,7 @@ function duckNow(){
 }
 function swap(){playerTool=!playerTool;actions()}
 function mapKey(){if(droneReturn)return drone();if(!mission)return views();if(plan)fps();else showPlan()}
-function actions(){let f=$('actions');f.innerHTML='';if(drill){btn(f,'END',endPractice,'run');btn(f,'ADS',()=>aim=!aim);btn(f,'FIRE',rangeShot,'use');return}if(mission){btn(f,'SPRINT',sprintNow,'run');btn(f,'MAP',mapKey);btn(f,'OP +',()=>cycle(1));btn(f,playerTool?'STUN ⇄':'RIFLE ⇄',swap);btn(f,'NV',()=>nvg=!nvg);btn(f,'ADS',()=>aim=!aim);btn(f,'FIRE',shoot)}else {
+function actions(){let f=$('actions');f.innerHTML='';if(drill){btn(f,'END',endPractice,'run');btn(f,'RESET',()=>{base.userData.plates.reset();drill.shots=0;drill.hits.clear()});btn(f,'ADS',()=>aim=!aim);btn(f,'FIRE',rangeShot,'use');return}if(mission){btn(f,'SPRINT',sprintNow,'run');btn(f,'MAP',mapKey);btn(f,'OP +',()=>cycle(1));btn(f,playerTool?'STUN ⇄':'RIFLE ⇄',swap);btn(f,'NV',()=>nvg=!nvg);btn(f,'ADS',()=>aim=!aim);btn(f,'FIRE',shoot)}else {
  btn(f,'RUN',sprintNow,'run')
  if(!droneReturn){
   btn(f,'CROUCH',duckNow,'duck')
@@ -503,6 +513,7 @@ function updateHUD(){
   hud('area',(droneReturn?'RECON  /  34 M':'FOB / '+zone(me.x,me.z))+'  ·  DAY '+pad(1+s.sec/86400))
   hud('status','')
  }else{
+  hud('area','01 / CEDAR HOUSE  ·  DAY '+pad(1+s.sec/86400))
   const n=Math.max(0,...enemies.map(e=>e.down?0:e.notice))
   hud('tip',esc?'Return to south gate':'Find civilian · green shirt')
   hud('status','OP '+(me.i+1)+'   HP '+me.hp+'   ARM '+me.armor+'   '+(reload?'RELOADING':me.ammo+' / 24')+(n?'\n'+(n===1?'DETECTED':'SUSPICION '+Math.round(n*100)+'%'):''))
@@ -511,6 +522,7 @@ function updateHUD(){
 }
 function frame(t){if(ready){requestAnimationFrame(frame);if(document.hidden||t-prev<(s.quality?31:15))return;}let realDt=Math.min(.32,(t-prev)/1e3),dt=Math.min(.08,realDt);prev=t;let axes=ready?controller(dt):[0,0,0,0],open=!$('panel').hidden,active=ready&&(!open||mission&&s.hard)&&(!mission||live&&!paused)
 if(active){const wasRecovering=s.sec<s.readyAt;s.sec+=(mission?dt:realDt*s.rate);if(wasRecovering&&s.sec>=s.readyAt)updateDraw=true;clock();if(mission)sim(dt);if(reload>0&&(reload-=dt)<=0){reload=0;me.ammo=24}}
+$('cross').hidden=!(gun.visible&&!open&&!plan&&!droneReturn&&(drill||mission&&live&&!paused))
 if(plan)return drawPlan()
 if(mission){for(let a of squad)a.obj.visible=a!==me}
 let x=joy[0]+axes[0]+(+!!keys.KeyD)-(+!!keys.KeyA),z=joy[1]-axes[1]+(+!!keys.KeyW)-(+!!keys.KeyS)
