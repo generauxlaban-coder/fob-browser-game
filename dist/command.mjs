@@ -1,23 +1,9 @@
 // Command occupies the gap between two administrative wings. Dimensions in metres.
-// Station.B uses 3.5 m per UV repeat. Reorient rift-cut veneer on horizontal runs.
+// The box helper maps the grain along each run. Slab UVs below are in metres.
 export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,base}){
  const stone=mat('concrete_floor_02',0xe7e8e2,.82,0)
- stone.normalScale.setScalar(.22)
- stone.onBeforeCompile=sh=>{
-  sh.vertexShader='varying vec3 castPoint;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncastPoint=position;')
-  sh.fragmentShader='varying vec3 castPoint;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
-   float aggregate=texture2D(map,vMapUv).g;
-   float pores=texture2D(map,vMapUv*5.6).g;
-   float damp=1.-smoothstep(.03,.42+aggregate,castPoint.y);
-   diffuseColor.rgb*=clamp(.75+.85*aggregate+.48*pores,.74,1.13)*(1.-.3*damp);
-  `)
- }
  const wood=mat('oak_veneer_01',0xc6b39f,.56,0)
- wood.normalScale.setScalar(.19)
  const trim=wood.clone()
- trim.onBeforeCompile=sh=>{
-  sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vMapUv.yx;vNormalMapUv=vNormalMapUv.yx;')
- }
  const alloy=new T.MeshStandardMaterial({color:0x31444d,metalness:.43,roughness:.43})
  const zinc=mat('@grey_plaster',0x9ca8ae,.52,.4)
  const membrane=mat('@grey_plaster',0x69777e,.83)
@@ -56,7 +42,13 @@ export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,b
   const path=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)))
   const g=new T.ExtrudeGeometry(path,{depth:h,bevelEnabled:false})
   const uv=g.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/3.5,uv.getY(i)/3.5)
+  for(let i=0;i<uv.count;i++){
+   if(m===trim)uv.setXY(i,uv.getY(i)/1.28,-uv.getX(i)/3.2)
+   else{
+    const span=m===stone?2.56:3.5
+    uv.setXY(i,uv.getX(i)/span,uv.getY(i)/span)
+   }
+  }
   g.rotateX(-rad);put(g,m,0,y,0)
  }
  function bay(a,b,n,lo,hi,ground=false){

@@ -1,3 +1,4 @@
+import {finishType,finish,variant,finishUV} from './finishes.mjs'
 import {officeDetails} from './service.mjs'
 import {coast} from './coast.mjs'
 import {command} from './command.mjs'
@@ -14,16 +15,18 @@ export function station({s,base,scene,r,blocks,prop,group,skyTime,truck,cam,capt
 const yard=group(0,0,0,base),set=group(0,0,0,yard)
 let parent=set
 function mat(n,c,roughness=.78,metalness=.04){
- let url=n[0]==='@'?'materials/'+n.slice(1):'ridge/'+n
+ const type=finishType(n,c)
+ let url=type?'finishes/'+type:n[0]==='@'?'materials/'+n.slice(1):'ridge/'+n
  let m=new T.MeshStandardMaterial({map:fetchMap(url+'_diff.jpg'),normalMap:fetchMap(url+'_nor_gl.jpg',true),color:c,normalScale:new T.Vector2(.72,.72),roughness,metalness,envMapIntensity:.26})
+ if(type)finish(m,type,n)
  return m}
 const brick=mat("brick_wall_02",0xb1a697),block=mat("concrete_wall_004",0xe7e7da),plaster=mat("plastered_wall_02",0xaeaf9e),deck=mat("concrete_floor_02",0xadaea9)
-let concrete=mat('concrete_panels',0xbac3ca),soot=mat('chipped_concrete',0x535b60),cement=mat('chipped_concrete',0xd0ccc1),dark=mat('@grey_plaster',0x303537,.51,.45),steel=mat('@grey_plaster',0x889092,.48,.6),yellow=mat('chipped_concrete',0xff9522),red=mat('@grey_plaster',0xbe3f21),clad=mat('@corrugated_iron_02',0x959684,.65,.21),roof=mat('@corrugated_iron_02',0x555f67),wood=mat('@wood_table_worn',0xbaa186),oak=mat('@old_wood_floor',0xcbb8a5),blue=mat('@grey_plaster',0x374751),white=mat('@grey_plaster',0xeeeeeb),rock=mat('rock_face_03',0x747474),rust=mat('@green_metal_rust',0x98988b),canvas=mat('@denim_fabric',0x706a47)
+let concrete=mat('concrete_panels',0xbac3ca),soot=mat('chipped_concrete',0x535b60),cement=mat('chipped_concrete',0xd0ccc1),dark=mat('@grey_plaster',0x303537,.51,.45),steel=mat('rolled',0x889092),yellow=mat('chipped_concrete',0xff9522),red=mat('@grey_plaster',0xbe3f21),clad=mat('@corrugated_iron_02',0x959684,.65,.21),roof=mat('@corrugated_iron_02',0x555f67),wood=mat('@wood_table_worn',0xbaa186),oak=mat('@old_wood_floor',0xcbb8a5),blue=mat('@grey_plaster',0x374751),white=mat('@grey_plaster',0xeeeeeb),rock=mat('rock_face_03',0x747474),rust=mat('@green_metal_rust',0x98988b),canvas=mat('@denim_fabric',0x706a47)
 const luminous=c=>new T.MeshBasicMaterial({color:c}),hot=luminous(0xffe0a1),cool=luminous(0xe5fbff),ruby=luminous(0xff2707)
 // Break up long repeated walls with vertical dirt streaks, roof runoff
 // and splash around the plinth. Share a single low-frequency texture.
 const patina=fetchMap("ridge/cracked_concrete_02_diff.jpg")
-for(const m of [brick,block,plaster,clad,roof,concrete,cement,soot,deck]){
+for(const m of [brick,block,plaster]){
  m.onBeforeCompile=sh=>{
   sh.uniforms.patina={value:patina}
   sh.vertexShader='varying vec3 masonry;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmasonry=position;')
@@ -42,14 +45,20 @@ function put(geo,m,x,y,z,par=parent){
  let o=new T.Mesh(geo,m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=!!m.isMeshStandardMaterial;par.add(o);return o}
 const geoLib={}
 function B(m,x,y,z,w,h,d,b=0){
- let key=[w,h,d,b,m===block?1:m===brick?2:0].join(',')
+ const type=m.userData.finish,index=type?variant(x,y,z):0
+ let key=[w,h,d,b,type,index,m===block?1:m===brick?2:0].join(',')
  if(!geoLib[key]){
  let g=b?new RoundedBoxGeometry(w,h,d,2,b):new T.BoxGeometry(w,h,d),u=g.attributes.uv
- for(let j=0;j<u.count;j++){let f=Math.floor(j*6/u.count);u.setXY(j,u.getX(j)*Math.max(.055,(f<2?d:w)/(m===block?1.72:m===brick?2.04:3.5)),u.getY(j)*Math.max(.055,(f===2||f===3?d:h)/(m===block?1.72:m===brick?2.04:3.5)))}
+ if(type)finishUV(u,type,index,w,h,d)
+ else for(let j=0;j<u.count;j++){let f=Math.floor(j*6/u.count);u.setXY(j,u.getX(j)*Math.max(.055,(f<2?d:w)/(m===block?1.72:m===brick?2.04:3.5)),u.getY(j)*Math.max(.055,(f===2||f===3?d:h)/(m===block?1.72:m===brick?2.04:3.5)))}
  geoLib[key]=g}
  let o=put(geoLib[key],m,x,y,z);if(Math.min(w,h,d)<.04)o.castShadow=false;return o}
 function rod(m,a,b,r,t=r,k=8){
  const u=new T.Vector3(...a),v=new T.Vector3(...b),o=put(new T.CylinderGeometry(t,r,u.distanceTo(v),k),m,...u.clone().lerp(v,.5).toArray())
+ if(m.userData.finish==='rolled'){
+  const uv=o.geometry.attributes.uv
+  for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*p*(r+t)/.72,uv.getY(j)*u.distanceTo(v)/.72)
+ }
  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());o.castShadow=r>.045;return o}
 function wire(pts,w=.023,m=dark){let path=new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a)));let obj=put(new T.TubeGeometry(path,24,w,5,false),m,0,0,0);obj.castShadow=false;return obj}
 function decal(text,x,y,z,w,h,fg='#eee9d3',bg='',ry=0,par=parent){

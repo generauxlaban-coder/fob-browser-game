@@ -94,8 +94,8 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  let rt=new T.WebGLRenderTarget(384,192,{minFilter:T.LinearFilter,generateMipmaps:false})
  rt.texture.generateMipmaps=false;rt.texture.minFilter=T.LinearFilter
  const mirror=new T.PerspectiveCamera(),mt=new T.Matrix4(),v=new T.Vector3()
- const surf=new T.MeshStandardMaterial({map:texture('ridge/asphalt_06_diff.jpg'),normalMap:texture('ridge/asphalt_06_nor_gl.jpg',true),roughness:.74,metalness:.16,color:0xc8cbc9})
- surf.map.repeat.set(30,25);surf.normalMap.repeat.copy(surf.map.repeat);surf.normalScale.set(.58,.58)
+ const surf=new T.MeshStandardMaterial({map:texture('finishes/course_diff.jpg'),normalMap:texture('finishes/course_nor_gl.jpg',true),roughness:.96,metalness:0,color:0xd6d9da})
+ surf.map.repeat.set(140/2.8,116/2.8);surf.normalMap.repeat.copy(surf.map.repeat);surf.normalScale.set(.66,.66)
  const floor=new T.Mesh(new T.PlaneGeometry(140,116),surf);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,0);floor.receiveShadow=true;floor.renderOrder=1000;floor.userData.ground=true;base.add(floor)
  const u={marks:{value:texture('ridge/markings.png',true)},aoGround:{value:texture('ridge/occlusion.jpg',true)},noon:day,mirrorTex:{value:rt.texture},mVP:{value:mt},wet:{value:1},flakeTex:{value:texture('ridge/cracked_concrete_02_diff.jpg')},grit:{value:texture('ridge/hangar_concrete_floor_diff.jpg')},groundTime:time,truckHere:{value:1}}
  surf.onBeforeCompile=sh=>{
@@ -120,14 +120,14 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  vec2 groundUV=xz*vec2(1./140.,-1./116.)+.5;
  vec3 lines=texture2D(marks,groundUV).rgb;
  vec3 cc=texture2D(flakeTex,xz*.11).rgb;
- vec3 detail=texture2D(grit,xz*.155).rgb;
+ vec3 detail=texture2D(grit,mat2(.116,.081,-.081,.116)*xz).rgb;
  float contact=texture2D(aoGround,groundUV).r;
  float poolNoise=val(xz*.46)+.47*val(xz*1.15)+.39*cc.g;
  float paintwear=clamp(.19+(detail.r+cc.g)*2.6,.11,1.);
- diffuseColor.rgb*=.44+cc*2.28;
+ // Stagger binder wear across the road without a square tile overlay.
+ diffuseColor.rgb*=.90+.26*poolNoise+.23*cc.g;
  diffuseColor.rgb=mix(diffuseColor.rgb,detail*.9,lines.b);
- vec2 tile=abs(fract(xz/4.)-.5);
- diffuseColor.rgb*=.73+.27*(1.-smoothstep(.495,.5,max(tile.x,tile.y)));
+
  float white=lines.r,yellow=lines.g;
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.64,.57),min(1.,white)*paintwear*.81);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.51,.06),min(1.,yellow)*paintwear*.94);
@@ -135,11 +135,14 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  float puddle=smoothstep(.83,1.12,poolNoise+detail.g*.15)*wet*(1.-.69*apron);
  // Dry aggregate between wheel paths. The plaza carries a coarser
  // non-slip finish than the poured slabs under the covered entrances.
- vec3 aggregate=texture2D(grit,xz*.83).rgb;
- vec2 slab=abs(fract((xz+vec2(1.65,0.))/vec2(3.3,2.4))-.5);
+ vec3 aggregate=texture2D(grit,mat2(.62,-.37,.37,.62)*xz).rgb;
+ vec2 course=(xz+vec2(.825,0.))/vec2(1.65,1.2);
+ course.x+=.5*mod(floor(course.y),2.);
+ vec2 slab=abs(fract(course)-.5);
  float plaza=1.-smoothstep(-.08,.04,sdRect(xz-vec2(0.,12.),vec2(3.33,6.82)));
- float joint=smoothstep(.491,.5,max(slab.x,slab.y));
- vec3 paving=(.12+detail*.57+aggregate*.34)*vec3(1.03,1.,.92)*(1.-joint*.46);
+ float joint=smoothstep(.496,.5,max(slab.x,slab.y));
+ float batchTone=hash(floor(course));
+ vec3 paving=(.225+detail*.32+aggregate*.51)*vec3(1.,.99,.96)*(.95+.1*batchTone)*(1.-joint*.34);
  diffuseColor.rgb=mix(diffuseColor.rgb,paving,plaza);
  diffuseColor.rgb*=.76+.69*aggregate.r;
  puddle*=mix(.73,.21,plaza);
@@ -174,7 +177,7 @@ export function weather({scene,base,sun,sky,cam,r,s,lamp}){
  emit+=lightRay(vGround,rd,vec3(-1.94,3.514,3.12),vec2(.68,.16),vec3(1.6,1.83,2.),spread);
  emit+=lightRay(vGround,rd,vec3(1.94,3.514,3.12),vec2(.22,.16),warm*2.6,spread);
  emit+=lightRay(vGround,rd,vec3(-38.35,.16,3.53),vec2(.125,.09),vec3(2.,.3,.04),spread);
- float strength=(.013+.138*face+.193*puddle)*(1.-.48*apron)*wet*grime*(1.-.58*clamp(yellow+white,0.,1.));
+ float strength=(.003+.028*face+.26*puddle)*(1.-.48*apron)*wet*grime*(1.-.58*clamp(yellow+white,0.,1.));
  vec2 bay=(vGround.xz-vec2(-6.,-37.))*vec2(.09,.092);
  vec2 cargo=(vGround.xz-vec2(-36.,-30.))*vec2(.063,.077);
  vec2 hotel=(vGround.xz-vec2(40.,23.))*vec2(.057,.19);
