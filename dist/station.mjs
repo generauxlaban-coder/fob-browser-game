@@ -72,12 +72,14 @@ function decal(text,x,y,z,w,h,fg='#eee9d3',bg='',ry=0,par=parent){
  ctx.translate(512,c.height*.9);ctx.scale(sx,sy);ctx.fillText(text,0,0)
  ctx.setTransform(c.width/1024,0,0,1,0,0)
  // Consume the original random sequence so later prop placement stays identical.
- ctx.globalCompositeOperation='destination-out'
+ // Printed boards have opaque backing even in worn areas. Only loose letters need alpha.
+ if(bg)ctx.fillStyle=bg
+ else ctx.globalCompositeOperation='destination-out'
  for(let i=0;i<1200;i++){
   ctx.globalAlpha=.035+.18*rnd();ctx.fillRect(rnd()*1024,rnd()*c.height,rnd()*3,rnd()*c.height*.005)
  }
- let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
- let m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.98})
+ let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=bg?1:8
+ let m=new T.MeshBasicMaterial({map:t,transparent:!bg,depthWrite:!!bg,opacity:bg?1:.98})
  let o=put(new T.PlaneGeometry(w,h),m,x,y,z,par);o.rotation.y=ry;return o}
 function halo(){
  let a=document.createElement('canvas');a.width=a.height=128;let c=a.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);for(let [k,v] of [[0,1],[.053,.74],[.18,.32],[.43,.097],[1,0]])g.addColorStop(k,'rgba(255,255,255,'+v+')');c.fillStyle=g;c.fillRect(0,0,128,128);return new T.CanvasTexture(a)}

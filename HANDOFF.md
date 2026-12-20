@@ -373,3 +373,7 @@ Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at
 ## Fit skinned footwear across the FOB roster — reported ready, awaiting device check
 
 The treadmill capture showed smooth tan feet. Fit a separate upper, laces, welt and outsole to both feet in the cached skinned draw for nine models. Checked 24 model and kit combinations at 2 m in isolated Chromium captures. Gait and save data unchanged.
+
+## Render backed campus signs as opaque single prints — reported ready, awaiting device check
+
+114 canvas-text meshes inspected. No identical labels within 1 m. Barracks has one plane and one print at (43,2.34,-10.86). No doubling reproduced in Chromium at either angle. Removed blending and destination-out scratches on 68 backed boards, enabled depth writes, changed opacity .98 to 1 and anisotropy 8 to 1 to avoid multi-tap ghosting. Loose lettering stays transparent. Device cause unconfirmed.

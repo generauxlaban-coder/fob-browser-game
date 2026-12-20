@@ -23,8 +23,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  const rug=mat('@denim_fabric',0x545d5b),linen=mat('@denim_fabric',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
  const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
  function mark(text,x,y,z,width,height,bg='#19292c',fg='#f8d795',ang=0){
-  const o=decal(text,x,y,z,width,height,fg,bg,ang)
-  o.material.opacity=.98;return o
+  return decal(text,x,y,z,width,height,fg,bg,ang)
  }
  function lamp(x,y,z,warm=true){
   B(dark,x,y,z,.87,.115,.25);B(warm?hot:cool,x,y-.052,z+.051,.73,.042,.19)
