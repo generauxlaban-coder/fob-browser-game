@@ -298,3 +298,19 @@ p1 entrance 5181 773 1039208 637.65
 ```
 
 Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.
+
+
+## Campaign phase 2 — reported ready, awaiting device check
+
+HQ flag: reverse U so the 50-star canton is at the hoist and the reverse shows the same cloth. Gust and free-edge waves, stitched hem. New original 5.61 × 2.02 × 1.90 m blue crew cab (excluding mirrors), 3.40 m wheelbase, .76 m tyres. Regenerate with node bake-pickup.mjs. Five finishes in one self-contained field/pickup.glb (26,630 triangles). Removed separate chrome fittings. Same placement, collision, captain schedule, retry delays (750 / 2500 ms) and one reveal. Updated inspection wording and entry-test check. Views p1/p2 flag, reverse, east, west, close, side, rear, far, lot, entrance, sunset. Cold boot with camera pointed at truck and clock set to midday: gate mark 33.56 s in software, first visible CDP frame p2-cold19. Inspect tint, stock proportions, contact, hoist on hardware. Scene pixels may change from the moving flag, lighting unchanged.
+
+Chromium SwiftShader, 384×216, median of three synchronized frames following two warmups. Phase, spot, ms, main draws, triangles, estimated live texture MiB including render targets. p0 is 86f3da4 default apron. These are software comparisons only.
+
+```
+p1 lot 1874 351 459905 638.36
+p1 entrance 5181 773 1039208 637.65
+p2 lot 1985 352 466979 629.7
+p2 entrance 4580 773 1039208 628.98
+```
+
+Node test.cjs, lighting-test.mjs and loading-test.mjs passed. verify.py stops at HANDOFF.md in the original transfer manifest. Leave that manifest and blackline1 alone.

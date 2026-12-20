@@ -65,7 +65,7 @@ let coins=[];for(let i=0;i<12;i++){let o=round(amber,4.56,1.22,-5.6+i*.22,.19,.0
 spot(4.4,-4.4,'ARCHIVE',archive)
 spot(3.72,-.26,'DUTY DESK',duty,1.86)
 const wallClock=sign('00:00:00',1.84,1.944,-8.453,1.34,.314,'#0b1113','#ffb64e'),outClock=sign('00:00:00',3.67,3.025,1.431,2.19,.49,'#101717','#ffd27b')
-spot(25,-4,'SILVERADO',()=>award(0),4.61)
+spot(25,-4,'PICKUP',()=>award(0),4.61)
 spot(0,5.04,'DIRECTORY',views,1.84)
 const spawn=()=>({x:-5.1,z:20.4,yaw:.211})
 let me=spawn(),mission=false,plan=false,live=false,paused=false,aim=false,night=false,px=0,py=0,joy=[0,0],pitch=.079,keys={},lastSec=-1,timer,near,clockTxt,hr,remap=-1,stickAim=[0,0],gp=[],padMode=false
@@ -79,7 +79,7 @@ coins.forEach((o,i)=>o.visible=i<s.medals)
 $('area').textContent=(mission?'01 / CEDAR HOUSE':'FOB / COMMAND')+'  ·  DAY '+pad(1+n/86400)
 if(n%5===0)save()}
 function toast(t){clearTimeout(timer);$('msg').textContent=t;timer=setTimeout(()=>$('msg').textContent='',3200)}
-const awards=[['Nice Truck','Inspect the teal Silverado.'],['Sooner State','Find Oklahoma in the office.'],['Wrong Office','Visit the captain’s desk while he’s away.'],['First Light','Finish Cedar House.'],['Party of One','Deploy alone and rescue the hostage.'],['Never Happened','Extract without a confirmed detection.'],['Everybody Goes Home','Extract with zero fatalities.'],['The Architect','Finish entirely in command view.'],['Boots on the Ground','Finish without opening the map after launch.'],['Original Six','Bring all six operators home alive.'],['Unscathed','Finish without anyone taking a hit.'],['Night Watch','Finish a night deployment.'],['No Second Chances','Complete a hardcore run.'],['Double Shift','Complete five rescues.'],['Under a Minute','Extract in less than 60 seconds.'],['Full House','Complete a twelve-person rescue.']]
+const awards=[['Nice Truck','Inspect the blue pickup.'],['Sooner State','Find Oklahoma in the office.'],['Wrong Office','Visit the captain’s desk while he’s away.'],['First Light','Finish Cedar House.'],['Party of One','Deploy alone and rescue the hostage.'],['Never Happened','Extract without a confirmed detection.'],['Everybody Goes Home','Extract with zero fatalities.'],['The Architect','Finish entirely in command view.'],['Boots on the Ground','Finish without opening the map after launch.'],['Original Six','Bring all six operators home alive.'],['Unscathed','Finish without anyone taking a hit.'],['Night Watch','Finish a night deployment.'],['No Second Chances','Complete a hardcore run.'],['Double Shift','Complete five rescues.'],['Under a Minute','Extract in less than 60 seconds.'],['Full House','Complete a twelve-person rescue.']]
 function award(i){if(!s.earned.includes(i)){s.earned.push(i);save();toast('AWARD   /   '+awards[i][0])}else toast(awards[i][0]+'  ·  Already earned')}
 function close(){document.body.classList.remove('fieldMenu','fitting','directory','orders','profile','archive');focus=false;document.body.classList.remove('conversation');updateDraw=true;remap=-1;$('panel').hidden=true;keys={};joy=[0,0];$('nub').style.transform='';aim=false}
 function btn(el,t,f,id){let b=document.createElement('button');b.textContent=t;if(id)b.id=id;b.onclick=f;el.append(b);return b}
@@ -493,7 +493,7 @@ function updateHUD(){
   near=null
   let closest=Infinity
   for(let a of spots){
-   if(a.name==='SILVERADO'&&!truck.visible)continue
+   if(a.name==='PICKUP'&&!truck.visible)continue
    const d=(a.x-me.x)**2+(a.z-me.z)**2
    if(d<a.range*a.range&&d<closest){near=a;closest=d}
   }

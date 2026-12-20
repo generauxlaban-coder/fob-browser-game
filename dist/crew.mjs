@@ -18,35 +18,14 @@ export function asset(id){
  const url='field/'+id+'.glb'
  const source=id==='pickup'?loadPickup(url):loader.loadAsync(url)
  cache.set(id,source.then(({scene})=>{
+  if(id==='pickup'){
+   const pickup=scene.children[0]
+   if(!pickup||pickup.children.length!==5||pickup.children.some(o=>!o.isMesh))throw Error('Incomplete staff vehicle')
+   return pickup
+  }
   const model=scene.children[0],g=model.geometry,m=model.material
   g.computeBoundingBox();m.envMapIntensity=.39;m.normalScale.set(.76,.76);m.map.anisotropy=4
   m.roughness=.94;m.metalness=.86
-  if(id==='pickup'){
-   // Separate the tyre envelope from the suspension. Retain source-space
-   // body coordinates for the paint mask while lowering the frame and cab.
-   const v=g.attributes.position
-   g.setAttribute('stockPosition',v.clone())
-   for(let i=0;i<v.count;i++){
-    const y=v.getY(i),x=v.getX(i),z=v.getZ(i),center=z>0?.618:-.599
-    const wheel=y<.425&&abs(x)>.276&&Math.hypot(y-.209,z-center)<.217
-    if(wheel){
-     v.setXYZ(i,Math.sign(x)*(.352+(abs(x)-.372)*.655),y*.82,center+(z-center)*.685)
-    }else v.setY(i,y-.11*clamp(y/.395))
-   }
-   g.computeBoundingBox()
-   m.onBeforeCompile=sh=>{
-    sh.vertexShader='attribute vec3 stockPosition;varying vec3 panel;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanel=stockPosition;')
-    sh.fragmentShader='varying vec3 panel;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    float py=panel.y;
-    float paint=smoothstep(.395,.44,py)*(1.-smoothstep(.77,.79,py)+smoothstep(.892,.911,py));
-    paint*=1.-smoothstep(.83,.898,panel.z)*(1.-smoothstep(.658,.7,py));
-    paint*=1.-smoothstep(.797,.847,panel.z)*(1.-smoothstep(.648,.675,py));
-    float l=clamp(dot(diffuseColor.rgb,vec3(.33))*.94,.0,.65);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.235,.239)*(.387+3.8*l),paint);
-    if(panel.z>.88&&py<.695)diffuseColor.rgb*=1.42;
-    `)
-   }
-  }
   return model
  }))
  if(id==='pickup')cache.get(id).catch(()=>cache.delete(id))

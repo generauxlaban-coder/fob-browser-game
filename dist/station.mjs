@@ -182,8 +182,13 @@ const f=flagCanvas.getContext('2d')
 for(let i=0;i<13;i++){f.fillStyle=i%2?'#e7e4d8':'#a3241e';f.fillRect(0,i*400/13,760,32)}
 f.fillStyle='#122449';f.fillRect(0,0,305,216);f.fillStyle='#fffbf2'
 for(let i=0;i<9;i++)for(let j=0;j<(i%2?5:6);j++){f.beginPath();for(let k=0;k<10;k++){let a=k*p/5-p/2,r=k%2?4.5:10;f.lineTo(25.3+j*50.7+(i%2)*25.35+r*cos(a),12+i*24+r*sin(a))}f.closePath();f.fill()}
+f.fillStyle='#dedbcb';f.fillRect(0,0,8,400)
+f.strokeStyle='rgba(42,35,29,.38)';f.strokeRect(4,3,750,394)
 let cloth=new T.CanvasTexture(flagCanvas);cloth.colorSpace=T.SRGBColorSpace
 const flag=put(new T.PlaneGeometry(3.47,1.83,40,12),new T.MeshStandardMaterial({side:T.DoubleSide,map:cloth,roughness:.97}),-7.018,8.32,.64)
+// U=0 is the hoist, at positive X. One piece of double-sided cloth.
+const flagUV=flag.geometry.attributes.uv
+for(let i=0;i<flagUV.count;i++)flagUV.setX(i,1-flagUV.getX(i))
 let pos=flag.geometry.attributes.position,anchor=pos.array.slice()
 const officeSet=group(0,0,0,base);parent=officeSet
 // Office 
@@ -403,7 +408,9 @@ return (t,mission)=>{
  campus(t);let sec=t*.001
  for(let j=0;j<pos.count;j++){
  let l=1.735-anchor[3*j],y=anchor[3*j+1]
- pos.setXYZ(j,anchor[3*j]+.11*l* Math.sin(sec*1.45+l*.7),y-.145*l+.055*l*sin(l*3.5-sec*4.1+y*.46),.16*l*sin(l*4.28-sec*4.17+y*.6)+.068*l*sin(l*6-sec*5))
+ const wave=l*3.36-sec*4.27+y*.64,gust=.77+.2*sin(sec*1.2-l*.8)
+ pos.setXYZ(j,anchor[3*j]+l*(.065+.022*sin(wave*2)),
+  y-l*(.118-.05*gust+.027*sin(wave-.9)),l*gust*(.116*sin(wave)+.032*sin(wave*2.17+y*1.3)))
  }pos.needsUpdate=true;flag.geometry.computeVertexNormals()
  let d=skyTime.uniforms.day.value;evergreen.color.set(0x1a2428).lerp(new T.Color(0x797d7f),d)
  for(let [o,pow] of flares){

@@ -35,7 +35,7 @@ window.hq=([x,y,z,u,v,w,h])=>{
  const t=performance.now()
  fly(t,false);crewTick(t,0,false,false);residents.tick(t,0,false)
  skyTime.render(t,false,truck,false);r.render(scene,cam)
- if(x===28.45&&(!truck.visible||!truck.children.some(o=>o.visible&&o.geometry?.attributes.stockPosition)))
+ if(x===28.45&&(!truck.visible||!truck.children.some(o=>o.visible&&o.name==='StaffBlue'&&o.children.length===5&&o.children.every(m=>m.visible&&m.isMesh&&m.castShadow))))
   throw new Error('Staff Lot pickup body missing')
  const stats=[r.info.render.calls,r.info.render.triangles]
  return [stats,r.domElement.toDataURL('image/png').split(',')[1]]

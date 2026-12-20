@@ -63,11 +63,20 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
   else contact(obj,0,0,w*1.6,d*1.58,.78)
   obj.visible=false
   placed(asset(id).then(src=>{
-    const thing=src.clone(),bbox=src.geometry.boundingBox.getSize(new T.Vector3())
-    thing.scale.set(w/bbox.x,h/bbox.y,d/bbox.z);thing.castShadow=thing.receiveShadow=true
-    if(id==='cargo'||id==='atc'){thing.material=thing.material.clone();thing.material.color.set(0xbbc2ca)}
-    if(id==='pickup'){thing.material=thing.material.clone();thing.material.onBeforeCompile=src.material.onBeforeCompile;thing.material.color.setRGB(1,1,1);thing.material.envMapIntensity=.83}
-    if(id==="pickup"||id==="carrier"||id==="cargo")thing.layers.enable(21);obj.add(thing);r.shadowMap.needsUpdate=true
+    const thing=src.clone()
+    if(id==='pickup'){
+     for(const panel of thing.children){
+      panel.castShadow=panel.receiveShadow=true
+      panel.layers.enable(21)
+      panel.material.envMapIntensity=.59
+     }
+    }else{
+     const bbox=src.geometry.boundingBox.getSize(new T.Vector3())
+     thing.scale.set(w/bbox.x,h/bbox.y,d/bbox.z);thing.castShadow=thing.receiveShadow=true
+     if(id==='cargo'||id==='atc'){thing.material=thing.material.clone();thing.material.color.set(0xbbc2ca)}
+     if(id==='carrier'||id==='cargo')thing.layers.enable(21)
+    }
+    obj.add(thing);r.shadowMap.needsUpdate=true
     if(holder)truck.userData.pickupPending=false
     obj.visible=holder?captain.visible:true
   }))
@@ -75,36 +84,8 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  // Body, fittings, contact shadows and collision share one visibility gate.
  truck.userData.pickupPending=true
  truck.visible=false
- place('pickup',25,-4,2.53,2.14,5.91,0,2.48,5.76,truck)
- // Machined wheel lips, recessed barrels and split spokes in three instanced draws.
- const chrome=new T.MeshStandardMaterial({color:0xc8ced4,metalness:.86,roughness:.215,envMapIntensity:1.37})
- const graphite=new T.MeshStandardMaterial({color:0x181d21,metalness:.61,roughness:.42})
- function fittings(shape,material,transforms){
-  const part=new T.InstancedMesh(shape,material,transforms.length),dummy=new T.Object3D()
-  transforms.forEach(([x,y,z,a,b,c,w,h,d],i)=>{
-   dummy.position.set(x,y,z);dummy.rotation.set(a,b,c);dummy.scale.set(w,h,d);dummy.updateMatrix()
-   part.setMatrixAt(i,dummy.matrix)
-  })
-  truck.add(part)
- }
- const rings=[],metal=[],centres=[]
- for(let i of [-1,1]){
-  for(let z of [-1.864,1.922]){
-   rings.push([i*1.27,.446,z,0,pi/2,0,1,1,1])
-   centres.push([i*1.25,.446,z,0,0,pi/2,1,.026,1])
-   for(let j=0;j<8;j++)for(let q of [-1,1]){
-    let a=pi*j/4+.096*q
-    metal.push([i*1.268,.446+.185*cos(a),z+.185*sin(a),a+.108*q,0,0,.031,.279,.022])
-   }
-   rings.push([i*1.287,.446,z,0,pi/2,0,.22,.22,1.54])
-   contact(truck,i*1.08,z,.81,.83,.93)
-  }
-  for(let y of [1.186,1.336])metal.push([i*.691,y,2.735,0,i*.303,0,.412,.045,.079])
-  metal.push([i*.893,1.26,2.665,0,i*.304,0,.035,.17,.076])
- }
- fittings(new T.TorusGeometry(.315,.016,6,40),chrome,rings)
- fittings(new T.CylinderGeometry(.314,.314,1,36),graphite,centres)
- fittings(new T.BoxGeometry(),chrome,metal)
+ place('pickup',25,-4,2.02,1.898,5.61,0,2.48,5.76,truck)
+ for(const x of [-.88,.88])for(const z of [-1.7,1.7])contact(truck,x,z,.61,.72,.93)
  for(const row of lots)place(...row)
  function staff(id,x,z,yaw,target=null,speed=1.16){
   const o=member(base,id,x,z,yaw)
