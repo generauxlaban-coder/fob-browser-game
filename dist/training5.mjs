@@ -1,8 +1,8 @@
+import {track} from './epdm.mjs'
 // Physical training room. All fixtures share the room's material batches.
 export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier,red,hot,cool}){
  const pi=Math.PI, sides=[-1,1],rubber=mat('@fabric_leather_01',0x2c3237,.87,.026),
-       vinyl=mat('@fabric_leather_01',0x345576,.54,.025),alloy=mat('@grey_plaster',0xd0d5d7,.33,.52),
-       turf=mat('@denim_fabric',0x345569,.86,.025)
+       vinyl=mat('@fabric_leather_01',0x345576,.54,.025),alloy=mat('@grey_plaster',0xd0d5d7,.33,.52)
  const axle=(m,x,y,z,w,r,n=10)=>rod(m,[x-w*.5,y,z],[x+w*.5,y,z],r,r,n)
  const pipe=(m,a,b,r=.022)=>rod(m,a,b,r,r,7)
  function foot(x,z,w){
@@ -13,8 +13,8 @@ export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow
   const mesh=put(new T.SphereGeometry(1,10,6),m,x,y,z)
   mesh.scale.set(a,b,c)
  }
- // Narrow measured turf strip, a full-width clear walkway between stations.
- B(turf,57,.044,-4,2.02,.008,12.44)
+ // Narrow measured rubber strip, a full-width clear walkway between stations.
+ track(T,put)
  for(let s of sides){
   B(white,57+s*.931,.049,-4,.035,.002,12.16)
   for(let k=0;k<=24;k++){

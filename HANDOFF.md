@@ -385,3 +385,7 @@ HUD previously displayed every raw zone transition immediately. Require 1500 ms 
 ## Cut and weather exterior HQ fins independently — reported ready, awaiting device check
 
 Only exterior HQ and admin-wing fins. Shared rift colour and normal maps, cut across .58 × 2.74 m instead of 1.28 × 3.2 m, roughness .57 to .66, normal strength .38 to .76. Split boards with 4 mm staggered gaps and 3 mm eased edges. Rechecked close, wing and 20 m after correcting correlated joint heights. No change to interior oak.
+
+## Replace denim training lane with pressed rubber — reported ready, awaiting device check
+
+One denim strip became eight full-width speckled EPDM sections in the same footprint with 3 mm recessed edge lips. Roughness .86 to .96, metalness .025 to 0, environment intensity .26 to .18. One generated 1024² sheet, 18,800 flecks. Checked foot and standing views after reducing the first sample’s brightness.
