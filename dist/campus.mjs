@@ -1,3 +1,4 @@
+import {traffic} from './traffic.mjs'
 import {plates,radius} from './plates.mjs'
 import {plaza} from './plaza.mjs'
 import {honorsGarden} from './service.mjs'
@@ -117,6 +118,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   batch(room)
  }
  select(always)
+ traffic(T,put)
  plaza({T,B,barrier,mat,put,rod,steel,dark,hot,wood,cement})
  // Staff parking, memorial garden, sheltered firing line and walkway.
  for(let i=0;i<3;i++){B(cement,25+3.5*i,.12,-7.51,2.36,.24,.29);B(yellow,25+3.5*i,.248,-7.51,2.36,.027,.29)}

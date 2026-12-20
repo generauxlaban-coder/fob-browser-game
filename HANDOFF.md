@@ -389,3 +389,7 @@ Only exterior HQ and admin-wing fins. Shared rift colour and normal maps, cut ac
 ## Replace denim training lane with pressed rubber — reported ready, awaiting device check
 
 One denim strip became eight full-width speckled EPDM sections in the same footprint with 3 mm recessed edge lips. Roughness .86 to .96, metalness .025 to 0, environment intensity .26 to .18. One generated 1024² sheet, 18,800 flecks. Checked foot and standing views after reducing the first sample’s brightness.
+
+## Place traffic wear at lanes, thresholds and vehicle approaches — reported ready, awaiting device check
+
+One 1024² overlay atlas, one shared draw. Includes shoe scuffs and dull patches at Barracks and Mess Hall, doorway and plinth grime, path edges to Staff Lot, tire turns and service drips at parking, apron and lift. Checked revised lane, door, route, lot, lift and apron captures after feathering the tire marks and aligning the approach. Underlying ground and floor material values unchanged.
