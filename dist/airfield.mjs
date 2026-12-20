@@ -1,3 +1,4 @@
+import {truckFinish} from './truck-finish.mjs'
 import {face,restFacing} from './footing.mjs'
 import {placed} from './loading.mjs'
 import {staffed} from './meals.mjs'
@@ -69,6 +70,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
      for(const panel of thing.children){
       panel.castShadow=panel.receiveShadow=true
       panel.layers.enable(21)
+      truckFinish(T,panel)
       panel.material.envMapIntensity=.59
      }
     }else{
