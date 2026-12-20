@@ -377,3 +377,7 @@ The treadmill capture showed smooth tan feet. Fit a separate upper, laces, welt 
 ## Render backed campus signs as opaque single prints — reported ready, awaiting device check
 
 114 canvas-text meshes inspected. No identical labels within 1 m. Barracks has one plane and one print at (43,2.34,-10.86). No doubling reproduced in Chromium at either angle. Removed blending and destination-out scratches on 68 backed boards, enabled depth writes, changed opacity .98 to 1 and anisotropy 8 to 1 to avoid multi-tap ghosting. Loose lettering stays transparent. Device cause unconfirmed.
+
+## Stabilize HUD across shared district edges — reported ready, awaiting device check
+
+HUD previously displayed every raw zone transition immediately. Require 1500 ms continuous residence or 3 m penetration past the shared edge. No change to gameplay zone queries. node zone-test.mjs passed for 326 edge segments in both directions across 29 neighboring zone pairs including parallel motion at Staff Lot.

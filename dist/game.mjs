@@ -11,6 +11,8 @@ import {life} from './life.mjs'
 import {dialogue} from './dialogue.mjs'
 import {hub,kit,mapHTML} from './hub.mjs'
 import {member} from './crew.mjs'
+import {locationLabel} from './zone-label.mjs'
+const hudZone=locationLabel()
 import {airfield,districts,zone} from './airfield.mjs'
 import {weather} from './weather.mjs'
 import {station} from './station.mjs'
@@ -521,7 +523,7 @@ function updateHUD(){
   const action=droneReturn?'LAND':near?.name||'BASE MAP'
   hud('use',action)
   hud('tip',padMode&&(droneReturn||near)?xbox[s.bind[2]]+'  /  '+action:'')
-  hud('area',(droneReturn?'RECON  /  34 M':'FOB / '+zone(me.x,me.z))+'  ·  DAY '+pad(1+s.sec/86400))
+  hud('area',(droneReturn?'RECON  /  34 M':'FOB / '+hudZone(me.x,me.z))+'  ·  DAY '+pad(1+s.sec/86400))
   hud('status','')
  }else{
   hud('area','01 / CEDAR HOUSE  ·  DAY '+pad(1+s.sec/86400))
