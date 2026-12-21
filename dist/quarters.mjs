@@ -1,6 +1,7 @@
 import {member} from './crew.mjs'
 import {fixture} from './fixtures.mjs'
 import {names,recovery,loss} from './roster.mjs'
+import {nudge} from './placement.mjs'
 
 // The public side faces south. Glazing stays above eye level along the wards.
 export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen}){
@@ -76,9 +77,9 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
   B(accent,16.43,1.94,17.616,5.42,2.24,.08)
   const status=signSurface(16.43,2,17.667,4.98,1.87,1024,384)
   for(let k=0;k<3;k++)seat(22.91+k*1.06,22.94)
-  fixture(room,'wheelchair_01',25.51,.034,21.22,.76,-1.42)
+  fixture(room,'wheelchair_01',25.51,.034,21.22,.76,-1.42+nudge(3000).yaw)
   barrier(25.51,21.22,1.12,.78)
-  fixture(room,'potted_plant_01',14.25,.034,22.94,.79)
+  fixture(room,'potted_plant_01',14.25+nudge(3001).dx,.034,22.94+nudge(3001).dz,.79,nudge(3001).yaw)
   // Consultation room and triage bay share a supply wall.
   rb(wall,24.19,1.77,19.61,4.38,3.54,.15)
   rb(wall,24.16,1.77,16.19,4.42,3.54,.15)
@@ -95,7 +96,7 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
   rb(white,25.1,.44,18.01,1.13,.83,2.18)
   B(blue,25.1,.92,18.01,1.09,.14,2.11,.044)
   B(linen,25.1,1.05,17.28,.91,.14,.43,.057)
-  fixture(room,'vintage_crutches_01',22.61,.035,18.97,.35)
+  fixture(room,'vintage_crutches_01',22.61+nudge(3002).dx,.035,18.97+nudge(3002).dz,.35,nudge(3002).yaw)
   // Ward beds, curtain tracks, chart pockets and monitor heads.
   mark('RECOVERY',17.82,2.65,12.14,2.19,.26,'#18474a','#eefaff')
   const beds=[]
