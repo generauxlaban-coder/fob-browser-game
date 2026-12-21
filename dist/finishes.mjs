@@ -4,6 +4,7 @@ const profiles={
  cast:[2.56,2.56,.84,.0,.52],
  rift:[1.28,3.2,.57,.0,.38],
  ceramic:[2.4,1.2,.39,.0,.63],
+ whitetile:[2.4,1.2,.39,0,.5],
  rib:[2.4,1.2,.61,.32,.88],
  rolled:[.72,.72,.43,.69,.47],
  rubber:[1.2,1.2,.92,0,.5],
@@ -15,7 +16,7 @@ const profiles={
 const types={
  smooth_concrete_floor:'cast',concrete_floor_02:'cast',concrete_panels:'cast',
  chipped_concrete:'cast',oak_veneer_01:'oakveneer','@old_wood_floor':'rift',
- long_white_tiles:'ceramic','@corrugated_iron_02':'rib',rolled:'rolled',
+ long_white_tiles:'whitetile','@corrugated_iron_02':'rib',rolled:'rolled',
  rubber_tiles:'rubber',terrazzo_tiles:'terrazzo',large_floor_tiles_02:'largetile',plastered_wall_02:'plaster'
 }
 export function finishType(name,color){
