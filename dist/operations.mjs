@@ -25,6 +25,17 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
  const pane=new T.MeshStandardMaterial({color:0x80bac5,metalness:.5,roughness:.12,opacity:.28,transparent:true,depthWrite:false})
  const glass=(...args)=>{B(pane,...args).castShadow=false}
  const W=x-w/2,E=x+w/2,FY=3.8 // upper floor level
+ // A chair that can face any way and sit at any height; seat() in
+ // campus.mjs only faces north at ground level (same helper as
+ // medical.mjs).
+ function chair(cx,cz,yaw=0,y=0,ground=true){
+  if(ground)barrier(cx,cz,.47,.48)
+  const c=Math.cos(yaw),sn=Math.sin(yaw)
+  const at=(dx,dz)=>[cx+dx*c+dz*sn,cz-dx*sn+dz*c]
+  let [ax,az]=at(0,0);B(blue,ax,y+.462,az,.47,.091,.48).rotation.y=yaw
+  let [bx,bz]=at(0,.21);B(blue,bx,y+.753,bz,.46,.54,.058).rotation.y=yaw
+  for(const i of [-1,1])for(const j of [-1,1]){const [lx,lz]=at(i*.18,j*.172);B(dark,lx,y+.208,lz,.04,.42,.04)}
+ }
  const slat=fins(T,B,oak)
  function shell(){
   // Ground floor: rear wall, side walls with a high glass band, and
@@ -200,6 +211,53 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   barrier(-20.9,-2.9,.2,1.0)
   mark('STAIRS',-20.81,2.45,-2.9,.95,.3,'#183639','#fbfaf3',Math.PI/2)
   for(let k=0;k<9;k++)B(slabMat,-21.62,.2+k*.4,-1.95-k*.5,1.15,.16,.55)
+  // Upper floor: analyst floor on the north plate, watch office and
+  // meeting corner on the east plate, gallery over the well. Built,
+  // dressed, staffed and lit, but not walkable (no engine floor
+  // system). member() has no height parameter, so upper figures are
+  // lifted explicitly after placement.
+  B(floor,x,FY+.02,rear+2.3,w,.012,4.6)
+  B(floor,-8.93,FY+.02,-2.1,5.15,.012,7.4)
+  function workerUp(id,cx,cz,yaw,opts={}){
+   const o=member(room,id,cx,cz,yaw)
+   o.position.y=FY
+   Object.assign(o.userData,opts)
+   staff.push(o)
+   return o
+  }
+  function deskUp(cx,cz){
+   B(oak,cx,FY+.76,cz,2.2,.06,1.0)
+   for(const j of [-1,1])for(const k of [-1,1])B(dark,cx+j*.95,FY+.38,cz+k*.38,.07,.76,.07)
+   fixture(room,'classic_laptop',cx,FY+.8,cz,.5,.3)
+   B(white,cx+.62,FY+.8,cz+.18,.3,.006,.24)
+  }
+  for(const cx of [-20.3,-16.9,-13.5,-10.1]){
+   deskUp(cx,-9.25)
+   chair(cx,-8.4,Math.PI,FY,false)
+  }
+  workerUp('civ',-13.5,-8.4,0,{pose:'bench'})
+  workerUp('plain',-16.9,-6.35,Math.PI,{pose:'chart'})
+  // Watch office, glazed, at the north end of the east plate.
+  barrier(-8.9,-3.4,4.6,.1)
+  glass(-8.9,FY+1.79,-3.4,4.6,3.46,.025)
+  for(const px of [-11.15,-6.65])B(dark,px,FY+1.8,-3.4,.085,3.59,.085)
+  mark('WATCH OFFICER',-8.9,FY+2.62,-3.31,2.2,.26,'#183639','#fbfaf3')
+  deskUp(-9.0,-4.7)
+  chair(-9.0,-3.95,Math.PI,FY,false)
+  workerUp('plain',-9.0,-3.95,0,{pose:'bench'})
+  // Meeting corner at the south end of the east plate.
+  B(oak,-8.9,FY+.74,-0.2,2.6,.06,1.2)
+  for(const j of [-1,1])for(const k of [-1,1])B(dark,-8.9+j*1.1,FY+.37,-0.2+k*.45,.08,.74,.08)
+  chair(-9.9,0.75,0,FY,false);chair(-7.9,0.75,0,FY,false)
+  chair(-9.9,-1.15,Math.PI,FY,false);chair(-7.9,-1.15,Math.PI,FY,false)
+  B(dark,-6.5,FY+1.7,-0.2,.05,1.24,2.44)
+  B(white,-6.54,FY+1.7,-0.2,.03,1.1,2.3)
+  mark('OPERATIONS ORDER',-6.5,FY+2.62,-0.2,1.9,.3,'#183639','#fbfaf3',-Math.PI/2)
+  fixture(room,'clipboard',-9.6,FY+.79,-0.1,.4,.2)
+  // Stair tower upper door and the descending flight inside.
+  B(wall,-20.9,FY+1.77,-5.6,.14,3.54,1.46)
+  B(dark,-20.82,FY+1.05,-5.6,.06,2.05,.95)
+  for(let k=0;k<9;k++)B(slabMat,-21.62,FY-.25-k*.4,-5.9+k*.5,1.15,.16,.55)
   // Wear: kick plates and a scuff rail where hands and chairs reach.
   const scuff=mat('@grey_plaster',0x5d6a70)
   B(scuff,-19.3,.95,-6.31,3.4,.5,.02)
