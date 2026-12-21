@@ -18,7 +18,7 @@ export function trainingWing(api){
  const gym=name==='Gym',issue=name==='Armory',h=gym?5.1:3.69
  const panel=mat('smooth_concrete_floor',0xf4f3ed)
  panel.color.multiplyScalar(1.78)
- const glass=new T.MeshStandardMaterial({transparent:true,opacity:.23,color:0x7799ab,depthWrite:false,metalness:.35,roughness:.18})
+ const glass=new T.MeshStandardMaterial({transparent:true,opacity:.28,color:0x7799ab,depthWrite:false,metalness:.5,roughness:.12})
  const pane=(...args)=>{B(glass,...args).castShadow=false}
  const oak=mat('oak_veneer_01',0xebc39a)
  function shell(){
