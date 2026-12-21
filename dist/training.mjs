@@ -12,10 +12,10 @@ export const stations=[
  ['RACK',60.39,-6.27,'Strength',30],
  ['BAG',61.36,-2.24,'Heavy bag',10]
 ]
-export function lockerPosition(i){return [40+(i<6?-1:1)*5.28,-32.59+i%6*1.78]}
+export function lockerPosition(i){return [41+(i<6?-1:1)*5.28,-31.3+i%6*1.76]}
 export function trainingWing(api){
- const {T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench}=api
- const gym=name==='Gym',issue=name==='Armory',h=gym?5.1:3.69
+ const {T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench,red}=api
+ const gym=name==='Gym',issue=name==='Armory',lock=name==='Lockers',h=gym?5.1:lock?4.4:3.69
  const panel=mat('smooth_concrete_floor',0xf4f3ed)
  panel.color.multiplyScalar(1.78)
  const glass=new T.MeshStandardMaterial({transparent:true,opacity:.28,color:0x7799ab,depthWrite:false,metalness:.5,roughness:.12})
@@ -44,6 +44,11 @@ export function trainingWing(api){
     B(steel,b,2.46,rear-.25,2.42,1.13,.31)
     for(let i=0;i<10;i++)B(dark,b,2.03+.1*i,rear-.42,2.23,.044,.051)
    }
+   if(lock){
+    pane(a,4.02,z,.024,.6,d)
+    for(let i=0;i<=7;i++)B(steel,a,4.02,rear+1+i*(d-2)/7,.12,.66,.076)
+    B(blue,a,4.29,z,.31,.25,d)
+   }
   }
   B(blue,x,3.25,face,2.6,.9,.31)
   B(panel,x,h+.12,z,w+.75,.25,d+.77)
@@ -52,6 +57,10 @@ export function trainingWing(api){
    pane(x,4.35,face,w,1.3,.025)
    for(let i=-4;i<=4;i++)B(dark,x+1.46*i,4.35,face,.078,1.39,.18)
    for(let i=0;i<4;i++)B(steel,x,3.81+i*.33,face+.22,w,.065,.38).rotation.x=-.21
+  }
+  if(lock){
+   pane(x,4.02,face,w,.6,.025)
+   for(let i=-4;i<=4;i++)B(dark,x+1.46*i,4.02,face,.078,.68,.18)
   }
   const len=gym?8.8:5.46
   B(dark,x,2.83,face+.81,len,.15,1.83)
@@ -173,15 +182,15 @@ export function trainingWing(api){
    doors.push({leaves,gear,open:0,x:a-j*.56,z:v,swatches,cloth})
   }
   for(const j of [-1,1]){
-   const u=40+j*2.48
-   for(const v of [-30.82,-25.51])bench(u,v,1.87)
-   B(yellow,u,.042,-28,.048,.003,2.96)
+   const u=x+j*2.48
+   for(const v of [z-1.6,z+3.4])bench(u,v,1.87)
+   B(yellow,u,.042,z+.9,.048,.003,4.6)
   }
-  fixture(room,'rubber_boots',37.21,.042,-25,.327,nudge(5000).yaw)
-  fixture(room,'plastic_thermos',42.12,.49,-25.51,.096)
-  mark('PERSONAL   EQUIPMENT',40,2.82,-33.84,5.55,.36)
-  B(blue,41.74,.063,-30,1.6,.047,1.44)
-  mark('KIT PREVIEW',41.74,.74,-33.84,1.83,.2)
+  fixture(room,'rubber_boots',38.3,.042,-23.4,.327,nudge(5000).yaw)
+  fixture(room,'plastic_thermos',43.3,.49,-24.6,.096)
+  mark('PERSONAL   EQUIPMENT',x,2.82,rear+.16,5.55,.36)
+  B(blue,42.7,.063,-30,1.6,.047,1.44)
+  mark('KIT PREVIEW',42.7,.74,rear+.16,1.83,.2)
  }
  return {shell,interior}
 }

@@ -130,7 +130,7 @@ export function hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,
  for(const a of [
   [-12.2,-3.8,'OPS',ops,5.27],[12.2,-3.8,'BRIEF',briefing,5.24],[-13,14.1,'MEMORIAL',honors,4.75],
   [40,18,'GALLEY',mess,7],[40,14.95,'GALLEY',mess,5.6],[43,-4,'BUNKS',bunks,6.62],
-  [57,-4,'TRAIN',gym,5.91],[20,18,'MEDICAL',clinic,5.8],[40,-28,'LOCKERS',locker,5.9],
+  [57,-4,'TRAIN',gym,5.91],[20,18,'MEDICAL',clinic,5.8],[41,-28,'LOCKERS',locker,5.9],
   [27,-28,'ARMORY',armory,5.9],[55,-25,'RANGE',range,5.7],[-39.55,.64,'HELI',()=>deploy('HELICOPTER'),6.96],
   [-42,28.5,'LTV',shop,7.55],[-42,18.7,'SERVICE',shop,6.65],[-32.7,-19.8,'AIRLIFT',()=>deploy('CARGO PLANE'),8.86],
   [-6,-29,'FREIGHT',()=>deploy('CARGO PLANE'),10.46],[0,42,'DEPLOY',briefing,5.2]
@@ -142,7 +142,7 @@ export function hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,
  },briefing,roster,honors}
 }
 // Survey centres identify roofs and landmarks. Travel uses separate safe arrival points.
-const survey=[[-1,20],[0,-5],[-13,-4],[13,-4],[-15,13],[40,18],[43,-4],[57,-4],[20,18],[40,-28],[27,-28],[55,-34],[-43,-3],[-42,19],[-39,-35],[-6,-37],[28,2],[0,46]]
+const survey=[[-1,20],[0,-5],[-13,-4],[13,-4],[-15,13],[40,18],[43,-4],[57,-4],[20,18],[41,-28],[27,-28],[55,-34],[-43,-3],[-42,19],[-39,-35],[-6,-37],[28,2],[0,46]]
 export function mapHTML(me){
  const pos=(x,z)=>'left:'+((x+70)*100/140)+'%;top:'+((z+57)*100/114)+'%'
  const distance=([x,z])=>Math.hypot(x-me.x,z-me.z)

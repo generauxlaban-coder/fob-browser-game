@@ -12,8 +12,8 @@ import {adminWing} from './admin.mjs'
 export const rooms=[
  ['Operations',-12.2,-3.9,11.7,11,'02'],
  ['Briefing',12.2,-3.9,11.7,11,'03'],
- ['Armory',27,-28,12,12,'06'],
- ['Lockers',40,-28,12,12,'07'],
+ ['Armory',27,-28,12,16,'06'],
+ ['Lockers',41,-28,12,16,'07'],
  ['Barracks',43,-4,14,14,'08'],
  ['Gym',57,-4,11.8,14,'09'],
  ['Mess hall',40,18,18,14,'10'],
