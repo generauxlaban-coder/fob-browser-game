@@ -413,6 +413,10 @@ for(let [x,z,w,a] of [[-48,28,10,0],[34,32,11,0],[-20,-25,11,p],[-32,11,9,p],[-5
   B(cool,x+.444*i,w,z+.12*cos(a),.8,.52,.09)
   flare(x+.44*i,w,z+.21*cos(a),3.21,3.43,0xafd4ff,.72)
  }
+ // The heads lit nothing below them (correction 8): a soft pool of
+ // light now lands on the ground where each fixture points.
+ let pool=put(new T.PlaneGeometry(8.6,5.6),new T.MeshBasicMaterial({map:glow,color:0xa9c6e8,transparent:true,opacity:.13,blending:T.AdditiveBlending,depthWrite:false}),x+3*sin(a),.03,z+3*cos(a))
+ pool.rotation.x=-p/2;pool.rotation.z=-a
 }
 
 let ci=0
