@@ -35,3 +35,19 @@ for(const side of [-1,1])for(const axle of [-1,1]){
  near(r-l,13.5*.0254,.009)
 }
 console.log('Silverado five primitives, dimensions, wheel centres and four contact patches passed')
+
+import {footprint,helicopter} from './dist/vehicle-bounds.mjs'
+function occupied(rects,x,z){
+ return rects.some(([u,v,w,d])=>Math.abs(x-u)<=w/2 && Math.abs(z-v)<=d/2)
+}
+const blocks=[]
+footprint(blocks,{position:{x:3,z:4},rotation:{y:Math.PI/2}},helicopter)
+for(const [i,[x,z]] of helicopter.entries()){
+ near(blocks[i].x,3+z)
+ near(blocks[i].z,4-x)
+}
+for(const x of [-1.48,1.48])assert(occupied(helicopter,x,1.39))
+assert(occupied(helicopter,0,-7.65))
+assert(!occupied(helicopter,0,-9))
+assert(!occupied(helicopter,3,0))
+console.log('Helicopter gear, overhead clearance and rotated centres passed')
