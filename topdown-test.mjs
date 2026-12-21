@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {FOB_LAYOUT, CEDAR_LAYOUT, EXTERIOR} from './dist/layout.mjs'
 import {validateLayout} from './dist/postgate.mjs'
 import {renderTopDown, layoutBounds} from './dist/topdown.mjs'
+import {generateMission} from './dist/generator.mjs'
 
 // Both transcribed datasets must pass POST as shipped.
 for (const [name, layout] of [['FOB', FOB_LAYOUT], ['Cedar House', CEDAR_LAYOUT]]) {
@@ -113,5 +114,28 @@ function stubCtx() {
  const b = layoutBounds(FOB_LAYOUT, 0)
  assert(b.w > 100 && b.h > 60, 'FOB bounds cover the campus')
  console.log('Renderer lifts the overlay for rooms in a sight cone')
+}
+// Generator-produced layouts: every tier renders on every floor under
+// the same fog rules as the transcribed datasets.
+{
+ for (const tier of ['tiny', 'small', 'medium', 'large', 'largest']) {
+  const {layout} = generateMission({tier, seed: 3})
+  assert(layout, `${tier} mission should generate a layout`)
+  for (let index = 0; index < layout.floors.length; index++) {
+   const roomIds = new Set(layout.floors[index].rooms)
+   const ctx = stubCtx()
+   const t = renderTopDown(ctx, layout, {width: 932, height: 430, floor: index})
+   assert(t.scale > 0, `${tier} floor ${index} scale should be positive`)
+   const black = ctx.calls.filter(c => c.m === 'fillRect' && c.fillStyle === 'rgba(0,0,0,.88)')
+   assert.equal(black.length, roomIds.size, `${tier} floor ${index}: every room gets the black overlay`)
+   assert(!ctx.calls.some(c => /rgba\(0,\s*0,\s*255|#00f|blue/i.test(c.fillStyle || '')), 'fog must never be blue')
+   const floorFurniture = layout.furniture.filter(f => roomIds.has(f.room))
+   if (floorFurniture.length > 0) {
+    const dim = ctx.calls.filter(c => c.m === 'fillRect' && c.alpha === .5)
+    assert(dim.length >= floorFurniture.length, `${tier} floor ${index}: furniture stays visible through the black`)
+   }
+  }
+ }
+ console.log('Renderer covers generator-produced layouts on every floor')
 }
 console.log('Top-down foundation checks passed')
