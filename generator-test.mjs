@@ -50,7 +50,7 @@ function checkLayout(layout, label) {
 }
 
 // (a) Tiers generate POST-passing layouts within the retry bound.
-for (const tier of ['tiny', 'small', 'medium']) {
+for (const tier of ['tiny', 'small', 'medium', 'large', 'largest']) {
  for (const seed of [1, 2, 3, 7, 42]) {
   const {layout, report} = generateMission({tier, seed})
   assert(layout, `${tier}/${seed}: generation exhausted retries`)
@@ -92,4 +92,21 @@ for (const tier of ['tiny', 'small', 'medium']) {
  assert(sawTwoStory, 'medium should produce two-story homes')
  console.log('Medium: garages on the ground floor, stairs stack identically')
 }
-console.log('Generator checks passed (stage 2)')
+// Compounds: large is three houses on one lot; largest adds a big
+// block building and a street with parked vehicles.
+{
+ const {layout} = generateMission({tier: 'large', seed: 4})
+ assert(layout, 'large/4 failed')
+ const houses = new Set(layout.rooms.map(r => (r.id.match(/^b\d+-/) || [''])[0]).filter(Boolean))
+ assert(houses.size >= 3, `large should compose 3 houses, saw ${houses.size}`)
+ const big = generateMission({tier: 'largest', seed: 4}).layout
+ assert(big, 'largest/4 failed')
+ const street = big.rooms.find(r => r.type === 'street')
+ assert(street, 'largest needs its street')
+ const vehicles = big.furniture.filter(f => f.kind === 'vehicle' && f.room === street.id)
+ assert(vehicles.length >= 3, `largest street should carry vehicles, saw ${vehicles.length}`)
+ const blocks = new Set(big.rooms.map(r => (r.id.match(/^b\d+-/) || [''])[0]).filter(Boolean))
+ assert(blocks.size >= 4, `largest should compose 4 structures, saw ${blocks.size}`)
+ console.log('Compounds: large = 3 houses, largest = 4 structures + street with vehicles')
+}
+console.log('Generator checks passed (stage 3)')

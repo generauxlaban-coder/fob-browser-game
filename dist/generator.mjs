@@ -103,12 +103,21 @@ const PROGRAMS = {
  ],
  houseUpper: [ // medium: upper floor, one type per non-stair leaf
   'hall', 'bedroom', 'bedroom', 'bedroom', 'bathroom', 'bathroom', 'closet'
- ]
+ ],
+ compoundGround: [ // large/largest: one house of a compound
+  ['living', 15], ['kitchen', 8], ['hall', 6], ['bathroom', 4], ['bedroom', 11], ['closet', 2]
+ ],
+ compoundUpper: ['hall', 'bedroom', 'bedroom', 'bathroom', 'closet'],
+ blockGround: [ // largest: the big shared building on the block
+  ['office', 12], ['office', 11], ['storage', 8], ['hall', 10],
+  ['bathroom', 4.5], ['kitchen', 9], ['utility', 6], ['office', 10]
+ ],
+ blockUpper: ['hall', 'office', 'office', 'office', 'storage', 'bathroom', 'closet']
 }
 const ROOM_NAMES = {
  living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', hall: 'Hall',
  bedroom: 'Bedroom', bathroom: 'Bathroom', closet: 'Closet', utility: 'Utility room',
- office: 'Office', storage: 'Storage', garage: 'Garage', stairs: 'Stairwell'
+ office: 'Office', storage: 'Storage', garage: 'Garage', stairs: 'Stairwell', street: 'Street'
 }
 
 // Door rules beyond the POST three: bathrooms open to a hall or an
@@ -116,17 +125,17 @@ const ROOM_NAMES = {
 // or a hall; bedrooms never open to kitchens or other bedrooms.
 const TERMINAL = new Set(['bathroom', 'closet']) // doors in, never a through-route
 const DOOR_RULES = {
- bathroom: new Set(['hall', 'bedroom']),
- closet: new Set(['bedroom', 'hall']),
- kitchen: new Set(['hall', 'living', 'dining', 'utility']),
+ bathroom: new Set(['hall', 'bedroom', 'living']),
+ closet: new Set(['bedroom', 'hall', 'living', 'stairs']),
+ kitchen: new Set(['hall', 'living', 'dining', 'utility', 'stairs']),
  bedroom: new Set(['hall', 'living', 'bathroom', 'closet']),
  garage: new Set(['hall', 'utility', 'living']),
- stairs: new Set(['hall', 'living']),
+ stairs: new Set(['hall', 'living', 'kitchen', 'closet']),
  dining: new Set(['hall', 'living', 'kitchen']),
- office: new Set(['hall', 'living']),
- utility: new Set(['hall', 'kitchen', 'garage', 'living']),
- storage: new Set(['hall', 'utility', 'garage']),
- living: new Set(['hall', 'kitchen', 'dining', 'bedroom', 'office', 'utility', 'garage', 'stairs', 'living']),
+ office: new Set(['hall', 'living', 'office', 'storage', 'utility']),
+ utility: new Set(['hall', 'kitchen', 'garage', 'living', 'office', 'storage']),
+ storage: new Set(['hall', 'utility', 'garage', 'office']),
+ living: new Set(['hall', 'kitchen', 'dining', 'bedroom', 'office', 'utility', 'garage', 'stairs', 'living', 'closet', 'bathroom']),
  hall: new Set(['living', 'dining', 'kitchen', 'bedroom', 'bathroom', 'closet', 'utility', 'office', 'storage', 'garage', 'stairs', 'hall'])
 }
 const doorAllowed = (ta, tb) => (DOOR_RULES[ta]?.has(tb) ?? true) && (DOOR_RULES[tb]?.has(ta) ?? true)
@@ -265,7 +274,7 @@ function planFloor(rng, rooms, opts) {
  const kitchen = rooms.find(r => r.type === 'kitchen')
  if (kitchen && !adj.get(kitchen.id).some(l => ['hall', 'living', 'dining'].includes(byId.get(l.to).type) && l.sw.len >= 1.0)) return null
  for (const c of rooms.filter(r => r.type === 'closet'))
-  if (!adj.get(c.id).some(l => ['bedroom', 'hall'].includes(byId.get(l.to).type) && l.sw.len >= 1.0)) return null
+  if (!adj.get(c.id).some(l => ['bedroom', 'hall', 'living', 'stairs'].includes(byId.get(l.to).type) && l.sw.len >= 1.0)) return null
  for (const b of rooms.filter(r => r.type === 'bedroom'))
   if (!adj.get(b.id).some(l => ['hall', 'living'].includes(byId.get(l.to).type) && l.sw.len >= 1.0)) return null
 
@@ -402,7 +411,7 @@ function assignUpperFloor(rng, leaves, stairIdx, program, prefix, f, suffix) {
  while (need.includes('closet')) {
   const assigned = rooms.filter(Boolean)
   const cands = free
-   .filter(i => assigned.some(r => (r.type === 'hall' || r.type === 'bedroom') && swLen(leaves[i].rect, r.rect) >= 1.0))
+   .filter(i => assigned.some(r => (r.type === 'hall' || r.type === 'bedroom' || r.type === 'stairs') && swLen(leaves[i].rect, r.rect) >= 1.0))
    .sort((a, b) => area(a) - area(b))
   if (!cands.length) return null
   setRoom(cands[0], 'closet'); take('closet'); drop(cands[0])
@@ -424,11 +433,18 @@ function buildBuilding(rng, spec, prefix) {
  let stairIdx = -1
  if (stories > 1) {
   // The stair leaf must door to a hall or living room on the ground
-  // floor, so candidates need a hall/living leaf beside them.
+  // floor, so candidates need a hall, living or kitchen leaf beside
+  // size window is relative to the footprint: an absolute window
+  // silently disqualifies every leaf at compound scale.
+  const fpArea = spec.footprint[0] * spec.footprint[1]
+  // Converting a leaf to the stairwell must not strand a bathroom:
+  // every bathroom keeps a hall or bedroom neighbour afterwards.
+  const bathSafe = i => leaves.every((b, bi) => b.type !== 'bathroom' ||
+   leaves.some((o, j) => j !== bi && j !== i && ['hall', 'bedroom', 'living'].includes(o.type) && swLen(b.rect, o.rect) >= 1.0))
   const cands = leaves.map((l, i) => [l, i]).filter(([l, i]) =>
    ['closet', 'storage', 'utility', 'dining', 'bedroom', 'office'].includes(l.type) &&
-   l.rect[2] * l.rect[3] >= 5 && l.rect[2] * l.rect[3] <= 16 &&
-   leaves.some((o, j) => j !== i && (o.type === 'hall' || o.type === 'living') && swLen(l.rect, o.rect) >= 1.0))
+   l.rect[2] * l.rect[3] >= Math.max(3.5, fpArea * .04) && l.rect[2] * l.rect[3] <= fpArea * .30 &&
+   leaves.some((o, j) => j !== i && ['hall', 'living', 'kitchen'].includes(o.type) && swLen(l.rect, o.rect) >= 1.0) && bathSafe(i))
   if (!cands.length) return null
   stairIdx = cands[Math.floor(rng() * cands.length)][1]
  }
@@ -478,7 +494,7 @@ function buildBuilding(rng, spec, prefix) {
 }
 
 // ------------------------------------------------------------- assembly
-function assembleLayout(id, name, meta, buildings) {
+function assembleLayout(id, name, meta, buildings, spawns = null) {
  const floors = [], rooms = [], doors = [], furniture = []
  const floorCount = Math.max(...buildings.map(b => b.floors.length))
  for (let f = 0; f < floorCount; f++) {
@@ -494,7 +510,7 @@ function assembleLayout(id, name, meta, buildings) {
  const entries = buildings.map(b => b.entryPoint)
  return {
   layout: {id, name, meta, floors, rooms, doors, furniture,
-   spawns: {entries, extraction: entries[0], objective: null}},
+   spawns: spawns || {entries, extraction: entries[0], objective: null}},
   entries
  }
 }
@@ -507,20 +523,95 @@ function outsidePoint(door) {
  return [r2(x - 1.6), z]
 }
 
-// Per-tier build dispatch. Compounds (large, largest) compose
-// several buildBuilding results in a later stage.
+function translateBuilding(b, dx, dz) {
+ const mv = p => [r2(p[0] + dx), r2(p[1] + dz)]
+ for (const fl of b.floors) {
+  for (const r of fl.rooms) r.rect = [r2(r.rect[0] + dx), r2(r.rect[1] + dz), r.rect[2], r.rect[3]]
+  for (const d of fl.doors) d.at = mv(d.at)
+  for (const f of fl.furniture) f.at = mv(f.at)
+ }
+ for (const d of b.extraDoors || []) d.at = mv(d.at)
+ b.entryPoint = mv(b.entryPoint)
+ return b
+}
+
+// Compounds: several buildings side by side along x, fronts aligned
+// at z=0, gaps between them. With a street, a street room runs along
+// the fronts with vehicles parked on it (largest tier).
+function buildCompound(rng, specs, withStreet) {
+ const built = []
+ let cursor = 0
+ for (const spec of specs) {
+  const b = buildBuilding(rng, spec, `b${built.length}-`)
+  if (!b) return null
+  let minX = 1e9, maxX = -1e9, maxS = -1e9
+  for (const fl of b.floors) for (const r of fl.rooms) {
+   minX = Math.min(minX, r.rect[0] - r.rect[2] / 2); maxX = Math.max(maxX, r.rect[0] + r.rect[2] / 2)
+   maxS = Math.max(maxS, r.rect[1] + r.rect[3] / 2)
+  }
+  translateBuilding(b, cursor - minX, -maxS)
+  cursor += (maxX - minX) + range(rng, 6, 9)
+  built.push(b)
+ }
+ const entries = built.map(b => b.entryPoint)
+ if (!withStreet)
+  return {buildings: built, spawns: {entries, extraction: [r2(entries[0][0]), 3], objective: null}}
+ let minX = 1e9, maxX = -1e9
+ for (const b of built) for (const fl of b.floors) for (const r of fl.rooms) {
+  minX = Math.min(minX, r.rect[0] - r.rect[2] / 2); maxX = Math.max(maxX, r.rect[0] + r.rect[2] / 2)
+ }
+ minX -= 4; maxX += 4
+ const street = {id: 'street', name: 'Street', type: 'street', rect: rectOf((minX + maxX) / 2, 6, maxX - minX, 8), floor: 0}
+ const vehicles = []
+ const nVeh = 3 + Math.floor(rng() * 3)
+ for (let i = 0; i < nVeh; i++) {
+  const x = r2(minX + 4 + i * ((maxX - minX - 8) / Math.max(1, nVeh - 1 || 1)) + range(rng, -.6, .6))
+  vehicles.push({id: `street-vehicle-${i + 1}`, room: 'street', kind: 'vehicle', at: [x, i % 2 ? 7.4 : 4.4], size: [4.4, 1.8], cover: 'low'})
+ }
+ const streetBuilding = {
+  floors: [{rooms: [street], doors: [{id: 'street-door', between: ['street', EXTERIOR], at: [street.rect[0], 10], wall: 'S', width: 1.2, locked: false}], furniture: vehicles}],
+  extraDoors: [], entryPoint: [street.rect[0], 11.6]
+ }
+ return {buildings: [...built, streetBuilding],
+  spawns: {entries: [...entries, streetBuilding.entryPoint], extraction: [street.rect[0], 9], objective: null}}
+}
+
+const houseSpec = (rng, w, d, stories) => ({
+ footprint: [r2(range(rng, w[0], w[1])), r2(range(rng, d[0], d[1]))],
+ programs: stories > 1 ? [PROGRAMS.compoundGround, ...Array(stories - 1).fill(PROGRAMS.compoundUpper)] : [PROGRAMS.compoundGround],
+ garage: true
+})
+
+// Per-tier build dispatch: {buildings, spawns} for assembly.
 function buildForTier(rng, tier) {
+ const single = b => b && {buildings: [b], spawns: null}
  if (tier === 'tiny')
-  return buildBuilding(rng, {footprint: [r2(range(rng, 8.5, 10.5)), r2(range(rng, 6.5, 8))], programs: [PROGRAMS.apartment], garage: false}, '')
+  return single(buildBuilding(rng, {footprint: [r2(range(rng, 8.5, 10.5)), r2(range(rng, 6.5, 8))], programs: [PROGRAMS.apartment], garage: false}, ''))
  if (tier === 'small')
-  return buildBuilding(rng, {footprint: [r2(range(rng, 10.5, 13)), r2(range(rng, 8, 10))], programs: [PROGRAMS.house], garage: false}, '')
+  return single(buildBuilding(rng, {footprint: [r2(range(rng, 10.5, 13)), r2(range(rng, 8, 10))], programs: [PROGRAMS.house], garage: false}, ''))
  if (tier === 'medium') {
   const stories = rng() < .4 ? 1 : 2
-  return buildBuilding(rng, {
+  return single(buildBuilding(rng, {
    footprint: [r2(range(rng, 12, 15)), r2(range(rng, 9, 11.5))],
    programs: stories > 1 ? [PROGRAMS.houseGround, PROGRAMS.houseUpper] : [PROGRAMS.houseGround],
    garage: true
-  }, '')
+  }, ''))
+ }
+ if (tier === 'large')
+  return buildCompound(rng, [
+   houseSpec(rng, [9.5, 12], [7.5, 9.5], 2 + Math.floor(rng() * 2)),
+   houseSpec(rng, [9.5, 12], [7.5, 9.5], 1 + Math.floor(rng() * 2)),
+   houseSpec(rng, [9.5, 12], [7.5, 9.5], 1 + Math.floor(rng() * 3))
+  ], false)
+ if (tier === 'largest') {
+  const blockStories = 2 + Math.floor(rng() * 2)
+  return buildCompound(rng, [
+   houseSpec(rng, [10, 13], [8, 10], 1 + Math.floor(rng() * 3)),
+   {footprint: [r2(range(rng, 16, 20)), r2(range(rng, 11, 14))],
+    programs: [PROGRAMS.blockGround, ...Array(blockStories - 1).fill(PROGRAMS.blockUpper)], garage: false},
+   houseSpec(rng, [10, 13], [8, 10], 2 + Math.floor(rng() * 2)),
+   houseSpec(rng, [10, 13], [8, 10], 1 + Math.floor(rng() * 2))
+  ], true)
  }
  return null
 }
@@ -531,12 +622,12 @@ export function generateMission(opts = {}) {
  const difficulty = opts.difficulty || 'standard'
  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   const rng = rngFromSeed(seed, 'attempt-' + attempt)
-  if (!['tiny', 'small', 'medium'].includes(tier))
+  if (!['tiny', 'small', 'medium', 'large', 'largest'].includes(tier))
    return {layout: null, report: {tier, seed, difficulty, attempts: 0, error: `tier ${tier} not yet supported`}}
   const built = buildForTier(rng, tier)
   if (!built) continue
   const {layout} = assembleLayout(`gen-${tier}-${seed}`, `Generated ${tier} (${seed})`,
-   {source: 'dist/generator.mjs', seed, tier, difficulty}, [built])
+   {source: 'dist/generator.mjs', seed, tier, difficulty}, built.buildings, built.spawns)
   const post = validateLayout(layout)
   if (!post.pass) continue
   return {layout, report: {tier, seed, difficulty, attempts: attempt, rooms: layout.rooms.length, doors: layout.doors.length, furniture: layout.furniture.length, pass: true}}
