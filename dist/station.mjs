@@ -135,9 +135,9 @@ function height(x,z){
 let colors=[]
 for(let i=0;i<at.count;i++){
  let x=at.getX(i),z=at.getZ(i),y=height(x,z)
- at.setY(i,y);let v=.54+T.MathUtils.smoothstep(y,10,27)*2.2
+ at.setY(i,y);let v=.46+T.MathUtils.smoothstep(y,10,27)*2.0
  colors.push(.92*v,v,1.04*v)}
-terrain.computeVertexNormals();terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));rock.vertexColors=true;rock.map.repeat.set(19,19);rock.normalMap.repeat.set(19,19)
+terrain.computeVertexNormals();terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));rock.vertexColors=true;rock.map.repeat.set(11,11);rock.normalMap.repeat.set(11,11)
 let mountains=put(terrain,rock,0,0,0);mountains.castShadow=false
 let a=[],uvs=[],indices=[],tree=fetchMap('ridge/firs.webp')
 for(let i=0;i<1390;i++){
