@@ -121,7 +121,7 @@ export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,b
  B(steel,0,.031,2.27,2.6,.024,.29)
  // Recessed ribbed mat. Dust catches along the perimeter while the two
  // busiest tracks wear the rubber smooth.
- const matting=mat('@denim_fabric',0x444343,.94,0)
+ const matting=mat('rubber_tiles',0x444343,.94,0)
  matting.onBeforeCompile=sh=>{
   sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    vec2 matPos=vMapUv*3.5-vec2(1.29,.82);
