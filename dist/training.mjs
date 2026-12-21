@@ -118,6 +118,18 @@ export function trainingWing(api){
   const doors=base.userData.lockers=[],templates=new Map()
   const canvas=mat('painted_plaster_wall',0x79816b),khaki=mat('painted_plaster_wall',0xac9467)
   const gray=mat('painted_plaster_wall',0x384453)
+  // Expanded-metal cage fronts: one shared canvas lattice, team-room
+  // style, so the twelve cages read as mesh instead of solid doors.
+  const meshC=document.createElement('canvas');meshC.width=meshC.height=128
+  const mc=meshC.getContext('2d')
+  mc.fillStyle='#22292d';mc.fillRect(0,0,128,128)
+  mc.strokeStyle='#8d99a0';mc.lineWidth=3
+  for(let n=-8;n<16;n++){
+   mc.beginPath();mc.moveTo(n*16,0);mc.lineTo(n*16+128,128);mc.stroke()
+   mc.beginPath();mc.moveTo(n*16+128,0);mc.lineTo(n*16,128);mc.stroke()
+  }
+  const meshT=new T.CanvasTexture(meshC);meshT.wrapS=meshT.wrapT=T.RepeatWrapping;meshT.repeat.set(3,4);meshT.colorSpace=T.SRGBColorSpace
+  const meshM=new T.MeshStandardMaterial({map:meshT,roughness:.62,metalness:.55})
   for(let i=0;i<12;i++){
    const [a,v]=lockerPosition(i),j=i<6?-1:1
    barrier(a,v,1.14,1.68)
@@ -130,7 +142,17 @@ export function trainingWing(api){
    room.add(gear)
    const swatches=[gray,khaki,canvas],cloth=swatches[s.uniforms?.[i]??i%3].clone()
    // Folded kit, field bag, hanging vest and boots behind split doors.
-   for(let k=0;k<3;k++)gear.add(B(k===1?gray:cloth,a-j*.19,.55+k*.109,v-.37,.54,.109,.58,.022))
+   // Every cage is dressed differently: stack height, helmet, photo
+   // cards, vest patch and name-board tape all vary per operator, and
+   // all of it lives in the gear group so a loss empties the cage.
+   const stack=2+i%3
+   for(let k=0;k<stack;k++)gear.add(B(k===1?gray:cloth,a-j*.19,.55+k*.109,v-.37,.54,.109,.58,.022))
+   if(i%3===0){const helm=put(new T.SphereGeometry(.145,12,8),dark,a-j*.19,.55+stack*.109+.08,v-.37);helm.scale.y=.78;gear.add(helm)}
+   if(i%3===1)gear.add(rod(dark,[a-j*.22,.15,v+.5],[a-j*.22,.15,v-.02],.13))
+   const patch=[yellow,red,white,hot][i%4]
+   gear.add(B(patch,a-j*.27,1.44,v,.02,.09,.13,.05))
+   gear.add(B(patch,a-j*.615,2.15+((i%3)-1)*.11,v+.3-((i*17)%5)*.15,.02,.07,.42,.06))
+   for(let n=0;n<1+(i*7)%3;n++)gear.add(B(white,a-j*.47,1.18+((i*13+n*7)%5)*.13,v-.32+((i*29+n*11)%7)*.1,.012,.13,.1,(n-.5)*.14))
    gear.add(B(canvas,a-j*.16,.76,v+.34,.51,.51,.56,.061))
    for(const k of [-1,1]){
     gear.add(B(dark,a-j*.43,.74,v+.34+k*.17,.04,.48,.055))
@@ -148,10 +170,10 @@ export function trainingWing(api){
     leaf.position.set(a-j*.588,0,v+k*.772)
     const key=j+','+k
     if(!templates.has(key)){
-      leaf.add(B(blue,0,1,-k*.382,.05,1.756,.753))
-      leaf.add(B(steel,j*.034,1,-k*.383,.03,1.68,.699))
+      leaf.add(B(blue,0,.45,-k*.382,.05,.66,.753))
+      leaf.add(B(meshM,0,1.33,-k*.382,.03,1.04,.72))
+      leaf.add(B(blue,0,1.9,-k*.382,.05,.08,.753))
       leaf.add(B(dark,-j*.055,1.02,-k*.68,.076,.264,.045,.01))
-      for(let n=0;n<5;n++)leaf.add(B(dark,-j*.029,1.58+n*.047,-k*.366,.013,.018,.46))
       for(const y of [.34,1.67])leaf.add(B(steel,-j*.033,y,0,.054,.11,.047))
       batch(leaf)
       const copies=leaf.children.map(part=>{
@@ -181,6 +203,49 @@ export function trainingWing(api){
    gear.visible=false
    doors.push({leaves,gear,open:0,x:a-j*.56,z:v,swatches,cloth})
   }
+  // Bathroom and shower annex across the rear (standing rule), behind
+  // a partition with a west-end door gap. The duty roster whiteboard
+  // and the kit preview live on the partition face.
+  const tileM=mat('long_white_tiles',0xdfe9e6),wallM=mat('painted_plaster_wall',0xeceade)
+  const mirror=new T.MeshStandardMaterial({color:0xcfe0e6,metalness:.9,roughness:.08})
+  B(tileM,x,.033,-34.4,w-.4,.016,3.1)
+  rb(wallM,35.72,1.5,-32.8,1.18,3,.14)
+  rb(wallM,42.19,1.5,-32.8,9.36,3,.14)
+  B(wallM,36.9,2.6,-32.8,1.2,.8,.14)
+  B(dark,41,1.72,-32.7,3.54,1.39,.03)
+  B(white,41,1.72,-32.66,3.4,1.25,.04)
+  mark('DUTY ROSTER',41,2.28,-32.62,1.7,.19,'#f4f6f4','#223140')
+  const roles=['LEAD','POINT','BREACHER','MEDIC','TECH','SUPPORT']
+  for(let r=0;r<4;r++)mark(names[r*3].toUpperCase()+' - '+roles[r%6]+'    '+names[r*3+1].toUpperCase()+' - '+roles[(r+1)%6]+'    '+names[r*3+2].toUpperCase()+' - '+roles[(r+2)%6],41,1.98-r*.24,-32.62,3.2,.16,'#f4f6f4','#3a4652')
+  mark('SHOWERS / WC',36.9,2.62,-32.62,1.5,.24)
+  for(const sx of [36.55,38.15]){
+   B(tileM,sx+.85,1.05,-34.9,.06,2.1,1.9)
+   rod(steel,[sx,2.02,-35.82],[sx,2.02,-35.34],.02)
+   B(steel,sx,1.96,-35.3,.17,.05,.17)
+   B(dark,sx,.045,-34.9,.3,.012,.3)
+  }
+  B(tileM,37.35,.25,-33.6,1.7,.5,.5)
+  for(const sx of [43.9,45.3]){
+   B(white,sx,.84,-35.5,.56,.09,.46)
+   B(white,sx,.42,-35.55,.34,.76,.3)
+   rod(steel,[sx,1.02,-35.72],[sx,1.02,-35.6],.016)
+   B(mirror,sx,1.62,-35.83,.62,.8,.03)
+  }
+  B(tileM,45.5,1.05,-34.9,.06,2.1,1.9)
+  B(dark,46.18,1.05,-33.95,1.34,2.1,.05)
+  B(white,46.2,.44,-35.35,.42,.5,.55)
+  B(white,46.2,.78,-35.68,.42,.52,.15)
+  B(white,46.2,.53,-35.3,.44,.06,.5)
+  // Coffee point on the face wall and kit bags at working angles.
+  bench(44.6,-21.2,1.6)
+  fixture(room,'plastic_thermos',44.25,.49,-21.2,.096)
+  B(white,44.85,.5,-21.08,.07,.06,.07)
+  B(white,45,.5,-21.32,.07,.06,.07)
+  const bagM=mat('painted_plaster_wall',0x4a5548)
+  for(const [bx,bz,dx,dz] of [[37.4,-27.6,.78,.22],[44.2,-28.8,-.8,.18],[38.7,-24.1,.3,-.8],[43.6,-31.5,-.25,.8]]){
+   room.add(rod(bagM,[bx,.19,bz],[bx+dx,.19,bz+dz],.185))
+   B(dark,bx+dx/2,.38,bz+dz/2,.34,.04,.2)
+  }
   for(const j of [-1,1]){
    const u=x+j*2.48
    for(const v of [z-1.6,z+3.4])bench(u,v,1.87)
@@ -188,9 +253,9 @@ export function trainingWing(api){
   }
   fixture(room,'rubber_boots',38.3,.042,-23.4,.327,nudge(5000).yaw)
   fixture(room,'plastic_thermos',43.3,.49,-24.6,.096)
-  mark('PERSONAL   EQUIPMENT',x,2.82,rear+.16,5.55,.36)
-  B(blue,42.7,.063,-30,1.6,.047,1.44)
-  mark('KIT PREVIEW',42.7,.74,rear+.16,1.83,.2)
+  mark('PERSONAL   EQUIPMENT',41,2.78,-32.62,4.6,.3)
+  B(blue,44.7,.063,-31.8,1.6,.047,1.44)
+  mark('KIT PREVIEW',44.7,2.5,-32.62,1.83,.2)
  }
  return {shell,interior}
 }
