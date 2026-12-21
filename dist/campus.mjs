@@ -141,6 +141,15 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  const lawn=mat('@gravelly_sand',0x6d7a44,.97,0)
  B(lawn,-13,.012,16.5,15,.024,11)
  B(lawn,50,.012,7,26,.024,5.5)
+ // Planting variety on the lawns (plan s.7): grass tufts and shrubs
+ // at working angles, kept a metre inside the panel edges and off
+ // every path. New lawn panels between buildings wait for a device
+ // pass: placing them blind risks covering a road, the failure the
+ // owner flagged three times in the Dec 21 walk-around.
+ for(const [lx,lz,s,a] of [[-19,12.3,.8,.4],[-7,20.8,.7,2.2],[-18.5,20.5,.9,1.1],[39,8.9,.75,.9],[46,5.2,.85,2.6],[53,9.1,.7,.2],[60,5.4,.9,1.7]])
+  prop(base,'grass_medium_01',lx,0,lz,s,a)
+ for(const [lx,lz,s,a] of [[-6.3,12.2,1.2,.5],[-19.8,16.8,1.35,2.8],[43,8.8,1.1,1.9],[57,8.9,1.25,.7],[61.5,5.1,1.05,2.4]])
+  prop(base,'shrub_03',lx,-.25,lz,s,a)
  // Staff parking, memorial garden, sheltered firing line and walkway.
  for(let i=0;i<3;i++){B(cement,25+3.5*i,.12,-7.51,2.36,.24,.29);B(yellow,25+3.5*i,.248,-7.51,2.36,.027,.29)}
  for(let x of [23.47,26.52])B(steel,x,.867,-8.1,.068,1.72,.072)
