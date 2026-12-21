@@ -78,3 +78,64 @@ map_pair('rib',[164,171,174],stripe*2.9+noise()*3+noise(14)*3-20*rib,.026*stripe
 grid(512,512)
 brushing=noise(5,.4)
 map_pair('rolled',[191,194,196],brushing*5+noise(23)*2+noise()*3,.04*brushing+.018*noise())
+
+# Colour for the two finishes whose source photographs are almost blank
+# (5th-95th percentile spread: plaster 7, rubber 4). The normal maps are
+# sound and stay as they are. Their joints, tooth and pinholes are recovered
+# as height, so the new colour sits on the relief already in the build.
+# A separate stream leaves the finishes above byte-for-byte repeatable.
+rng=np.random.default_rng(1221)
+def relief(name):
+ """Integrate a tangent-space normal map into a periodic height field."""
+ n=np.asarray(Image.open(out/(name+'_nor_gl.jpg')).convert('RGB'),np.float32)/127.5-1
+ dx,dy=-n[:,:,0]/n[:,:,2],n[:,:,1]/n[:,:,2]
+ fy=2*np.pi*np.fft.fftfreq(dx.shape[0])[:,None]
+ fx=2*np.pi*np.fft.fftfreq(dx.shape[1])[None]
+ square=fx*fx+fy*fy;square[0,0]=1
+ spectrum=(-1j*fx*np.fft.fft2(dx-dx.mean())-1j*fy*np.fft.fft2(dy-dy.mean()))/square
+ return np.real(np.fft.ifft2(spectrum)).astype(np.float32)
+def band(a,small,large):
+ b=gaussian_filter(a,small,mode='wrap')-gaussian_filter(a,large,mode='wrap')
+ return b/b.std()
+def linear(a):
+ a=a/255
+ return np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4)
+def recolour(name,v,tint=0):
+ """Vary the source colour by v levels and hold its mean linear albedo."""
+ source=np.asarray(Image.open(Path('dist/ridge')/(sources[name]+'_diff.jpg')).convert('RGB'),np.float32)
+ base=source.mean((0,1))
+ target=linear(base).mean()
+ shade=v[:,:,None]*(1+np.array([.10,0,-.12],np.float32)*tint)
+ offset=0.
+ for _ in range(12):
+  data=(base+offset+shade).clip(0,255)
+  offset+=(target-linear(data).mean())*255/max(.25,2.2*(base.mean()/255)**1.2)
+ Image.fromarray(np.uint8(data+.5)).save(out/(name+'_diff.jpg'),quality=94,subsampling=0)
+sources={'plaster':'plastered_wall_02','rubber':'rubber_tiles'}
+# Two-metre plaster sheet in four 500 mm lifts. Trowel passes burnish the
+# high spots and leave lime-rich clouds 60-250 mm across; dust and shade
+# settle in the tooth and along each joint.
+grid(1024,1024)
+height=relief('plaster')
+tooth=band(height,.6,5)
+pass_=noise(26,9)
+clouds=noise(34)
+lift=np.array([1.5,-2.5,2,-1])[np.int32((x-4)//256)%4]
+seam=np.minimum((x-4)%256,256-(x-4)%256)
+joint=np.exp(-(seam/2.6)**2)+.32*np.exp(-seam/13)
+fleck=np.maximum(0,noise(1.1)-2.5)
+recolour('plaster',5.2*clouds+3.6*pass_+2.7*noise(9)+4.1*tooth.clip(-3,3)+lift-24*joint-15*fleck,.35)
+# 300 mm pressed crumb tiles, 1.6 mm to the pixel. Pale EPDM and buffed
+# granules sit in the black binder; traffic greys the face of each tile
+# and the bevels stay dark.
+grid(768,768)
+height=relief('rubber')
+bevel=np.clip(-band(height,.6,9),0,5)
+column=np.int32(x//192)
+row=np.int32((y-np.array([12,100,10,97])[column])//192)%4
+tone=rng.normal(0,2.2,(4,4))[row,column]
+granule=noise(.72)
+pale=np.clip((granule-.78)*1.5,0,1.7)
+dark_=np.clip((-granule-1.05)*1.2,0,1.2)
+scuff=np.clip(noise(30,7)+.7*noise(20),-1.6,2.4)
+recolour('rubber',tone+15*pale-7*dark_+3.2*scuff+1.8*noise(3)-3.5*bevel)
