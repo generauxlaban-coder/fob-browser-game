@@ -297,6 +297,64 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mar
   rb(oak,15.25,.5,15.9,3.0,1.0,.5)
   fixture(room,'plastic_thermos',14.6,1.03,15.9,.55,0)
   rb(white,16.55,.85,16.2,.65,1.7,.6)
+  // Stair tower, ground level: a closed door and a flight rising
+  // inside. The tower is scenery until an engine floor system exists.
+  rb(wall,27.5,1.77,20.72,.14,3.54,2.14)
+  rb(wall,27.5,1.77,23.88,.14,3.54,2.14)
+  B(dark,27.5,1.05,22.3,.08,2.1,.95)
+  barrier(27.5,22.3,.2,1.0)
+  mark('STAIRS',27.42,2.45,22.3,.95,.3,'#183639','#fbfaf3',-Math.PI/2)
+  for(let k=0;k<9;k++)B(slabMat,29.25,.2+k*.4,24.4-k*.52,1.15,.16,.55)
+  // ---- Upper floor (y = FY): recovery ward, consult rooms, offices.
+  // Dressed and lit, read from the atrium gallery; not yet walkable.
+  B(floor,20,FY+.005,15.3,19.6,.02,8.2)
+  B(floor,26.5,FY+.005,22.3,6.6,.02,5.0)
+  function desk(cx,cz){
+   B(oak,cx,FY+.74,cz,1.5,.05,.7)
+   B(oak,cx-.68,FY+.37,cz,.06,.74,.64);B(oak,cx+.68,FY+.37,cz,.06,.74,.64)
+  }
+  mark('RECOVERY WARD',14.4,FY+2.6,11.14,2.7,.4,'#183639','#fbfaf3')
+  for(const bx of [11.9,14.7,17.5]){
+   bed(bx,13.4,FY)
+   B(oak,bx+1.4,FY+.45,12.3,.55,.9,.45)
+  }
+  bed(17.5,16.9,FY)
+  ivStand(13.3,12.55,FY);ivStand(16.1,12.55,FY)
+  B(steel,13.3,FY+2.55,14.9,5.4,.05,.05)
+  B(linen,12.2,FY+1.6,14.9,1.1,1.95,.03,.05)
+  desk(16.8,18.9)
+  fixture(room,'classic_laptop',16.8,FY+.79,18.9,.5,0)
+  chair(16.8,18.2,Math.PI,FY,false)
+  // Consult rooms against the north wall, offices on the east plate.
+  B(wall,22.2,FY+1.7,13.9,.14,3.4,5.0)
+  B(wall,20,FY+1.7,16.4,2.0,3.4,.14)
+  B(wall,24.45,FY+1.7,16.4,2.1,3.4,.14)
+  mark('CARDIOLOGY',20,FY+2.5,16.49,1.9,.34,'#183639','#fbfaf3')
+  mark('NEUROLOGY',24.45,FY+2.5,16.49,1.9,.34,'#183639','#fbfaf3')
+  desk(20.3,12.6);chair(20.3,13.35,0,FY,false)
+  desk(23.9,12.6);chair(23.9,13.35,0,FY,false)
+  fixture(room,'medical_box',20.3,FY+.79,12.45,.5,.4)
+  B(wall,27.5,FY+1.7,20.72,.14,3.4,2.14)
+  B(wall,27.5,FY+1.7,23.88,.14,3.4,2.14)
+  B(wall,28.7,FY+1.7,19.65,2.5,3.4,.14)
+  B(dark,27.5,FY+1.05,22.3,.06,2.1,.95)
+  mark('STAIRS / WARD 2',27.42,FY+2.5,22.3,1.7,.32,'#183639','#fbfaf3',-Math.PI/2)
+  for(let k=0;k<8;k++)B(slabMat,29.25,FY+3.32-k*.415,20.2+k*.56,1.15,.16,.58)
+  mark('RADIOLOGY',25.2,FY+2.5,24.6,1.9,.34,'#183639','#fbfaf3',Math.PI)
+  mark('LABORATORY',28.3,FY+2.5,24.6,1.9,.34,'#183639','#fbfaf3',Math.PI)
+  desk(25,21.5);desk(28,21.5)
+  chair(25,22.25,Math.PI,FY,false);chair(28,22.25,Math.PI,FY,false)
+  fixture(room,'classic_laptop',25,FY+.79,21.5,.5,.3)
+  fixture(room,'stationery_supplies',28,FY+.79,21.6,.6,0)
+  fixture(room,'steel_frame_shelves_01',29.3,FY+.02,23.2,1.7,-Math.PI/2)
+  function upstairs(id,cx,cz,yaw,opts={}){
+   const o=member(room,id,cx,FY,cz,yaw)
+   Object.assign(o.userData,opts)
+   staff.push(o)
+  }
+  upstairs('civ',14.4,18.55,0,{pose:'chart',dye:[.45,1.6,1.45]})
+  upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1]})
+  upstairs('civ',26.5,22.6,Math.PI,{pose:'chart'})
   let shown=''
   return t=>{
    if(!room.visible)return
