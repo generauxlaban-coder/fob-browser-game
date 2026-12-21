@@ -255,6 +255,22 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mar
   }
   rb(oak,13.7,.45,12.35,.55,.9,.45)
   fixture(room,'clipboard',13.7,.93,12.35,.45,.2)
+  // Placed staff in medical dress (the receptionist and the triage
+  // nurse are placed by airfield.mjs in the same scrubs): a doctor in
+  // a white coat and a nurse work the station, a corpsman in plain
+  // uniform watches the recovery bay, a nurse charts in Treatment,
+  // and one patient waits. No flight kits inside the hospital.
+  function worker(id,cx,cz,yaw,opts={}){
+   const o=member(room,id,cx,0,cz,yaw)
+   Object.assign(o.userData,opts)
+   staff.push(o)
+   return o
+  }
+  worker('civ',20.6,16.95,0,{pose:'bench',dye:[3.2,3.2,3.1]})
+  worker('civ',22.2,16.95,0,{pose:'bench',dye:[.45,1.6,1.45]})
+  worker('sand',13.9,15.78,Math.PI,{plain:true})
+  worker('civ',20.5,14.2,-Math.PI/2,{pose:'chart',dye:[.3,1.1,1.3]})
+  worker('civ',12.55,23.7,Math.PI,{pose:'bench'})
   // Bathroom: two stalls, two sinks, mirrors, white tile underfoot.
   rb(wall,11.8,1.77,15.45,3.1,3.54,.14)
   rb(wall,13.3,1.77,16.55,.14,3.54,1.5)
