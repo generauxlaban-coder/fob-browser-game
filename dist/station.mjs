@@ -20,7 +20,7 @@ function mat(n,c,roughness=.78,metalness=.04){
  const type=finishType(n,c)
  let url=type?'finishes/'+type:n[0]==='@'?'materials/'+n.slice(1):'ridge/'+n
  let m=new T.MeshStandardMaterial({map:fetchMap(url+'_diff.jpg'),normalMap:fetchMap(url+'_nor_gl.jpg',true),color:c,normalScale:new T.Vector2(.72,.72),roughness,metalness,envMapIntensity:.26})
- if(type)finish(m,type,n)
+ if(type){m.roughnessMap=fetchMap(url+'_rough.jpg',true);finish(m,type,n)}
  return m}
 const brick=mat("brick_wall_02",0xb1a697),block=mat("concrete_wall_004",0xe7e7da),plaster=mat("plastered_wall_02",0xaeaf9e),deck=mat("concrete_floor_02",0xadaea9)
 let concrete=mat('concrete_panels',0xbac3ca),soot=mat('chipped_concrete',0x535b60),cement=mat('chipped_concrete',0xd0ccc1),dark=mat('@grey_plaster',0x303537,.51,.45),steel=mat('rolled',0x889092),yellow=mat('chipped_concrete',0xff9522),red=mat('@grey_plaster',0xbe3f21),clad=mat('@corrugated_iron_02',0x959684,.65,.21),roof=mat('@corrugated_iron_02',0x555f67),wood=mat('@wood_table_worn',0xbaa186),oak=mat('@old_wood_floor',0xcbb8a5),blue=mat('@grey_plaster',0x374751),white=mat('@grey_plaster',0xeeeeeb),rock=mat('rock_face_03',0x747474),rust=mat('@green_metal_rust',0x98988b),canvas=mat('@fabric_leather_01',0x706a47,.9,0),crate=mat('@green_metal_rust',0x7d8069,.6,.32)

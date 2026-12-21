@@ -1,12 +1,13 @@
 const PI=Math.PI
 import * as T from './three.module.min.js'
 import {RoundedBoxGeometry} from './round.js'
+import {roughMean} from './finishes.mjs'
 const loader=new T.TextureLoader(),cache={},geom={},paint={},layer={}
 function image(n,linear=false){if(cache[n])return cache[n];const t=loader.load('materials/'+n+'.jpg');if(!linear)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return cache[n]=t}
 const sources=['asphalt_03','concrete_wall_007','gravelly_sand','corrugated_iron_02','old_wood_floor','green_metal_rust','metal_plate','denim_fabric','grey_plaster','painted_metal_shutter','fabric_leather_01','wood_table_worn']
 function surface(i,c){
 let key=i+'_'+c;if(paint[key])return paint[key]
-let n=sources[i],mat=new T.MeshStandardMaterial({map:image(n+'_diff'),normalMap:image(n+'_nor_gl',true),normalScale:new T.Vector2(.58,.58),roughness:[.89,.92,1,.59,.77,.67,.48,.9,.88,.62,.83,.63][i],metalness:[.09,0,0,.3,0,.25,.45,0,0,.31,0,0][i]})
+let n=sources[i],mat=new T.MeshStandardMaterial({map:image(n+'_diff'),normalMap:image(n+'_nor_gl',true),roughnessMap:image(n+'_rough',true),normalScale:new T.Vector2(.58,.58),roughness:[.89,.92,1,.59,.77,.67,.48,.9,.88,.62,.83,.63][i]/roughMean,metalness:[.09,0,0,.3,0,.25,.45,0,0,.31,0,0][i]})
 mat.color.set(c).multiplyScalar([2.4,1.78,1.5,1.7,2,2.6,2.8,3.5,1.86,2,2.7,1.88][i]);mat.envMapIntensity=.44;return paint[key]=mat}
 export function build(g,c,w,h,d,p,cube){
 let big=Math.max(w,h,d),i=6,tint=c,bevel=false,repeat=1

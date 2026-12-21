@@ -139,3 +139,27 @@ pale=np.clip((granule-.78)*1.5,0,1.7)
 dark_=np.clip((-granule-1.05)*1.2,0,1.2)
 scuff=np.clip(noise(30,7)+.7*noise(20),-1.6,2.4)
 recolour('rubber',tone+15*pale-7*dark_+3.2*scuff+1.8*noise(3)-3.5*bevel)
+
+# Roughness, one greyscale map per finish at half the colour resolution.
+# Stored relative to the scalar in finishes.mjs or material.mjs with its mean
+# at ROUGH, so average sheen stays where it was and only the variation is new.
+# Darker, recessed texels (grout, joints, pores, grime) read rougher.
+# amount is the 5th-95th percentile swing as a share of the mean.
+ROUGH=.8
+rough={
+ 'finishes':dict(cast=.24,rift=.34,ceramic=.62,whitetile=.62,rib=.30,rolled=.34,
+  rubber=.16,terrazzo=.42,largetile=.46,plaster=.20,oakveneer=.32),
+ 'materials':dict(asphalt_03=.16,concrete_wall_007=.18,gravelly_sand=.10,
+  corrugated_iron_02=.40,old_wood_floor=.34,green_metal_rust=.44,metal_plate=.44,
+  denim_fabric=.12,grey_plaster=.22,painted_metal_shutter=.36,
+  fabric_leather_01=.34,wood_table_worn=.36)}
+for folder,entries in rough.items():
+ for name,amount in entries.items():
+  a=np.asarray(Image.open(Path('dist')/folder/(name+'_diff.jpg')).convert('L'),np.float32)
+  a=gaussian_filter(a,.8,mode='wrap')
+  low,mid,high=np.percentile(a,[5,50,95])
+  r=ROUGH*(1-amount*(a-mid)/max(high-low,1)).clip(.45,1.25)
+  r=(r*ROUGH/r.mean()).clip(0,1)
+  image=Image.fromarray(np.uint8(r*255+.5))
+  image=image.resize((image.width//2,image.height//2),Image.LANCZOS)
+  image.save(Path('dist')/folder/(name+'_rough.jpg'),quality=90)
