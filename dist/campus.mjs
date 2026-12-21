@@ -120,6 +120,11 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  select(always)
  traffic(T,put)
  plaza({T,B,barrier,mat,put,rod,steel,dark,hot,wood,cement})
+ // First grass treatment (correction 28): lawns on the memorial ground
+ // and along the living quarters, kept off roads, aprons and the range.
+ const lawn=mat('@gravelly_sand',0x6d7a44,.97,0)
+ B(lawn,-13,.012,16.5,15,.024,11)
+ B(lawn,50,.012,7,26,.024,5.5)
  // Staff parking, memorial garden, sheltered firing line and walkway.
  for(let i=0;i<3;i++){B(cement,25+3.5*i,.12,-7.51,2.36,.24,.29);B(yellow,25+3.5*i,.248,-7.51,2.36,.027,.29)}
  for(let x of [23.47,26.52])B(steel,x,.867,-8.1,.068,1.72,.072)

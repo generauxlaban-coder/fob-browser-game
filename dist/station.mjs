@@ -195,7 +195,7 @@ for(let i=0;i<14;i++){
  B(dark,x,.047,z,.24,.094,.25);B(i%2?ruby:hot,x,.136,z,.146,.083,.147)
  flare(x,.16,z,1.3,.92,i%2?0xff2804:0xffac4b,1)}
 for(let j=0;j<16;j++){let x=-53+rnd()*106,z=rnd()<.5?-52.4:52.4
- prop(base,j%3?'shrub_03':'rock_face_01',abs(x+6)<4?x+12:x,-.25,z,rnd()*1.44+1.06,j*.45)}
+ prop(base,'shrub_03',abs(x+6)<4?x+12:x,-.25,z,rnd()*1.44+1.06,j*.45)}
 for(let x of [-5.81,5.8,-8.73,8.7])prop(base,'grass_medium_01',x,0,x>0?2.27:1.7,.76)
 // gusts across the overflight pennant
 rod(steel,[-5.29,3.9,.64],[-5.29,9.38,.64],.052,.034)
