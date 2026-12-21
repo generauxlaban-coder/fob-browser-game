@@ -587,3 +587,70 @@ changed file), per the shift 8 deploy rule.
 - All node suites pass after every commit; verify.py still stops
   at the pre-existing HANDOFF.md manifest mismatch. Visual
   verdict is the owner's iPhone check, listed in the shift 9 log.
+
+## Boot repair, Gym and Briefing rebuild (Dec 21, 2026, FOB rebuild 4 of 6)
+
+- BOOT FAILURE FOUND AND FIXED (owner's iPhone: BASE LOAD FAILED;
+  cloud browser: silent stall at the 0.96 progress cap). Culprit:
+  shift 9 passed 'plain' as a crew model id at six call sites
+  (operations.mjs x5, quarters.mjs x1). 'plain' is the userData
+  dress flag in crew.mjs, not a model: asset() built
+  loadAsync('field/plain.glb'), the file does not exist, the 404
+  rejected the shared cached promise, every placed() task on it
+  rejected, and loaded() threw. The node suites never load real
+  assets, so no gate saw it. All six sites now use the 'sand'
+  model with {plain:true} in opts, the pattern Medical already
+  used. The same copy carried an argument shift in the ground
+  worker() helpers of operations.mjs and medical.mjs
+  (member(room,id,cx,0,cz,yaw) put figures at z=0 with yaw=cz);
+  both now pass (room,id,cx,cz,yaw).
+- Loader self-recovery (owner rule: bare tap-to-retry reads cheap
+  in the finished product): loading.mjs gains retryLoad (the
+  pickup's 750/2500 ms backoff, generalized to every placed load),
+  pending-item tracking, and a 60 s bound on loaded() that rejects
+  naming the still-pending items instead of hanging silently.
+  Crew, fixture, airfield and prop placements degrade on final
+  failure: skip, log, evict the cache entry, boot continues.
+  Manager texture errors stay critical by design; the end-state
+  failure UX is flagged for replacement per the owner's rule.
+  loading-test.mjs covers the stall case. Boot verified end to end
+  in a Node harness running the real modules (prog=1, all items
+  drained); no headless browser exists on the driver VM.
+- Gym (training.mjs, training5.mjs, epdm.mjs): 11.8 x 14 becomes
+  14.4 x 16 m, centre (58.3,-5); the west wall (x=51.1) and face
+  (z=3) do not move, so all existing equipment coordinates stand.
+  Clerestory shell follows the parametric footprint; interior bands,
+  rods and the STRENGTH/CONDITIONING mark are parametrized. The
+  track strip recentres to (58.0,-5) at nine sections. New kit in
+  the gained floor: two rowers, plate rack with five plate pairs,
+  plyo boxes, med-ball rack, stretching mats, water cooler, WOD
+  board, wall clock. Staffing: instructor in plain PT dress at the
+  WOD board, one operator at the plate rack. Hub TRAIN spot and
+  radius, survey pin, life stop, airfield label and the layout
+  dataset moved with the footprint; hub station keys unchanged.
+- Briefing (admin.mjs): 11.7 x 11 becomes 15 x 11 m, centre
+  (14.2,-3.9), ceiling 3.66 to 4.6 m. Campus wing dispatch is
+  name-based (name==='Briefing'); the generic campus block excludes
+  wing rooms and its rug moved into the admin interior. Chart wall:
+  main display 7.6 x 3.1 m, oak slat field re-spanned at full
+  height, two angled side chart boards on a second chart texture,
+  map table carrying the chart flat, projector remounted, contained
+  ceiling light strips. Shell only: the map-first briefing
+  integration stays gated behind item 399. Hub BRIEF spot, survey
+  pin, life stop, airfield label and layout rect/door moved.
+- Wiring audit (standing shift 9 lesson): every campus building's
+  factory binding, shell dispatch and interior dispatch re-checked
+  in campus.mjs: Medical, Armory, Lockers, Operations, Barracks,
+  Gym, Briefing, Mess hall, Motor pool all wired. Every member()
+  call site takes (parent,id,x,z,yaw); upper-floor figures lift
+  via position.y after placement. No defects found this pass.
+- Lawns (plan s.7): seven grass tufts and five shrubs planted on
+  the memorial and living-quarters lawns at working angles. New
+  lawn panels between buildings and the s.9 container/quonset/
+  canopy items are held for a device pass rather than placed blind
+  over unverified ground.
+- All node suites pass after every commit; verify.py still stops
+  at the pre-existing HANDOFF.md manifest mismatch. The Pages run
+  for 216bfa9 failed once and was recovered with an empty redeploy
+  commit (964afd1); final HEAD verified deployed. Visual verdict
+  is the owner's iPhone check, listed in the shift 10 log.
