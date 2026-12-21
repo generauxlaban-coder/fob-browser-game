@@ -3,6 +3,58 @@
 Prepared December 21, 2026 by Bob (driver, plan only). Implementation is
 handed to the second driver (cloud Claude Code) from this document.
 
+## Revision 1 (Dec 21, 2026) — driver review fixes
+
+The implementation driver (cloud Claude Code) read this plan and the
+round-2 corrections in full at `e5ec940` and sent back gaps and
+questions before building anything — the review this process exists
+to catch. Seven were real defects in this plan; all seven are fixed
+in the text below, and the driver's four foundation questions are
+answered in the FOUNDATION section:
+
+1. **Recovery access:** Recovery had no door, and its hub spot sat
+   inside the staff break room. New door D11 from Treatment; the
+   RECOVERY hub spot moves inside the room itself (sections 2,
+   4.5, 10).
+2. **Stair run:** the straight flight needed 5.88–6.09 m of run
+   and had 5.50 m, with treads measuring 0.262 m against a 0.28 m
+   minimum. Replaced with a dog-leg (switchback) stair at tread
+   0.28 m; the arithmetic is shown in section 5.
+3. **Elevator doors** opened behind a wall; they now open south
+   onto the stair hall on both floors (section 5).
+4. **Status board** covered the break-room door D6; it moves to
+   the reception wall behind the check-in desk (section 4.1).
+5. **CHECK IN sign** hung from a ceiling that doesn't exist over
+   the double-height lobby; it is now mounted on the gallery slab
+   edge, still two-sided (section 4.1).
+6. **Faces:** the plan silently accepted one shared face for
+   nearly all Medical staff. Section 7 now specifies the maximum
+   variation the engine supports (skin tone via the dye system,
+   hair, facial hair, accessories), and section 14 logs unique
+   face geometry as a known limit instead of skipping it.
+7. **Mirrors:** the dark panels are replaced with real planar
+   reflections (three.js Reflector), with a performance cap and
+   an honest fallback rule (sections 4.6, 8, 14).
+
+Foundation answers folded in: F1 re-bakes only the finishes that
+miss the 20-level floor (plaster and rubber are the named misses;
+finishes already passing are not re-baked); F2 procedural textures
+and procedural contact shadows are approved (Poly Haven and
+ambientCG are blocked from the driver's environment); F3 the
+pixel-ratio cap ships at min(devicePixelRatio, 2.0), with an
+adaptive step-down to 1.5 if the frame budget fails, and the
+shipped value gets reported; F4 the under-600 draw-call target
+counts the main camera pass, the shadow pass is capped separately
+at 300, and both numbers get reported.
+
+Repo completeness in the same push: the two ambientCG texture
+sets this plan specifies (Tiles141 clinic tile, Fabric086 fabric,
+both CC0) are committed into `dist/finishes/` at the plan's
+filenames, so the driver never has to download them, and the
+graphics audit this plan cites is copied to
+`docs/blackline-graphics-audit-2026-12-21.md`, since the driver
+cannot see Bob's workspace.
+
 **Why:** Laban's round-2 walk-around verdict on the Shift 7 Medical:
 complete redesign (corrections r2 items 29, 31–37, 39; round-1 items
 5, 6, 7). Missing wall sections at the corners, a stairs door that
@@ -34,25 +86,34 @@ new shape.
 
 ### F1. Finish textures are near-flat — re-bake with real tonal variation
 
-Measured: the plaster finish varies ~2 of 255 luminance levels across
-its map; brick varies 39. Most campus surfaces are effectively flat
-color with a normal map, which is why walls and props read as stone
-or plastic at walking distance.
+Measured (driver histogram, Dec 21): the plaster finish varies 7
+luminance levels across its map, rubber 4; brick varies 39. Most
+campus surfaces are effectively flat color with a normal map,
+which is why walls and props read as stone or plastic at walking
+distance.
 
-- Re-bake every finish in `dist/finishes/` (cast, plaster, ceramic,
-  whitetile, terrazzo, largetile, oakveneer, rib, rift, rolled,
-  rubber) so the diffuse map carries real tonal range: target a
-  luminance spread of at least ~25–40 levels across each 1K map
-  (brick's 39 is the in-repo reference), with the variation at the
-  material's real scale (aggregate in concrete, grain in oak, grout
-  and per-tile tone shift in tile), not noise sprayed on top.
-- Keep the existing finish profiles in `dist/finishes.mjs` (physical
-  repeats stay); only the maps change. Any finish whose source is a
-  Poly Haven CC0 set may be re-downloaded at 1K and re-processed;
-  record the source in CREDITS.txt as today.
+**The standing standard: every finish measures at least 20 levels
+of 5th–95th percentile luminance spread, target band 25–40**
+(brick's 39 is the in-repo reference for what passing looks like).
+
+- **Re-bake only the finishes that miss the floor.** Named today:
+  plaster (7 levels) and rubber (4). Finishes already passing
+  (brick 39) are NOT re-baked. The acceptance histogram below runs
+  over every finish in `dist/finishes/`; any other finish it finds
+  under 20 joins the re-bake list, and the driver's log prints the
+  full table either way.
+- A re-bake gives the diffuse map real tonal range at the
+  material's real scale (aggregate in concrete, grain in oak,
+  grout and per-tile tone shift in tile), not noise sprayed on
+  top. Procedural generation is approved for the re-bake (see
+  F2): Poly Haven and ambientCG are blocked from the driver's
+  environment, so no step in this plan may depend on downloading
+  them.
+- Keep the existing finish profiles in `dist/finishes.mjs`
+  (physical repeats stay); only the maps change.
 - Acceptance: a histogram check per map (script it, print the
   5th–95th percentile luminance spread); no shipped finish under
-  ~20 levels of spread.
+  20 levels of spread.
 
 ### F2. No roughness or AO maps anywhere — add both, plus contact shadows
 
@@ -81,6 +142,13 @@ the floor.
   side, multiply-blended, opacity ~0.28 center fading out. In
   Medical this is part of the room spec (section 6); the foundation
   step defines the shared helper so later buildings reuse it.
+- **Procedural is approved (Revision 1).** Poly Haven and
+  ambientCG are blocked from the driver's environment: the
+  roughness/AO maps above and the contact shadows are generated
+  procedurally in-repo (the contact-shadow blob is procedural by
+  design), and no foundation step may depend on a download. The
+  only external textures this plan uses are the two ambientCG
+  sets already committed into `dist/finishes/` (section 9).
 
 ### F3. The game renders at ~20% of native pixels — raise the pixel ratio
 
@@ -90,16 +158,18 @@ out roughly a fifth of the device's native pixels, so every texture,
 however good, arrives smeared. This is a renderer setting, not an
 asset problem.
 
-- Find the current cap (adaptive resolution in `dist/game.mjs` /
-  `dist/weather.mjs`) and raise the device pixel ratio ceiling in
-  steps, measuring on the frame budget below. Target: Quality mode
-  at or near native DPR on iPhone Pro Max class hardware; Performance
-  mode keeps a lower cap.
+- **Ship cap: min(devicePixelRatio, 2.0)** in Quality mode
+  (Performance mode keeps a lower cap). Find the current cap
+  (adaptive resolution in `dist/game.mjs` / `dist/weather.mjs`)
+  and set the ceiling to 2.0.
 - Budget guardrails (feature list items 378–387): stable 30 fps
   Quality / 60 fps Performance while moving through interiors. The
   headroom for this step is bought by F4, not by hope: land F4
-  first, then raise DPR until the frame budget is met, and record
-  the final caps in HANDOFF.md.
+  first. **Adaptive step-down: if the frame budget fails at 2.0,
+  step the cap down to 1.5** and re-measure; do not go below 1.5
+  without flagging it back as a question. **Report the shipped
+  value** in the shift log and record it in HANDOFF.md — the
+  number that shipped, not the number that was aimed at.
 - Text/labels: canvas decals are authored at fixed resolution; at
   higher DPR they sharpen for free. No decal rework in this step.
 
@@ -118,9 +188,13 @@ performance wallet F3 spends from.
 - Instance the repeated small props that batching can't merge
   (chairs, planters, bollards, fence posts, light fixtures) with
   THREE.InstancedMesh where count > ~8 and the material is shared.
-- Target: plaza draw calls under ~600 with no visual change, verified
-  by a before/after count printed from the renderer info at spawn,
-  Staff Lot included (AGENTS.md standing check).
+- Target: plaza draw calls under ~600 **in the main camera pass**,
+  with no visual change, verified by a before/after count printed
+  from the renderer info at spawn, Staff Lot included (AGENTS.md
+  standing check). **The shadow pass is capped separately at 300
+  draw calls.** The driver's log reports both numbers, main and
+  shadow, before and after — the under-600 figure is meaningless
+  without saying which pass it counts.
 - Do not merge anything that moves (door leaves, crew, vehicles,
   range targets) or anything whose visibility toggles (room groups).
 
@@ -188,8 +262,17 @@ Researched Dec 21, 2026 (web):
   cannot strand a route.
 - **Preserved anchors — do not move these:**
   - Hub spots (`dist/hub.mjs`): CHECK IN (17.52, 20.32) r2.18;
-    RECOVERY (16.38, 15.87) r2.18; TRIAGE (23.41, 18.02) r1.71;
-    CONSULT (23.42, 14.77) r1.64.
+    TRIAGE (23.41, 18.02) r1.71; CONSULT (23.42, 14.77) r1.64.
+    **RECOVERY MOVES (Revision 1): from (16.38, 15.87) to
+    (13.7, 13.4), r2.18 unchanged.** The old point sits inside the
+    staff break room (x 13.6..16.9, z 15.5..19.6), not in
+    Recovery at all — this is an explicit anchor change, not a
+    preserved one. The new point is inside the Recovery bay,
+    between the two live beds. The live recovery system itself
+    (beds, patient figures, per-bed screens, status board,
+    `recovery()` in `dist/roster.mjs`) does not move; only the
+    hub spot's coordinates change, in the same commit as the new
+    Recovery door D11 (section 4.5).
   - Airfield staff (`dist/airfield.mjs`): receptionist figure at
     (17.6, 19.32) seated, teal scrubs; Triage figure standing at
     (23.67, 17.88); Clinician seated at (24.16, 14.02).
@@ -268,15 +351,27 @@ today. Wall finish: painted plaster; wet rooms per 4.6.
   wing and a pen on a chain (small cylinder + rod).
 - Receptionist chair behind at (17.6, 19.5) facing south (the
   airfield figure sits at (17.6, 19.32); align the chair to it).
-- **CHECK IN sign: double-sided.** A 1.6×0.4 dark panel hung over
-  the desk on two steel rods from the ceiling (rods at x 16.9 and
-  18.3, from y 3.3 to panel top 2.86), canvas text on BOTH faces
+- **CHECK IN sign: double-sided, slab-mounted (Revision 1).**
+  There is no ceiling over the desk to hang it from — the lobby
+  is the double-height atrium, open to the gallery. The sign
+  mounts on the **gallery slab edge** instead: two steel rods
+  fixed to the slab edge (z 19.6 line, slab underside ~3.45) at
+  x 16.9 and 18.3, dropping to the panel top at 2.95. Panel
+  1.6×0.4, centered (17.6, z 19.62), canvas text on BOTH faces
   (two sign planes back to back, or one box with the canvas
-  material on both large faces). Never a single-sided plane.
-- Status board: keep the live board on the break-room south wall
-  at (14.7, 2.0, z 19.64), framed with the accent surround as
-  today. It is a system surface (`recovery()`), do not restyle its
-  canvas layout.
+  material on both large faces): the south face reads from the
+  lobby over the desk, the north face from the corridor and the
+  gallery above. Never a single-sided plane, and the rods anchor
+  to a named structure, never to open air.
+- Status board **moves (Revision 1):** from the break-room south
+  wall to the **reception wall behind the check-in desk** — the
+  z 19.6 wall line directly behind the receptionist — at
+  (18.3, 2.0, z 19.64), framed with the accent surround as today.
+  Its old spot at x 14.7 covered the break-room door D6 (x 15.9);
+  the reception wall is its functional home: the receptionist
+  works under it and the lobby reads it over the desk, and D6's
+  clear zone stays empty. It is a system surface (`recovery()`),
+  do not restyle its canvas layout.
 
 ### 4.2 Waiting (x 10.4..15.6, z 20..24.7)
 
@@ -328,6 +423,17 @@ today. Wall finish: painted plaster; wet rooms per 4.6.
 
 ### 4.5 Recovery bay — the live beds (NW, x 10.3..16.6, z 11.3..15.3)
 
+- **Door D11 (Revision 1):** the original plan gave this room no
+  door at all. D11 is a 1.0 m door on the shared wall with
+  Treatment (x ≈ 16.75), opening z 13.9..14.9, leaf rendered open
+  into Recovery, flat against Recovery's east wall, collider on
+  the leaf. Patients and staff reach Recovery through Treatment
+  (whose corridor door is D2) — the treatment-to-recovery flow a
+  real clinic uses. The RECOVERY hub spot moves inside this room
+  to (13.7, 13.4) in the same commit (section 2 anchor change).
+  The live recovery-bed injury system is untouched by both
+  changes and must keep working: the beds, patient figures,
+  per-bed screens and the status board do not move.
 - Two system beds at **(12.3, 12.6) and (15.1, 12.6)**, heads
   against the north wall (long axis along z, head at z ≈ 11.5).
   Full hospital-bed spec in section 6. Bed 1's backrest raised
@@ -344,8 +450,8 @@ today. Wall finish: painted plaster; wet rooms per 4.6.
   the north wall; crash cart against the west wall at (10.7, 13.8):
   red cabinet 0.8×0.55×1.0, drawer lines, defib box on top
   (0.35 dark box + two paddle nubs), barrier matched.
-- Crutches fixture (`vintage_crutches_01`) leaning by the bay
-  entrance. Corpsman figure at (13.9, 15.78) as today.
+- Crutches fixture (`vintage_crutches_01`) leaning by the D11
+  door. Corpsman figure at (13.9, 15.78) as today.
 
 ### 4.6 WC (x 10.3..13.4, z 15.5..19.6) — door D5 on z 19.6 wall at x 11.3
 
@@ -360,9 +466,19 @@ today. Wall finish: painted plaster; wet rooms per 4.6.
   box), seat height 0.45.
 - Two sinks on the west wall: counter 0.55 deep at 0.85, inset
   basins (rim box + dark inner), faucet (steel cylinder + spout
-  rod), framed mirror above each (gloss panel; the base reflection
-  system is not per-fixture — a polished dark panel is the honest
-  in-engine mirror, same as the barracks washroom).
+  rod), and **a real mirror above them (Revision 1): one planar
+  reflector** (three.js `Reflector` or equivalent) spanning both
+  sinks, framed. Laban's rule is that a mirror reflects — you can
+  see yourself in it — so a dark gloss panel is not acceptable
+  here. Performance terms: reflector texture 512×512, and
+  Medical carries at most two reflectors in total (this one and
+  the upper WC's, section 8); a reflector re-renders the scene
+  from the mirrored camera, so count and resolution stay capped.
+  Fallback rule: only if the gate suite or the frame budget shows
+  a real performance failure caused by the reflectors may they
+  drop to polished panels, and if that fallback is ever taken it
+  is recorded with the numbers in the shift log and HANDOFF.md —
+  never silently.
 - Paper dispenser + bin boxes by the door.
 
 ### 4.7 Staff break room (x 13.6..16.9, z 15.5..19.6) — door D6 at x 15.9
@@ -373,7 +489,12 @@ today. Wall finish: painted plaster; wet rooms per 4.6.
   with handle rod; a corkboard (oak panel + 4 paper squares) on
   the west wall. STAFF sign over the door on the lobby side.
 
-### 4.8 Treatment room (x 16.9..21.3, z 11.3..15.4) — door D2 at x 18.2
+### 4.8 Treatment room (x 16.9..21.3, z 11.3..15.4) — door D2 at x 18.2, D11 on the west wall
+
+- Door D11 (Revision 1, section 4.5) opens from this room into
+  Recovery on the shared west wall, z 13.9..14.9. Keep its clear
+  zone free: the supply counter below ends at z 13.35, north of
+  the gap — do not extend it south.
 
 - Treatment bed (hospital-bed builder, flat, rails down) head
   against the north wall at (19.2, 12.6).
@@ -418,30 +539,65 @@ today. Wall finish: painted plaster; wet rooms per 4.6.
   OPEN flat against the core-side wall, with barrier boxes matching
   the open leaves — what you see is what blocks you. STAIRS sign
   as a box sign over the door with text on both faces.
-- **Stair:** straight flight along the east wall, width 1.25
-  (x 28.6..29.85), rising northward from z 24.55 (floor) to
-  z 19.05 at FY. 22 risers × 0.173 = 3.8; tread 0.29; solid
-  stringer and closed risers (a hospital stair is not floating
-  treads — correction 35), steel handrail both sides (wall rail
-  at 0.9, balustrade on the open side), each tread a box with a
-  per-tread barrier strip registered in `blocks` (data correct;
-  traversal still engine-gated, see section 2). Under-stair
-  cupboard: closed leaf D10 on the flight's west face with
-  collider, cleaning props inside not required (door stays shut).
-- **Elevator:** shaft x 24.75..26.75, z 20.3..22.7, full height
-  both floors, walls `rb()`; cab interior visible at ground floor
-  (walls, ceiling light panel, handrail at 0.9, floor = clinictile);
-  sliding door panels (2×0.6) rendered closed at ground and upper
-  floor on the shaft's west face, colliders = the shaft wall line.
-  Call buttons (small steel plate + dot) beside each door.
-  ELEVATOR signage over both doors. The shaft is a correct room;
-  riding it waits on the same engine floor system as the stair.
+- **Stair — dog-leg (switchback), Revision 1.** The original
+  straight flight does not fit, and the arithmetic is why:
+  22 risers × 0.173 = 3.81 ≈ FY 3.8 ✓, but a straight flight
+  needs 21 treads — at the 0.28 m tread minimum (section 1) that
+  is 21 × 0.28 = **5.88 m of run** (6.09 m at the 0.29 first
+  drawn) against 5.50 m available along the east wall, and as
+  drawn the treads worked out to 0.262 m, under the minimum. The
+  stair is therefore a dog-leg against the east wall, in a stair
+  block x 27.05..29.9, z 20.45..24.6:
+  - Flight A (east flight, x 28.6..29.85, width 1.25): 11 risers,
+    10 treads × 0.28 = **2.80 m run**, rising northward from
+    z 24.55 (floor) to the landing at 1.90 m.
+  - Landing: z 20.45..21.75, **1.30 m deep** (≥ the 1.25 flight
+    width), spanning both flights at 1.90 m.
+  - Flight B (west flight, x 27.2..28.45, width 1.25): 11 risers,
+    10 treads × 0.28 = **2.80 m run**, rising southward from the
+    landing back to FY at z ≈ 24.55.
+  - Check: 11 + 11 = 22 risers ✓; horizontal surfaces 10 treads +
+    landing + 10 treads = 21 ✓; plan depth 2.80 + 1.30 =
+    **4.10 m ≤ the core's 5.2 m** ✓; plan width 1.25 + 0.10 gap +
+    1.25 = **2.60 m** ✓. Riser 0.173 and tread 0.28 throughout —
+    the tread meets the section 1 minimum exactly.
+  - Solid stringers and closed risers (a hospital stair is not
+    floating treads — correction 35), steel handrail both sides
+    of both flights (wall rail at 0.9, balustrade on the open
+    sides and around the landing), each tread a box with a
+    per-tread barrier strip registered in `blocks` (data correct;
+    traversal still engine-gated, see section 2). Entry is from
+    the stair hall at flight A's foot (z 24.55); no planter or
+    furniture anywhere in the hall or at the stair foot
+    (correction 35). Under-landing cupboard: closed leaf D10 on
+    the stair block's west face (x 27.05) at z 20.6..21.4 with
+    collider, cleaning props inside not required (door stays
+    shut).
+- **Elevator (Revision 1 — doors reoriented):** shaft
+  x 24.75..26.75, z 20.3..22.7, full height both floors, walls
+  `rb()`; cab interior visible at ground floor (walls, ceiling
+  light panel, handrail at 0.9, floor = clinictile). **The doors
+  open on the shaft's SOUTH face (z 22.7), not the west face:**
+  as first planned they opened west, into the 0.15 m sliver
+  between the shaft and the core's west wall — behind a wall, in
+  practice. On the south face the sliding panels (2×0.6, 1.2 m
+  clear, centered x 25.15..26.35) open onto the stair hall at
+  ground floor and onto the upper hall at FY, with a clear
+  1.5×1.5 m zone in front of the doors on both floors — no wall,
+  furniture or barrier in it. Panels rendered closed on both
+  floors; colliders = the shaft wall line. Call buttons (small
+  steel plate + dot) beside each door on the south face.
+  ELEVATOR signage over both doors, south face. The shaft is a
+  correct room; riding it waits on the same engine floor system
+  as the stair.
 - **Upper arrival:** the upper slab has a well opening over the
-  flight (x 28.4..29.9, z 18.8..24.9); railing (steel posts +
-  glass panel, as the current gallery) along the well's west edge
-  on the upper lobby floor and across its north end, with a gap
-  at the arrival (z 18.8..19.6, x 28.4..29.9 step-off westward
-  onto the gallery floor). STAIRS / WARD 2 sign at the arrival.
+  whole stair block (x 27.05..29.9, z 20.45..24.6); railing
+  (steel posts + glass panel, as the current gallery) along the
+  well's west edge (x 27.05) from z 20.45 to z 23.9 and across
+  its north end (z 20.45), with the arrival gap at z 23.9..24.6
+  where flight B tops out — step off westward onto the east
+  plate at FY. The elevator doors open onto the same upper hall,
+  south of the shaft. STAIRS / WARD 2 sign at the arrival.
 
 ## 6. The hospital bed builder (shared, replaces the old `bed()`)
 
@@ -485,13 +641,49 @@ Airfield figures (receptionist, triage, clinician) are already in
 scrubs — untouched. **No flight kits, helmets or pilots anywhere in
 Medical.**
 
+**Faces (Revision 1) — Laban's rule: no two NPCs share a face,
+and operators get unique faces first.** The current crew system
+builds nearly every figure from the same head and only recolours
+clothes, which is how the base ended up with one face in twelve
+uniforms. This build takes the maximum variation the engine
+actually supports, applied to every Medical figure above and the
+airfield three:
+
+- **Skin tone:** extend the existing `dye` recolor system from
+  clothes to skin — a per-figure skin material tint on the head
+  and hands, drawn from a palette of at least five distinct
+  tones, no two Medical figures sharing one.
+- **Hair:** per-figure hair colour through the same dye path
+  (dark brown, black, blond, grey, auburn), plus hair-style and
+  facial-hair variants wherever the crew kit's geometry allows a
+  swap — use every variant the kit actually contains before
+  repeating one.
+- **Accessories:** one distinct accessory per figure where the
+  kit allows (glasses, a watch, a stethoscope on the doctor, cap
+  vs none), so figures read as different people at conversational
+  distance, not just different uniforms.
+- The combination (skin tone × hair × facial hair × accessory)
+  is unique per figure, and the shift log lists the combinations
+  so the device check can verify them.
+
+**Known limit, stated plainly:** unique face GEOMETRY —
+different noses, jaws, faces — needs additional head models the
+repo does not have. That is logged in section 14 as a known
+limit, not silently skipped; within this build, variation is
+material and kit variation, and it is maxed. The mechanism is
+shared (the crew `dye` path), so when it is applied base-wide,
+the named operators are first in line per Laban's rule.
+
 ## 8. Upper floor (FY = 3.8) — room by room
 
 Slab pieces: north plate (x 10..30, z 11..15.4); gallery plate
 (x 10..28.4, z 15.4..19.6); east plate (x 23..28.4, z 19.6..24.9)
 with the elevator shaft hole (x 24.75..26.75, z 20.3..22.7) and
-the stair well (section 5). Gallery railing + glass along z 19.6
-for x 10..23 overlooking the lobby atrium (as today).
+the stair well (x 27.05..29.9, z 20.45..24.6, section 5). The
+elevator doors open south off the shaft onto this plate; keep
+the 1.5×1.5 m zone in front of them (x 24.9..26.5, z 22.7..24.2)
+clear of furniture and barriers. Gallery railing + glass along
+z 19.6 for x 10..23 overlooking the lobby atrium (as today).
 
 - **Ward 2 — recovery ward** (x 10.3..18.6, z 11.3..15.3): four
   ward beds (bed builder, flat/15°) heads against the north wall
@@ -513,6 +705,8 @@ for x 10..23 overlooking the lobby atrium (as today).
   wall; lead apron on a wall hook (flat teal shape) by the door.
 - **Upper WC** (x 10.3..13.3, z 15.5..18.3): one stall + one
   sink, clinictile floor, stacked over the ground WC's west end.
+  Its mirror is Medical's second and last planar reflector
+  (section 4.6 spec: 512×512, framed, same fallback rule).
 - **Laboratory** (east plate, south strip z 22.9..24.9): bench
   along the south wall (25.5, 24.35) 2.4×0.7 top 0.9 with
   microscope fixture, sample racks (small boxes), shelves
@@ -531,14 +725,17 @@ ambientCG, CC0 (ambientCG publishes everything under CC0):
 | ambientCG **Tiles141** (1K JPG) | WC floor + wainscot; elevator cab floor | `dist/finishes/clinictile_diff.jpg` (Color), `clinictile_nor_gl.jpg` (NormalGL) | `finishes.mjs`: types `clinictile:'clinictile'`, profile [2.4, 2.4, .39, 0, .5] (6 tiles per map → 0.4 m tiles at 2.4 m repeat); F1/F2 maps per foundation |
 | ambientCG **Fabric086** (1K JPG) | Privacy curtains, bed blankets, bedding | `dist/finishes/curtainfabric_diff.jpg`, `curtainfabric_nor_gl.jpg` | types `curtain_fabric:'curtainfabric'`, profile [1.2, 1.2, .92, 0, .4] |
 
-Notes for the implementer: both were downloaded and visually
-inspected during planning (Tiles141 = worn large-format stone-look
-tile, reads as a real clinic floor at 0.4 m tiles; Fabric086 = plain
-tight-weave fabric, takes a tint cleanly). ambientCG's `get?file=`
-endpoint returns an empty body without a browser User-Agent header;
-send one. 1K JPG sets only — two sets ≈ +2–3 MiB GPU, negligible
-against the ~660 MiB texture budget. Add both to CREDITS.txt in
-the ambientCG style. Kenney.nl returned 403 to this VM and no
+Notes for the implementer: **both sets are already committed
+into `dist/finishes/` at the filenames above (Revision 1)** —
+Poly Haven and ambientCG are blocked from the driver's
+environment, so do not attempt to download them; wire the
+committed files. (They were downloaded and visually inspected
+during planning: Tiles141 = worn large-format stone-look tile,
+reads as a real clinic floor at 0.4 m tiles; Fabric086 = plain
+tight-weave fabric, takes a tint cleanly.) 1K JPG sets only —
+two sets ≈ +2–3 MiB GPU, negligible against the ~660 MiB
+texture budget. CREDITS.txt carries the ambientCG entries as of
+Revision 1. Kenney.nl returned 403 to this VM and no
 Kenney/Quaternius/Poly Pizza model beats the repo's existing
 `dist/naval/props/` GLBs for this building, so **no new models**:
 beds, toilets, desks and the crash cart are built from geometry +
@@ -565,9 +762,10 @@ vintage_crutches_01.
 | D5 | WC, z=19.6, x 11.3 | 0.9 | Leaf open, collider on leaf |
 | D6 | Break room, z=19.6, x 15.9 | 0.9 | Leaf open, collider on leaf |
 | D7 | Stair hall, x=24.6 wall, z 22.6..24.2 | 1.6 double | Both leaves open flat, colliders on leaves |
-| D8 | Elevator, shaft west face, both floors | 1.2 | Closed sliding panels; collider = shaft wall |
+| D8 | Elevator, shaft SOUTH face, both floors | 1.2 | Closed sliding panels opening onto the stair hall / upper hall; collider = shaft wall; 1.5×1.5 m clear zone in front (Revision 1) |
 | D9 | Upper consult rooms, z=15.4 at FY | 1.0 ea | Gaps with leaves open |
 | D10 | Under-stair cupboard | 0.8 | Closed leaf + collider (scenery) |
+| D11 | Recovery ↔ Treatment, shared wall x ≈ 16.75, z 13.9..14.9 | 1.0 | Leaf open into Recovery, flat against its east wall, collider on leaf (Revision 1) |
 
 Every door gap: no furniture, planter or barrier inside the gap
 or within 0.3 m of its swing/approach zone on either side.
@@ -594,15 +792,21 @@ asserts:
    same line; corner piers exist at all four corners, both floors.
 2. **Doors:** every door in section 10's schedule has its gap
    free of furniture/barriers (except its own leaves); D1's leaf
-   boxes exist in `blocks` with `automatic:true`.
+   boxes exist in `blocks` with `automatic:true`; **every named
+   room has at least one scheduled door** (Revision 1 — Recovery
+   had none; D11 is the regression case); the status board's
+   audit entry does not intersect D6's clear zone, and D8's
+   1.5×1.5 m hall zone is empty on both floors.
 3. **No floating props:** every furniture audit entry has
    baseY == its floor (0 or FY) within 0.02, or mounted=true with
    a wall within 0.35 m. (Catches corrections 26/32/33/35.)
-4. **Signs:** the CHECK IN sign audit entry has faces=2; hanging
-   signs have support rods; no signSurface plane is used
-   single-sided for a hanging sign.
-5. **Stair data:** 22 risers, tread depth 0.29±0.01, a barrier
-   strip per tread, handrails both sides.
+4. **Signs:** the CHECK IN sign audit entry has faces=2; its
+   support rods anchor to the gallery slab edge (a named
+   structure in the audit, not open air); no signSurface plane is
+   used single-sided for a hanging sign.
+5. **Stair data:** dog-leg, 22 risers (2 flights × 11), tread
+   depth ≥0.28 (0.28 as drawn), landing depth ≥1.25, a barrier
+   strip per tread, handrails both sides of both flights.
 6. **Desk rule:** every desk/counter audit entry lists ≥4 content
    items; check-in main top at 1.05±0.02 with a ≤0.92 lowered
    section ≥0.9 long.
@@ -627,7 +831,8 @@ Plus the standard suite (section 2) and the layout dataset passing
 **Out of scope for this build:** item 38 (remove the giant
 directional signboards base-wide — a separate small campus.mjs
 job, not part of the Medical module), upper-floor traversal
-(engine work), mirrors with true reflections, any other building.
+(engine work), unique face geometry (extra head models —
+section 14), any other building.
 
 ## 14. Honest limits
 
@@ -635,7 +840,16 @@ job, not part of the Medical module), upper-floor traversal
   the stair and elevator are geometrically and collisionally
   correct and wait on an engine floor-height system that does not
   exist yet anywhere in the game.
-- Mirrors are polished panels, not live reflections.
+- Mirrors ARE live planar reflections in this build (Reflector,
+  512×512, at most two in Medical — sections 4.6 and 8). If the
+  frame budget ever forces the polished-panel fallback, that is
+  a recorded downgrade with numbers in the shift log and
+  HANDOFF.md, not a silent one; until such a record exists,
+  panels in place of reflectors would be a defect.
+- Faces vary by skin tone, hair, facial hair and accessories
+  (section 7) but share one base head geometry. Unique face
+  geometry needs additional head models the repo does not have;
+  that is a known limit, logged here on purpose.
 - The sliding entrance follows the entry.mjs pattern; its tick is
   driven from the campus update with the camera as the player
   proxy, so doors also respond when the drone/top-down camera
