@@ -190,11 +190,11 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   posts.push({a,carriage,pivot})
   select(always)
  }
- for(let [x,z]of [[-7,9.5],[7,9.5],[-7,23],[7,23],[-28,31],[12,32],[30,6],[30,32],[48,32],[32,-17],[-23,-15],[17,-13]]){
+ for(let [x,z]of [[-7,9.5],[7,9.5],[-7,23],[7,23],[-28,31],[12,32],[30,6],[30,34.8],[48,34.8],[32,-17],[-23,-15],[17,-13]]){
   B(soot,x,.29,z,.411,.58,.41);rod(dark,[x,0,z],[x,4.1,z],.081,.054);B(dark,x,4,z,.87,.12,.27)
   lamp(x,3.94,z);barrier(x,z,.33,.33)
  }
- for(let [x,z,label,sub] of [[5.12,13.51,'HEADQUARTERS','← AIRFIELD     /     LIVING →'],[-23,8.7,'AIR OPERATIONS','← LIFT     /     CARGO ↑'],[29,8.32,'EAST CAMPUS','↑ TRAINING    /    MESS →'],[12,30.55,'MEDICAL','↑ CLINIC    /    MESS →']]){
+ for(let [x,z,label,sub] of [[5.12,13.51,'HEADQUARTERS','← AIRFIELD     /     LIVING →'],[-19.8,12.8,'AIR OPERATIONS','← LIFT     /     CARGO ↑'],[29,8.32,'EAST CAMPUS','↑ TRAINING    /    MESS →'],[12,30.55,'MEDICAL','↑ CLINIC    /    MESS →']]){
   B(dark,x,1,z,.13,2,.12);B(blue,x,1.72,z,3.44,.889,.114)
   mark(label,x,1.88,z+.071,2.89,.281);mark(sub,x,1.52,z+.071,2.848,.174,'#162328','#e1eee7')
   barrier(x,z,.21,.19)

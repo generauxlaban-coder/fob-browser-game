@@ -22,7 +22,9 @@ export function plaza({T,B,barrier,mat,put,rod,steel,dark,hot,wood,cement}){
    pt(.54,-.62);pt(.54,.62);pt(1,0)
   }
  }
- for(const [x,z] of [[-6.1,9.52],[6.1,9.52],[-10.65,20.7],[10.65,20.7],[20.35,9.5],[38.3,28.3]]){
+ // Seat-wall planters hug the arcade line and building faces, never the
+ // promenade or the road (walk-around corrections 3, 4, 9).
+ for(const [x,z] of [[-6.1,6.35],[6.1,6.35],[-10.65,20.7],[10.65,20.7],[28.6,10.5],[44,26.2]]){
   barrier(x,z+.17,4.35,1.39)
   B(dark,x,.09,z,4.21,.18,.91)
   B(stone,x,.284,z,4.35,.398,1.04)
