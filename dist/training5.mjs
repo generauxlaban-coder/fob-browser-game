@@ -1,8 +1,8 @@
 import {track} from './epdm.mjs'
 // Physical training room. All fixtures share the room's material batches.
 export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier,red,hot,cool}){
- const pi=Math.PI, sides=[-1,1],rubber=mat('@fabric_leather_01',0x2c3237,.87,.026),
-       vinyl=mat('@fabric_leather_01',0x345576,.54,.025),alloy=mat('@grey_plaster',0xd0d5d7,.33,.52)
+ const pi=Math.PI, sides=[-1,1],rubber=mat('rubber_tiles',0x2c3237,.87,.026),
+       vinyl=mat('@grey_plaster',0x345576,.9,.025),alloy=mat('@grey_plaster',0xd0d5d7,.33,.52)
  const axle=(m,x,y,z,w,r,n=10)=>rod(m,[x-w*.5,y,z],[x+w*.5,y,z],r,r,n)
  const pipe=(m,a,b,r=.022)=>rod(m,a,b,r,r,7)
  function foot(x,z,w){
