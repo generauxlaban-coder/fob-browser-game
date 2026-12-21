@@ -2,6 +2,8 @@ import {placed,retryLoad} from './loading.mjs'
 import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
 const loader=new GLTFLoader(), library=new Map()
+// Every placed fixture, for the instancing pass once the base has loaded.
+export const fixtures=[]
 
 // Fit entire scenes in metres, using their lower centre as the placement anchor.
 export function fixture(room,id,x,y,z,width,yaw=0){
@@ -20,6 +22,6 @@ export function fixture(room,id,x,y,z,width,yaw=0){
   model.scale.setScalar(width/span.x)
   model.position.set(x,y,z)
   model.rotation.y=yaw
-  room.add(model)
+  room.add(model);fixtures.push(model)
  }).catch(error=>{library.delete(id);console.error('Fixture skipped:',id,error.message||error)}))
 }

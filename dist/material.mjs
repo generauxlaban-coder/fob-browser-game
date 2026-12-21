@@ -57,6 +57,103 @@ export function batch(parent,exclude=[]){
  let g=mergeGeometries(parts);if(!g)continue
  let m=new T.Mesh(g,first.material);m.castShadow=first.castShadow;m.receiveShadow=first.receiveShadow;m.userData.merged=true;parent.remove(...objects);parent.add(m)}
 }
+// Prop files arrive as many small parts that share one material. Bake each
+// template down to one mesh per material before it is placed.
+export function condense(model){
+ model.updateMatrixWorld(true)
+ const inverse=model.matrixWorld.clone().invert(),buckets=new Map()
+ model.traverse(o=>{
+  // The lit glass of one lamp asked for a transmission pass, which redraws
+  // every opaque mesh on the base. Ordinary blending needs no second pass.
+  if(o.material?.transmission>0){o.material.transmission=0;o.material.opacity=.28}
+  if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.children.length||o.matrixWorld.determinant()<=0)return
+  const g=o.geometry,k=o.material.uuid+!!g.index+Object.keys(g.attributes).sort()
+  if(!buckets.has(k))buckets.set(k,[])
+  buckets.get(k).push(o)
+ })
+ for(const parts of buckets.values()){
+  if(parts.length<2)continue
+  const g=mergeGeometries(parts.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld))))
+  if(!g)continue
+  const o=new T.Mesh(g,parts[0].material);o.name=parts[0].name
+  for(const a of parts)a.removeFromParent()
+  model.add(o)
+ }
+ return model
+}
+// Draw props repeated four times or more once per part. Only for objects nothing moves,
+// hides or looks up later; collision lives in blocks and is not involved.
+export function instance(parent,placedProps,least=4){
+ const buckets=new Map()
+ parent.updateMatrixWorld(true)
+ const inverse=parent.matrixWorld.clone().invert()
+ for(const wrap of placedProps)if(wrap.parent===parent)wrap.traverse(o=>{
+  if(!o.isMesh)return
+  const k=o.geometry.uuid+o.material.uuid+o.castShadow
+  if(!buckets.has(k))buckets.set(k,[])
+  buckets.get(k).push(o)
+ })
+ for(const list of buckets.values()){
+  if(list.length<least)continue
+  const first=list[0],o=new T.InstancedMesh(first.geometry,first.material,list.length)
+  list.forEach((a,i)=>{o.setMatrixAt(i,inverse.clone().multiply(a.matrixWorld));a.removeFromParent()})
+  o.castShadow=first.castShadow;o.receiveShadow=first.receiveShadow;o.name='instanced '+first.name
+  o.computeBoundingSphere();parent.add(o)
+ }
+}
+// Merge batched meshes of one material across groups that all span the whole
+// base, where separate meshes gain nothing from view culling.
+export function unite(groups){
+ const buckets=new Map(),target=groups[0]
+ for(const g of groups){
+  g.updateMatrixWorld(true)
+  for(const o of g.children){
+   if(!o.userData.merged||o.material.transparent)continue
+   const k=o.material.uuid+o.castShadow+o.receiveShadow+Object.keys(o.geometry.attributes).sort()
+   if(!buckets.has(k))buckets.set(k,[])
+   buckets.get(k).push(o)
+  }
+ }
+ const inverse=target.matrixWorld.clone().invert()
+ for(const list of buckets.values()){
+  if(list.length<2)continue
+  const g=mergeGeometries(list.map(o=>o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld))))
+  if(!g)continue
+  const first=list[0],o=new T.Mesh(g,first.material)
+  o.castShadow=first.castShadow;o.receiveShadow=first.receiveShadow;o.userData.merged=true
+  for(const a of list){a.removeFromParent();a.geometry.dispose()}
+  target.add(o)
+ }
+}
+// Opaque surfaces of every material write the same shadow depth. Let one
+// position-only mesh per face side cast for all the batched, fixed geometry.
+export function sharedCaster(parent,groups){
+ const sides=new Map()
+ parent.updateMatrixWorld(true)
+ const inverse=parent.matrixWorld.clone().invert()
+ for(const g of groups)for(const o of g.children){
+  const m=o.material
+  if(!o.userData.merged||!o.castShadow||m.transparent||m.alphaTest||m.shadowSide!==null)continue
+  if(!sides.has(m.side))sides.set(m.side,[])
+  sides.get(m.side).push(o)
+ }
+ for(const [side,list] of sides){
+  const g=mergeGeometries(list.map(o=>{
+   const flat=o.geometry.index?o.geometry.toNonIndexed():o.geometry,part=new T.BufferGeometry()
+   part.setAttribute('position',flat.attributes.position.clone())
+   return part.applyMatrix4(inverse.clone().multiply(o.matrixWorld))
+  }))
+  if(!g)continue
+  for(const o of list)o.castShadow=false
+  // Transparent keeps it out of the reflection copy. The camera pass submits
+  // no vertices; the shadow pass runs earlier with the full range.
+  const o=new T.Mesh(g,new T.MeshBasicMaterial({side,transparent:true,colorWrite:false,depthWrite:false}))
+  o.castShadow=true;o.frustumCulled=false;o.name='shared caster'
+  o.onBeforeRender=()=>g.setDrawRange(0,0)
+  o.onAfterRender=()=>g.setDrawRange(0,Infinity)
+  parent.add(o)
+ }
+}
 function detail(style){
  if(layer[style])return layer[style]
  let size=512,cv=document.createElement('canvas');cv.width=cv.height=size;let ctx=cv.getContext('2d'),d=ctx.createImageData(size,size),seed=746793

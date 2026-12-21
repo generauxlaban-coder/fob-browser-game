@@ -49,7 +49,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   B(steel,x,y-w*.33,z,.069,.24,.066);B(steel,x,y-w*.4,z,.33,.032,.22)
   for(let j=0;j<4;j++)B(j?cool:hot,x-w*.16,y+w*(.14-.057*j),z+.047,w*(.27-.025*j),.009,.004)
  }
- const roomUpdates=[]
+ const roomUpdates=[],interiors=[]
  let refreshBoard,refreshMeal
  for(const [name,x,z,w,d,id]of rooms){
   select(shell)
@@ -68,7 +68,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   else if(mess)mess.shell()
   else if(wing)wing.shell()
   else if(garage)garage.shell()
-  const room=group(0,0,0,base)
+  const room=group(0,0,0,base);interiors.push(room)
   select(room)
   if(!mess&&!training&&!garage&&!med&&!ops&&!quiet&&!wing){
   if(!quiet)B(rug,x,.016,z,w,.036,d)
@@ -333,8 +333,10 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   const light=new T.PointLight(0xe4f1ff,15,6,1.15)
   light.position.set(x,2.91,-25.68);base.add(light)
  }
- return t=>{
+ const refreshAll=t=>{
   for(const refresh of roomUpdates)refresh(t,cam)
   refreshBoard?.();refreshMeal?.()
  }
+ // Fixed geometry for the draw-call passes in station.mjs.
+ return Object.assign(refreshAll,{outer:[shell,always],interiors})
 }
