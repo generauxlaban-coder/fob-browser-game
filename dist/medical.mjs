@@ -249,6 +249,9 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mar
    barrier(bx,13.6,1.3,2.5)
    const scr=signSurface(bx+.78,1.52,12.55,.62,.4,256,160)
    const patient=member(room,'sand',bx,.93,13.78,0)
+   // Same argument slip as upstairs(): the .93 was meant as the
+   // height on the bed, not the z. Put the patient on the bed.
+   patient.position.set(bx,.93,13.78)
    patient.rotation.y=Math.PI
    patient.userData.pose='patient'
    beds.push({patient,scr})
@@ -348,7 +351,12 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mar
   fixture(room,'stationery_supplies',28,FY+.79,21.6,.6,0)
   fixture(room,'steel_frame_shelves_01',29.3,FY+.02,23.2,1.7,-Math.PI/2)
   function upstairs(id,cx,cz,yaw,opts={}){
-   const o=member(room,id,cx,FY,cz,yaw)
+   // member() takes (parent,id,x,z,yaw) and has no height parameter;
+   // this helper originally passed FY as the z argument, which put
+   // the upstairs staff at ground level out on the apron south of
+   // the hospital. Place at the real x/z, then lift to the floor.
+   const o=member(room,id,cx,cz,yaw)
+   o.position.set(cx,FY,cz)
    Object.assign(o.userData,opts)
    staff.push(o)
   }
