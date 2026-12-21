@@ -8,7 +8,7 @@ export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,b
  const pale=mat('smooth_concrete_floor',0xf9f9f5)
  pale.color.multiplyScalar(1.73)
  const timber=mat('oak_veneer_01',0xffdbac,.59)
- const glazing=new T.MeshStandardMaterial({color:0x76abc6,metalness:.23,roughness:.1,transparent:true,opacity:.21,depthWrite:false})
+ const glazing=new T.MeshStandardMaterial({color:0x76abc6,metalness:.5,roughness:.12,transparent:true,opacity:.28,depthWrite:false})
  const pane=(...args)=>{const mesh=B(glazing,...args);mesh.castShadow=false;return mesh}
  const slope=.37,angle=Math.atan(slope),run=Math.hypot(1,slope)
  const height=x=>7.36-Math.abs(x-40)*slope
