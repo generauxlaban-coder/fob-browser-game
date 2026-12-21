@@ -107,8 +107,8 @@ export function trainingWing(api){
   // Door plates and bench positions match the kit selection triggers.
   const {base,batch,s}=api
   const doors=base.userData.lockers=[],templates=new Map()
-  const canvas=mat('@denim_fabric',0x79816b),khaki=mat('@denim_fabric',0xac9467)
-  const gray=mat('@denim_fabric',0x384453)
+  const canvas=mat('painted_plaster_wall',0x79816b),khaki=mat('painted_plaster_wall',0xac9467)
+  const gray=mat('painted_plaster_wall',0x384453)
   for(let i=0;i<12;i++){
    const [a,v]=lockerPosition(i),j=i<6?-1:1
    barrier(a,v,1.14,1.68)
