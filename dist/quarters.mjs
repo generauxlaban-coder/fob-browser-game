@@ -185,8 +185,8 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
     B(steel,a-j*.05,2.08,v+.51,1.44,.046,.044)
    }
   }
-  fixture(room,'rubber_boots',38.22,.036,-6.19,.327)
-  fixture(room,'rubber_boots',48.33,.036,-8.79,.327,.3)
+  fixture(room,'rubber_boots',38.22,.036,-6.19,.327,nudge(3100).yaw)
+  fixture(room,'rubber_boots',48.33,.036,-8.79,.327,.3+nudge(3101).yaw)
   mark('QUARTERS   /   01 – 12',43,2.34,-10.86,3.94,.31)
   // Common room and card table.
   rb(blue,37.13,.43,.25,1.08,.78,3.68)
