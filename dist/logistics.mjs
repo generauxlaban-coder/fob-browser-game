@@ -1,5 +1,6 @@
 import {serviceFloor} from './wear.mjs'
 import {fixture} from './fixtures.mjs'
+import {nudge} from './placement.mjs'
 
 // Shared operational status. Simulated time advances through the existing hub.
 export function freightStatus(s){
@@ -78,7 +79,7 @@ export function motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,c
     B(yellow,u,2.5,13.34,.092,.137,.089)
    }
    B(hot,a,2.86,13.56,3.75,.057,.51)
-   prop(room,'metal_tool_chest',a, .04,17.13,1.53)
+   prop(room,'metal_tool_chest',a, .04,17.13,1.53,nudge(j<0?2000:2001).yaw)
    barrier(a,17.13,1.67,.89)
    fixture(room,'steel_frame_shelves_01',a+j*1.64,.039,21.61,1.16,-j*Math.PI/2)
    barrier(a+j*1.64,21.61,.55,1.18)
