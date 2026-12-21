@@ -442,3 +442,48 @@ is the priority campaign ahead of wiring generated missions in.
   capture was unavailable on the driver VM (no Playwright), so
   every visual change above is listed for the owner's iPhone
   device check in the shift log.
+
+## Medical rebuild (Dec 21, 2026, FOB rebuild 1 of 6)
+
+Medical is rebuilt as the template for the rebuild program: a new
+module, dist/medical.mjs, replaces the 13 x 12 clinic that shared
+quarters.mjs with Barracks (quarters.mjs is berthing only now).
+
+- Scale: 20 x 14 m over two stories at the same campus position.
+  Glazed south face, entrance canopy and posts, medical cross on the
+  accent band. A double-height atrium over reception and waiting
+  opens to an upper gallery; the upper floor (recovery ward,
+  cardiology and neurology consult rooms, radiology and laboratory
+  offices, stair tower) is built, dressed, staffed and lit with its
+  own contained point light. It is not walkable: no floor-height
+  movement or collision system exists yet, same as every upper
+  floor in the game. That engine work is the honest remaining item
+  before any second story can be entered.
+- Ground floor program: reception desk with the live status board
+  (same injury/recovery logic, same hub spots: CHECK IN, RECOVERY,
+  TRIAGE, CONSULT all land in their rooms), waiting rows with a
+  wheelchair and department directory, nurses' station with
+  screens, laptop, charts and printer, two curtained triage bays,
+  treatment and consult rooms, a pharmacy behind a hatch counter,
+  a two-stall bathroom (standing rule), a staff break room, and
+  the recovery bay with the two system beds.
+- People: no flight kits inside. The aircrew figures airfield.mjs
+  parked at reception and triage are now a seated receptionist and
+  a triage nurse in teal scrubs; the module places a doctor in a
+  white coat, nurses, a corpsman in plain uniform (new crew.mjs
+  userData.plain kit option and userData.dye civilian recolor) and
+  a waiting patient, plus three staff upstairs. Roaming life.mjs
+  clinic stops moved outside the entrance and out of the general
+  destination pool.
+- Finish: terrazzo floors, oak and teal accents, crash rails and
+  kick plates at touch points, gurney and supply cart in the east
+  hall. No denim on non-clothing surfaces; room light radii follow
+  the shift 6 containment; global lighting untouched.
+- The layout dataset (dist/layout.mjs) matches the new building:
+  20 x 14 rect, door on the new south face, floor 1 with the
+  medical-upper room, a stair door, re-transcribed furniture. POST
+  gate passes.
+- All node suites pass after every commit; verify.py still stops
+  at the pre-existing HANDOFF.md manifest mismatch. No screenshot
+  tooling on the driver VM (no Playwright): visual verdict is the
+  owner's iPhone check, listed in the shift 7 log.
