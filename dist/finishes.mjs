@@ -19,12 +19,15 @@ const types={
  long_white_tiles:'whitetile','@corrugated_iron_02':'rib',rolled:'rolled',
  rubber_tiles:'rubber',terrazzo_tiles:'terrazzo',large_floor_tiles_02:'largetile',plastered_wall_02:'plaster'
 }
+// Roughness maps are baked with this mean, so a profile's scalar stays the
+// average sheen and the map only carries the variation around it.
+export const roughMean=.8
 export function finishType(name,color){
  return name==='chipped_concrete'&&color===0xff9522?undefined:types[name]
 }
 export function finish(m,type,name){
  const [,,roughness,metalness,relief]=profiles[type]
- m.roughness=roughness;m.metalness=metalness
+ m.roughness=roughness/roughMean;m.metalness=metalness
  m.normalScale.setScalar(relief)
  m.userData.finish=type
  if(name==='smooth_concrete_floor')m.color.multiplyScalar(.64)
