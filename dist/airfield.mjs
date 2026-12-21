@@ -26,7 +26,7 @@ export const districts=[
  ['BRIEFING ROOM',12.2,-.13,0,-.058],
  ['MEMORIAL',-13,16,0,-.049],
  ['MESS HALL',40,20.5,0,-.077],
- ['BARRACKS',43,-1.4,0,-.12],
+ ['BARRACKS',42,-1.4,0,-.12],
  ['GYM',57,-1,0,-.12],
  ['MEDICAL',20,19.65,0,-.062],
  ['LOCKERS',41,-26.39,0,-.11],
