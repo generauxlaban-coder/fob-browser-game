@@ -1,5 +1,5 @@
 import {carrier,forklift,generator} from './motor-fleet.mjs'
-import {footprint,ltvBounds,liftBounds,cargoBounds,generatorBounds,towerBounds} from './vehicle-bounds.mjs'
+import {footprint,pickupBounds,ltvBounds,liftBounds,cargoBounds,generatorBounds,towerBounds} from './vehicle-bounds.mjs'
 import {truckFinish} from './truck-finish.mjs'
 import {face,restFacing} from './footing.mjs'
 import {placed} from './loading.mjs'
@@ -60,12 +60,8 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  function obstacle(o,x,z,w,d,yaw=0){blocks.push({x,z,w,d,o,c:cos(yaw),s:sin(yaw)})}
  function place(id,x,z,w,h,d,yaw=0,cw=w,cd=d,holder=null){
   const obj=holder||group(x,0,z,base);obj.rotation.y=yaw
-  if(id==='pickup'){
-   obstacle(obj,x,z,2.03,5.842)
-   obstacle(obj,x,z,2.242,2.56)
-   obstacle(obj,x,z+.96,2.5,.28)
-   for(const side of [-1,1])obstacle(obj,x,z+side*1.82245,2.39,.889)
-  }else if(id==='carrier')footprint(blocks,obj,ltvBounds)
+  if(id==='pickup')footprint(blocks,obj,pickupBounds)
+  else if(id==='carrier')footprint(blocks,obj,ltvBounds)
   else if(id==='lift')footprint(blocks,obj,liftBounds)
   else if(id==='cargo')footprint(blocks,obj,cargoBounds)
   else if(id==='genny')footprint(blocks,obj,generatorBounds)

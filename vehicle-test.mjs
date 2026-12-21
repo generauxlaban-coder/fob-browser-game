@@ -88,3 +88,38 @@ for(const [w,h,d] of [[1.41,4.56,2.37],[1.38,4.51,2.33]]){
 }
 assert(!occupied(generatorBounds,.46,.78))
 assert(occupied(generatorBounds,0,.93))
+
+import {pickupBounds} from './dist/vehicle-bounds.mjs'
+for(const [x,y,z] of all)if(y<1.8)assert(occupied(pickupBounds,x,z),[x,y,z].join(','))
+assert(!occupied(pickupBounds,1.21,-2.6))
+console.log('Silverado projection and corner clearance passed')
+
+import {aviation} from './dist/vehicles.mjs'
+import {RoundedBoxGeometry} from './dist/round.js'
+import * as T from './dist/three.module.min.js'
+
+// Build the real airframe without a DOM, skipping non-solid markings.
+const station=readFileSync(new URL('./dist/station.mjs',import.meta.url),'utf8')
+const geometry=station.slice(station.indexOf('function put('),station.indexOf('function decal('))
+const tools=Function('T','RoundedBoxGeometry','let parent,block,brick;'+geometry+
+ ';return {put,B,rod,wire,setParent:p=>{parent=p}}')(T,RoundedBoxGeometry)
+const base=new T.Group(),mat=()=>new T.MeshStandardMaterial()
+const group=(x,y,z,p)=>{const o=new T.Group();p.add(o);o.position.set(x,y,z);return o}
+aviation({...tools,base,group,mat,blocks:[],decal:()=>{},
+ ...Object.fromEntries('cool hot ruby glass dark steel white yellow red'.split(' ').map(k=>[k,mat()]))})
+const aircraft=base.children[0]
+base.updateMatrixWorld(true)
+const inverse=aircraft.matrixWorld.clone().invert(),v=new T.Vector3()
+const miss={}
+aircraft.traverse(mesh=>{
+ if(!mesh.isMesh)return
+ const a=mesh.geometry.attributes.position
+ for(let i=0;i<a.count;i++){
+  v.fromBufferAttribute(a,i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse)
+  if(v.y>=1.796||occupied(helicopter,v.x,v.z))continue
+  const z=Math.floor(v.z*10)/10
+  miss[z]=Math.max(miss[z]||0,Math.ceil(Math.abs(v.x)*1000)/1000)
+ }
+})
+assert.deepEqual(miss,{})
+console.log('Assembled helicopter projections covered')

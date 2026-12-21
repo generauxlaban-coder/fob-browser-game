@@ -33,3 +33,7 @@ a176726 passed all Node gates, verify.py only HANDOFF.md. Studied [Oshkosh L-ATV
 ## Mobile power · reported ready, awaiting device check
 
 23f2538 passed all Node gates, verify.py only HANDOFF.md. Studied [Caterpillar Olympian](https://upload.wikimedia.org/wikipedia/commons/f/f6/Caterpillar_%28Olympian%29_Generator_Set.jpg) and [Cummins](https://upload.wikimedia.org/wikipedia/commons/e/e0/Cumminspower.jpg). Generator enamel and running gear roughness .94 → .51 and .78 nominal. Fitted louver intake, catches, hub bolts and jack, including clamp collision. Checked the cable and generator approach renders. Reverse camera was obstructed by staff. Both trailer tower sizes get tapered drawbar collision only. Lighting remains untouched. Any building-mounted generators are outside this department.
+
+## Collision follow-up · reported ready, awaiting device check
+
+148fca0 passed all Node gates, verify.py only HANDOFF.md. The assembled-mesh audit found missing helicopter projection up to 143 mm at the door pillar. Fitted the rail, rotorcraft wheels, nose, doors and tail strut and added an assembled airframe test. Silverado body box 2.03 × 5.842 → 2.078 × 5.852 m including trim, plus fitted steps, mirrors and tread. Both clearances are tested in local metres. Vehicle collision uses the existing 2D movement solver and 1.8 m pedestrian envelope, not exact mesh physics.

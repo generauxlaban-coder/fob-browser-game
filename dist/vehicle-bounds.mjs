@@ -7,14 +7,14 @@ export function footprint(blocks,object,rectangles){
 // Only the lower fuselage, steps, wheels and tail strut are at walking height.
 // The stabilator, main rotor and raised end of the boom can be walked under.
 export const helicopter=[
- [0,4.1,.87,.6],[0,3.58,1.66,.54],[0,2.88,2.11,.94],
- [0,.46,2.49,4.05],[0,-.27,2.78,2.16],
+ [0,4.18,.91,.44],[0,3.85,1.48,.31],[0,3.57,1.71,.32],[0,3.05,2.12,.84],
+ [0,.54,2.66,4.28],[0,-.18,2.81,2.42],
  [0,-2.07,2.24,1.06],[0,-2.92,1.77,.64],[0,-3.55,1.32,.67],
  [0,-4.55,.99,1.37],[0,-5.89,.77,1.33],[0,-6.87,.47,.63],
- [0,-7.65,.39,1.15]
+ [0,-7.74,.45,1.33]
 ]
 for(const side of [-1,1]){
- helicopter.push([side*1.48,1.39,.52,.765],[side*1.35,2,.34,.5],[side*1.47,-1.72,.77,.17])
+ helicopter.push([side*1.48,1.39,.59,.78],[side*1.35,2,.34,.5],[side*1.47,-1.72,.77,.17])
 }
 
 export const ltvBounds=[
@@ -49,3 +49,9 @@ export function towerBounds(w,d){
   [0,.92,.44,.24],[0,1.11,.31,.17]].map(([x,z,width,length])=>
    [x,z*d/2.37,width*w/1.41,length*d/2.37])
 }
+
+// Include the projecting mirror caps, side steps, tread and licence plate.
+export const pickupBounds=[
+ [0,0,2.078,5.852],[0,0,2.28,2.65],[0,.96,2.506,.28],
+ [0,-1.82245,2.39,.91],[0,1.82245,2.39,.91]
+]
