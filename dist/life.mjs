@@ -50,14 +50,14 @@ export function walkways(blocks){
 export const stops=[
  [-3,17,'Plaza'],[-11,5.5,'Operations'],[12, -2,'Briefing'],[26.5,-27,'Issue'],
  [40,-29,'Lockers'],[50.5,-25,'Range'],[57,-4,'Training'],[43,-3,'Quarters'],
- [40,20,'Mess'],[20,20,'Clinic'],[-39,24,'Motor pool'],[-35,2,'Flight line'],
+ [40,20,'Mess'],[17,27.2,'Clinic'],[-39,24,'Motor pool'],[-35,2,'Flight line'],
  [-8,-25,'Hangar'],[-14,16,'Memorial'],[6,18,'Plaza'],[16,7,'Command'],
  [59,-25,'Range'],[37,-17,'Stores'],[32,14,'Galley'],[-11,-4,'Intelligence'],
  // Paired work sites reserve space near doors, never the doorway itself.
- [-8.5,8,'Dispatch'],[9,7,'Orders'],[1.5,13,'Watch'],[17,15,'Clinic runner'],
+ [-8.5,8,'Dispatch'],[9,7,'Orders'],[1.5,13,'Watch'],[25.8,27.2,'Clinic runner'],
  [28,9,'Staff lot'],[36,9,'Galley delivery'],[43,-14,'Training loop'],[51,8,'Training loop'],
  [-26,5,'Ground crew'],[-25,-15,'Apron'],[-50,12,'Dock crew'],[-55,-8,'Dock crew'],
- [-17,7,'Dispatch'],[14,4,'Orders'],[8,28,'South watch'],[20,26,'Medical supply'],
+ [-17,7,'Dispatch'],[14,4,'Orders'],[8,28,'South watch'],[23.5,27.6,'Medical supply'],
  [28,25,'Receiving'],[44,26,'Galley delivery'],[56,6,'Training loop'],[26,-15,'Training loop'],
  [-14,-14,'Apron'],[-32,16,'Motor pool'],[-57,18,'Quay'],[-55,2,'Quay']
 
@@ -83,7 +83,10 @@ export function life({base,blocks,cam,s,report}){
   const h=s.sec/3600%24,meal=staffed(s.sec)
   const roster=a.i<12,locker=stops.length+a.i
   const offDuty=h<5||h>=21
-  let choices=roster?[0,1,2,3,locker,5,6,7,13,14,16,17]:a.i%2?[1,2,9,15,19]:[10,11,12,17,18]
+  // Stop 9 (Clinic) is not a general destination: flight kits wandering
+  // into Medical were Laban's corrections item 7. Medical staff are
+  // placed by the clinic itself; roamers wait outside the entrance.
+  let choices=roster?[0,1,2,3,locker,5,6,7,13,14,16,17]:a.i%2?[1,2,15,19]:[10,11,12,17,18]
   if(meal)choices=choices.concat([8,18])
   if(roster&&offDuty)choices=[7,0,1,2,locker,14,19]
   if(a.i>=20){
