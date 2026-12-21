@@ -1,6 +1,6 @@
 import {track} from './epdm.mjs'
 // Physical training room. All fixtures share the room's material batches.
-export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier,red,hot,cool}){
+export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier,red,hot,cool,x:rx,z:rz}){
  const pi=Math.PI, sides=[-1,1],rubber=mat('rubber_tiles',0x2c3237,.87,.026),
        vinyl=mat('@grey_plaster',0x345576,.9,.025),alloy=mat('@grey_plaster',0xd0d5d7,.33,.52)
  const axle=(m,x,y,z,w,r,n=10)=>rod(m,[x-w*.5,y,z],[x+w*.5,y,z],r,r,n)
@@ -14,14 +14,17 @@ export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow
   mesh.scale.set(a,b,c)
  }
  // Narrow measured rubber strip, a full-width clear walkway between stations.
- track(T,put)
+ // The strip sits a step west of room centre so the incline bench foot
+ // stays clear of its east line.
+ const cx=rx-.3
+ track(T,put,cx,rz,9)
  for(let s of sides){
-  B(white,57+s*.931,.049,-4,.035,.002,12.16)
-  for(let k=0;k<=24;k++){
+  B(white,cx+s*.931,.049,rz,.035,.002,14.16)
+  for(let k=0;k<=28;k++){
    const w=k%2?.094:.251
-   B(white,57+s*(.931-w/2),.049,-10+k*.5,w,.002,k%2?.014:.039)
+   B(white,cx+s*(.931-w/2),.049,rz-7+k*.5,w,.002,k%2?.014:.039)
   }
-  for(let z of [-10,2])B(white,57+s*.354,.049,z,.707,.002,.04)
+  for(let zz of [rz-7,rz+7])B(white,cx+s*.354,.049,zz,.707,.002,.04)
  }
  // Two cushioned running decks. Each console is tilted toward its runner.
  function treadmill(x,z,active){

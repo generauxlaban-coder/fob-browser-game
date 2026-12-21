@@ -92,13 +92,13 @@ export function trainingWing(api){
    for(const j of [-1,1]){
     B(steel,x+j*w*.23,h-.33,v,2.84,.13,.32)
     B(cool,x+j*w*.23,h-.411,v,2.67,.046,.24)
-    if(gym)rod(steel,[x+j*5.74,3.25,v],[x+j*4,h-.23,v],.065)
+    if(gym)rod(steel,[x+j*(w/2-.16),3.25,v],[x+j*4,h-.23,v],.065)
    }
   }
   if(gym){
    trainingProps(api)
-   mark('STRENGTH     /     CONDITIONING',57,3.44,-10.84,6.71,.37)
-   for(const j of [-1,1])B(blue,x+j*5.73,1.82,z,.09,3.62,d-.31)
+   mark('STRENGTH     /     CONDITIONING',x,3.44,rear+.16,6.71,.37)
+   for(const j of [-1,1])B(blue,x+j*(w/2-.17),1.82,z,.09,3.62,d-.31)
    fixture(room,'plastic_thermos',58.29,.041,-3.12,.11)
    return
   }

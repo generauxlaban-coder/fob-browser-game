@@ -1,6 +1,6 @@
 // Full-width pressed rubber sections. Reuse the chip sheet, rotating the
 // sample origin on each section without moving the distance markings.
-export function track(T,put){
+export function track(T,put,cx=57,cz=-4,sections=8){
  const c=document.createElement('canvas')
  c.width=c.height=1024
  const ctx=c.getContext('2d')
@@ -23,7 +23,7 @@ export function track(T,put){
  map.wrapS=map.wrapT=T.RepeatWrapping
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const m=new T.MeshStandardMaterial({map,color:0x9ba2a8,envMapIntensity:.18,roughness:.96,metalness:0,bumpMap:map,bumpScale:.00065,vertexColors:true})
- for(let i=0;i<8;i++){
+ for(let i=0;i<sections;i++){
   const g=new T.PlaneGeometry(2.02,1.554,1,4)
   const {position:p,uv}=g.attributes
   const col=new T.BufferAttribute(new Float32Array(p.count*3),3)
@@ -35,7 +35,7 @@ export function track(T,put){
    col.setXYZ(k,v,v,v)
   }
   g.computeVertexNormals();g.setAttribute('color',col)
-  const o=put(g,m,57,.048,-9.4425+i*1.555)
+  const o=put(g,m,cx,.048,cz-(sections-1)*1.555/2+i*1.555)
   o.rotation.x=-Math.PI/2;o.castShadow=false
  }
 }
