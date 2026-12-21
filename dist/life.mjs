@@ -52,7 +52,7 @@ export const stops=[
  [41,-29,'Lockers'],[50.5,-25,'Range'],[57,-4,'Training'],[43,-3,'Quarters'],
  [40,20,'Mess'],[17,27.2,'Clinic'],[-39,24,'Motor pool'],[-35,2,'Flight line'],
  [-8,-25,'Hangar'],[-14,16,'Memorial'],[6,18,'Plaza'],[16,7,'Command'],
- [59,-25,'Range'],[37,-17,'Stores'],[32,14,'Galley'],[-11,-4,'Intelligence'],
+ [59,-25,'Range'],[37,-17,'Stores'],[32,14,'Galley'],[-14,-5,'Intelligence'],
  // Paired work sites reserve space near doors, never the doorway itself.
  [-8.5,8,'Dispatch'],[9,7,'Orders'],[1.5,13,'Watch'],[25.8,27.2,'Clinic runner'],
  [28,9,'Staff lot'],[36,9,'Galley delivery'],[43,-14,'Training loop'],[51,8,'Training loop'],

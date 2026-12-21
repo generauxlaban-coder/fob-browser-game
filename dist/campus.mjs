@@ -6,11 +6,12 @@ import {motorPool} from './logistics.mjs'
 import {trainingWing} from './training.mjs'
 import {quarters} from './quarters.mjs'
 import {medical} from './medical.mjs'
+import {operations} from './operations.mjs'
 import {galley} from './galley.mjs'
 import {adminWing} from './admin.mjs'
 // Room centres, spans and signs share the same coordinate system as navigation.
 export const rooms=[
- ['Operations',-12.2,-3.9,11.7,11,'02'],
+ ['Operations',-14.35,-4.4,16,12,'02'],
  ['Briefing',12.2,-3.9,11.7,11,'03'],
  ['Armory',27,-28,12,16,'06'],
  ['Lockers',41,-28,12,16,'07'],
@@ -58,16 +59,18 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   const mess=name==='Mess hall'&&galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,blue,white,roof,soot})
   const quiet=name==='Barracks'&&quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen})
   const med=name==='Medical'&&medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen})
+  const ops=name==='Operations'&&operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen,seat})
   const training=['Armory','Lockers','Gym'].includes(name)&&trainingWing({base,s,batch,T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench,red,glass,wood,group})
   if(training)training.shell()
   else if(med)med.shell()
+  else if(ops)ops.shell()
   else if(quiet)quiet.shell()
   else if(mess)mess.shell()
   else if(wing)wing.shell()
   else if(garage)garage.shell()
   const room=group(0,0,0,base)
   select(room)
-  if(!mess&&!training&&!garage&&!med){
+  if(!mess&&!training&&!garage&&!med&&!ops){
   if(!quiet)B(rug,x,.016,z,w,.036,d)
   B(plaster,x,h-.084,z,w,.13,d)
   for(let side of [-1,1]){
@@ -82,6 +85,10 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   if(wing){
    const refresh=wing.interior(room)
    if(refresh)refreshBoard=refresh
+  }else if(ops){
+   const built=ops.interior(room)
+   if(built?.refresh)refreshBoard=built.refresh
+   if(built?.update)roomUpdates.push(built.update)
   }else if(mess){
    refreshMeal=mess.interior(room)
    for(let i of [-1,1])for(let j of [0,1,2]){

@@ -20,11 +20,11 @@ export function dossier({sheet,s,brief,records},slot=0){
  document.body.classList.add('profile')
 }
 // Physical investigation board. All the detail on the cork sits on a single canvas.
-export function board({T,put,B,dark,steel,hot,s}){
+export function board({T,put,B,dark,steel,hot,s,bx=-12.2,bz=-9.146}){
  let cv=document.createElement('canvas');cv.width=1536;cv.height=768
  let ctx=cv.getContext('2d'),tex=new T.CanvasTexture(cv)
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const x=-12.2,z=-9.146
+ const x=bx,z=bz
  B(dark,x,1.81,z,5.28,2.72,.094)
  B(steel,x,3.25,z+.15,5.5,.107,.421)
  B(hot,x,3.18,z+.283,4.76,.062,.095)

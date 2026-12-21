@@ -22,7 +22,7 @@ export const lots=[
 export const districts=[
  ['HQ PLAZA',-5.1,20.4,.211,.079],
  ['CAPTAIN’S OFFICE',.16,-3.72,-.063,-.056],
- ['OPERATIONS',-12.2,-1.35,0,-.08],
+ ['OPERATIONS',-14.35,-1.35,0,-.08],
  ['BRIEFING ROOM',12.2,-.13,0,-.058],
  ['MEMORIAL',-13,16,0,-.049],
  ['MESS HALL',40,20.5,0,-.077],

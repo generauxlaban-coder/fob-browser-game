@@ -72,7 +72,7 @@ export function hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,
   sheet('In honored memory',s.roll.length?s.roll.length+' recorded losses.':'No losses on record.',[['SERVICE RECORD',records],['AFTER ACTION',historyPage]],s.roll.slice().reverse().map(a=>'<div class=item>Day '+a.day+'   /   '+a.name+'   ·   Cedar House</div>').join(''))
  }
  function evidence(){dossier({s,sheet,brief,records})}
- spot(-12.2,-8,'EVIDENCE',evidence,2.1)
+ spot(-19.3,-8.3,'EVIDENCE',evidence,2.1)
  function ops(){
   sheet('Operations center','Cedar House · one missing civilian. Hostage location varies. Review your team and recent deployments.',[
    ['MISSION BOARD',brief],['CASE FILES',evidence],['INTELLIGENCE',()=>sheet('Cedar House','Three guards were last seen on the property. Identify the civilian in green, then return to the south gate.',[['BRIEFING',brief]])],['TEAM',roster],['AFTER ACTION',historyPage],['RECON DRONE',drone]
@@ -128,7 +128,7 @@ export function hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,
   sheet('Range 01','Aim the center dot at each plate and tap FIRE or press RT. Hit all five with ten shots. Best score   '+(s.rangeBest||0)+' / 5.',[['START DRILL',shooting],['ARMORY',armory]])
  }
  for(const a of [
-  [-12.2,-3.8,'OPS',ops,5.27],[12.2,-3.8,'BRIEF',briefing,5.24],[-13,14.1,'MEMORIAL',honors,4.75],
+  [-14.4,-4.2,'OPS',ops,5.27],[12.2,-3.8,'BRIEF',briefing,5.24],[-13,14.1,'MEMORIAL',honors,4.75],
   [40,18,'GALLEY',mess,7],[40,14.95,'GALLEY',mess,5.6],[43,-4,'BUNKS',bunks,6.62],
   [57,-4,'TRAIN',gym,5.91],[20,18,'MEDICAL',clinic,5.8],[41,-28,'LOCKERS',locker,5.9],
   [27,-28,'ARMORY',armory,5.9],[55,-25,'RANGE',range,5.7],[-39.55,.64,'HELI',()=>deploy('HELICOPTER'),6.96],
@@ -142,7 +142,7 @@ export function hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,
  },briefing,roster,honors}
 }
 // Survey centres identify roofs and landmarks. Travel uses separate safe arrival points.
-const survey=[[-1,20],[0,-5],[-13,-4],[13,-4],[-15,13],[40,18],[43,-4],[57,-4],[20,18],[41,-28],[27,-28],[55,-34],[-43,-3],[-42,19],[-39,-35],[-6,-37],[28,2],[0,46]]
+const survey=[[-1,20],[0,-5],[-14.4,-4.4],[13,-4],[-15,13],[40,18],[43,-4],[57,-4],[20,18],[41,-28],[27,-28],[55,-34],[-43,-3],[-42,19],[-39,-35],[-6,-37],[28,2],[0,46]]
 export function mapHTML(me){
  const pos=(x,z)=>'left:'+((x+70)*100/140)+'%;top:'+((z+57)*100/114)+'%'
  const distance=([x,z])=>Math.hypot(x-me.x,z-me.z)
