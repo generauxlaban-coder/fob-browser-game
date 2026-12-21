@@ -3,7 +3,7 @@ import {carbine} from './carbine.mjs'
 export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier}){
  const pi=Math.PI,z=-33.8,x=27
  const ink=mat('@grey_plaster',0x212a30,.46,.44),tan=mat('@grey_plaster',0xb39970,.54,.27)
- const foam=mat('@denim_fabric',0x26323a,.96,.02)
+ const foam=mat('@fabric_leather_01',0x26323a,.96,.02)
  const lamp=new T.MeshBasicMaterial({color:0xf1faff})
  // One texture for the punched back panel, edge falloff, service tags and contact shadows.
  const canvas=document.createElement('canvas')
