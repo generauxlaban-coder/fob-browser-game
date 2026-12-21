@@ -16,3 +16,8 @@ export const helicopter=[
 for(const side of [-1,1]){
  helicopter.push([side*1.48,1.39,.52,.765],[side*1.35,2,.34,.5],[side*1.47,-1.72,.77,.17])
 }
+
+export const ltvBounds=[
+ [0,0,2.32,4.54],[0,.68,2.62,.37],[0,-2.39,2.22,.40],
+ [0,2.31,1.99,.23],[0,2.49,1.58,.20]
+]

@@ -17,3 +17,7 @@ Plan commit 7d51188 passed the five Node gates. verify.py reported only HANDOFF.
 ## Utility helicopter · reported ready, awaiting device check
 
 7c66968 passed all Node checks, verify.py only HANDOFF.md. Studied [Fort McCoy](https://upload.wikimedia.org/wikipedia/commons/2/2e/National-Guard-UH-60-Black-Hawk-operations-at-Fort-McCoy.jpg) and [Australian Army](https://upload.wikimedia.org/wikipedia/commons/5/5d/Australian_Army_Black_Hawk_Zhu-2.jpg) Black Hawks. Reworked cockpit panels, seals, airframe finish and rotor hardware. Walk-height rectangles rotate with the aircraft. Checked cockpit, front, pad and flank. Still a procedural approximation, particularly the nose. Test gear and tail clearance on foot.
+
+## Motor Pool LTV · reported ready, awaiting device check
+
+a176726 passed all Node gates, verify.py only HANDOFF.md. Studied [Oshkosh L-ATV](https://upload.wikimedia.org/wikipedia/commons/3/35/Oshkosh_L-ATV_in_2024.jpg) and [JLTV](https://upload.wikimedia.org/wikipedia/commons/a/a3/JLTV-DEC14-4999.jpg). Retained existing 5.17 m carrier mesh and maps. Paint roughness .94 → .64 nominal, masked glazing .17, rubber .87. Added hub bolts, screen ribs, tow fittings and step treads in one extra draw. The old 2.18 × 4.91 collider missed mirrors and ends. Five sections now cover all tested walk-height source vertices. Reviewed nose, side and approach. The source mesh still limits silhouette and interior detail.

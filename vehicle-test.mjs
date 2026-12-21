@@ -11,7 +11,7 @@ function model(id){
   const data=new Float32Array(bin.buffer,bin.byteOffset+end+8+(view.byteOffset||0)+(acc.byteOffset||0),3*acc.count)
   return Array.from({length:acc.count},(_,i)=>data.subarray(3*i,3*i+3))
  }
- return gltf.meshes[0].primitives.map(p=>({name:gltf.materials[p.material].name,v:positions(p)}))
+ return gltf.meshes[0].primitives.map(p=>({name:gltf.materials[p.material]?.name,v:positions(p)}))
 }
 const near=(x,y,epsilon=.003)=>assert(Math.abs(x-y)<epsilon,x+' versus '+y)
 const truck=model('pickup')
@@ -51,3 +51,18 @@ assert(occupied(helicopter,0,-7.65))
 assert(!occupied(helicopter,0,-9))
 assert(!occupied(helicopter,3,0))
 console.log('Helicopter gear, overhead clearance and rotated centres passed')
+
+function audit(name,size,boxes){
+ const vertices=model(name)[0].v
+ const scale=size.map((n,i)=>{
+  let lo=Infinity,hi=-Infinity
+  for(const v of vertices){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}
+  return n/(hi-lo)
+ })
+ const misses=vertices.filter(([x,y,z])=>y*scale[1]<1.8&&!occupied(boxes,x*scale[0],z*scale[2]))
+ if(misses.length)console.log([...new Set(misses.map(v=>[...v].map((x,i)=>(x*scale[i]).toFixed(2)).join(",")))].slice(0,18))
+ assert.equal(misses.length,0,name+' outside bounds '+JSON.stringify(misses.slice(0,1)))
+ console.log(name,'walk-height vertices covered')
+}
+import {ltvBounds} from './dist/vehicle-bounds.mjs'
+audit('carrier',[2.62,2.54,5.17],ltvBounds)
