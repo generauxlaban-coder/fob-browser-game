@@ -261,10 +261,19 @@ barrier(-4.91,-1.15,1.4,3)
 B(hq.wood,4.83,1.025,-4.4,1.15,.198,3.1,.04);barrier(4.83,-4.4,1.12,3)
 for(let z of [-3.14,-5.66])B(dark,4.84,.52,z,1,.93,.16)
 decal('SERVICE   ARCHIVE',5.718,1.58,-4.33,2.28,.224,'#f4c481','',-p/2)
-B(dark,-5.13,.74,-4.61,.51,.26,2.41,.045);barrier(-5.13,-4.6,.73,2.42)
-for(let i of [-1,1])B(dark,-5.14,.4,-4.6+1.13*i,.64,.8,.108)
-for(let i=0;i<52;i++){B(white,-4.96,.891,-5.76+i*.045,.29,.05,.042);if(i%7!==2&&i%7!==6)B(dark,-5.03,.933,-5.738+i*.045,.16,.044,.023)}
-decal('OKLAHOMA',-5.717,2.11,-4.6,1.47,.63,'#ffe3ae','#205681',p/2)
+// Colors and honors wall where the piano stood: framed guidon on a
+// timber backboard, award plaques either side, chart table below.
+B(hq.trim,-5.71,1.95,-4.6,.07,1.6,2.9)
+B(blue,-5.665,2.02,-4.6,.04,.94,1.52)
+B(hq.wood,-5.66,2.51,-4.6,.05,.07,1.6);B(hq.wood,-5.66,1.53,-4.6,.05,.07,1.6)
+for(let i of [-1,1]){B(hq.wood,-5.66,2.02,-4.6+i*.83,.05,1.05,.07);B(dark,-5.665,1.98,-4.6+i*1.24,.04,.52,.6);B(steel,-5.64,1.86,-4.6+i*1.24,.02,.09,.4)}
+decal('BLACKLINE',-5.638,2.14,-4.6,.94,.17,'#f4c481','',p/2)
+decal('NAVAL   SPECIAL   WARFARE',-5.638,1.9,-4.6,1.3,.085,'#e8e4d2','',p/2)
+B(hq.wood,-5.02,.78,-4.6,.84,.07,2.2);barrier(-5.02,-4.6,.9,2.26)
+for(let i of [-1,1])for(let j of [-1,1])B(dark,-5.02+i*.36,.39,-4.6+j*1.02,.07,.78,.07)
+B(canvas,-5.06,1.02,-5.28,.5,.4,.62);B(blue,-5.02,1.0,-3.95,.44,.36,.55)
+rod(steel,[-5.2,.86,-4.05],[-4.86,.86,-3.62],.035)
+B(white,-4.94,.845,-4.83,.4,.012,.56)
 // Wall-mounted topo plot, dispatch folders and strip light
 let plot=document.createElement('canvas');plot.width=1024;plot.height=600
 let ctx=plot.getContext('2d');ctx.fillStyle='#19262e';ctx.fillRect(0,0,1024,600)
