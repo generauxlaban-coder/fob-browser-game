@@ -96,6 +96,13 @@ const PROGRAMS = {
  house: [ // small: single-story house
   ['living', 18], ['dining', 9], ['kitchen', 9], ['hall', 7],
   ['bedroom', 12], ['bedroom', 10], ['bathroom', 4.5], ['closet', 2]
+ ],
+ houseGround: [ // medium: ground floor (garage attached separately)
+  ['living', 20], ['dining', 10], ['kitchen', 10], ['hall', 8],
+  ['utility', 6], ['bathroom', 4.5], ['bedroom', 11], ['closet', 2]
+ ],
+ houseUpper: [ // medium: upper floor, one type per non-stair leaf
+  'hall', 'bedroom', 'bedroom', 'bedroom', 'bathroom', 'bathroom', 'closet'
  ]
 }
 const ROOM_NAMES = {
@@ -152,6 +159,7 @@ function furnish(rng, room, zones, out, prefix) {
    const horiz = wall === 'N' || wall === 'S'
    // On N/S walls the piece keeps its [w,d]; on W/E walls it rotates.
    const xs = horiz ? w : d, zs = horiz ? d : w
+   if (horiz ? zs > room.rect[3] - .04 : xs > room.rect[2] - .04) continue // cross-axis must fit the room
    const lo = (horiz ? e.W : e.N) + (horiz ? xs : zs) / 2 + .04
    const hi = (horiz ? e.E : e.S) - (horiz ? xs : zs) / 2 - .04
    if (hi < lo) continue
@@ -181,70 +189,77 @@ const MIN_LEAF = 1.15
 function partition(rng, box, items) {
  if (items.length === 1) {
   const [x0, z0, x1, z1] = box
-  return [{type: items[0][0], rect: rectOf((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0)}]
+  // Exact edge arithmetic, no rounding: both neighbours of a split
+  // derive their shared edge from the same split value, so leaves
+  // tile with zero drift and can never overlap by rounding.
+  return [{type: items[0][0], rect: [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0]}]
  }
  const total = items.reduce((s, i) => s + i[1], 0)
- let best = 1, bestDiff = Infinity, acc = 0
+ // Try split points in order of area balance; a split that starves
+ // a child below the minimum leaf size falls through to the next.
+ const splits = []
+ let acc = 0
  for (let k = 1; k < items.length; k++) {
   acc += items[k - 1][1]
-  const diff = Math.abs(total - 2 * acc)
-  if (diff < bestDiff) { bestDiff = diff; best = k }
+  splits.push({k, diff: Math.abs(total - 2 * acc), aArea: acc})
  }
- const aItems = items.slice(0, best), bItems = items.slice(best)
- const aArea = aItems.reduce((s, i) => s + i[1], 0)
+ splits.sort((a, b) => a.diff - b.diff)
  const [x0, z0, x1, z1] = box, w = x1 - x0, d = z1 - z0
- let frac = Math.min(.82, Math.max(.18, (aArea / total) * (.9 + .2 * rng())))
- if (w >= d) {
-  const sx = r2(x0 + w * frac)
-  if (sx - x0 < MIN_LEAF || x1 - sx < MIN_LEAF) return null
-  const a = partition(rng, [x0, z0, sx, z1], aItems)
-  const b = partition(rng, [sx, z0, x1, z1], bItems)
-  return a && b ? [...a, ...b] : null
+ for (const {k, aArea} of splits) {
+  const aItems = items.slice(0, k), bItems = items.slice(k)
+  const frac = Math.min(.82, Math.max(.18, (aArea / total) * (.9 + .2 * rng())))
+  if (w >= d) {
+   const sx = r2(x0 + w * frac)
+   if (sx - x0 < MIN_LEAF || x1 - sx < MIN_LEAF) continue
+   const a = partition(rng, [x0, z0, sx, z1], aItems)
+   const b = a && partition(rng, [sx, z0, x1, z1], bItems)
+   if (a && b) return [...a, ...b]
+  } else {
+   const sz = r2(z0 + d * frac)
+   if (sz - z0 < MIN_LEAF || z1 - sz < MIN_LEAF) continue
+   const a = partition(rng, [x0, z0, x1, sz], aItems)
+   const b = a && partition(rng, [x0, sz, x1, z1], bItems)
+   if (a && b) return [...a, ...b]
+  }
  }
- const sz = r2(z0 + d * frac)
- if (sz - z0 < MIN_LEAF || z1 - sz < MIN_LEAF) return null
- const a = partition(rng, [x0, z0, x1, sz], aItems)
- const b = partition(rng, [x0, sz, x1, z1], bItems)
- return a && b ? [...a, ...b] : null
+ return null
 }
 
 // ------------------------------------------------------- building builder
-// One floor of one building. spec: {program, footprint:[w,d]}.
-// Returns {rooms, doors, furniture, entry} in local coordinates, or
-// null when this attempt's partition cannot satisfy the rules.
-function buildFloor(rng, spec, floorIndex, prefix) {
- const [W, D] = spec.footprint
- const items = spec.program.map(([t, a]) => [t, a * (.85 + .3 * rng())])
+function partitionLeaves(rng, footprint, program) {
+ const [W, D] = footprint
+ const items = program.map(([t, a]) => [t, a * (.85 + .3 * rng())])
  const leaves = partition(rng, [-W / 2, -D / 2, W / 2, D / 2], items)
  if (!leaves) return null
  for (const l of leaves)
   if (l.rect[2] < MIN_LEAF || l.rect[3] < MIN_LEAF || l.rect[2] * l.rect[3] < 1.6) return null
-
- const counts = {}
- const rooms = leaves.map(l => {
-  counts[l.type] = (counts[l.type] || 0) + 1
-  const n = counts[l.type]
-  return {id: `${prefix}${l.type}${n > 1 ? '-' + n : ''}`, name: ROOM_NAMES[l.type] + (n > 1 ? ' ' + n : ''), type: l.type, rect: l.rect, floor: floorIndex}
- })
- const byId = new Map(rooms.map(r => [r.id, r]))
-
- // Shared-wall adjacency with doorable length.
+ return leaves
+}
+const swLen = (a, b) => { const sw = sharedWall(a, b); return sw ? sw.len : 0 }
+function adjacencyOf(rooms) {
  const adj = new Map(rooms.map(r => [r.id, []]))
  for (let i = 0; i < rooms.length; i++) for (let j = i + 1; j < rooms.length; j++) {
   const sw = sharedWall(rooms[i].rect, rooms[j].rect)
   if (sw) { adj.get(rooms[i].id).push({to: rooms[j].id, sw}); adj.get(rooms[j].id).push({to: rooms[i].id, sw}) }
  }
+ return adj
+}
+
+// Doors and furniture for one floor's room list. opts:
+// {prefix, footprint, rootId, exterior, extraExterior:[{room,side,width}]}
+// Returns {doors, furniture, entryDoor} or null when the floor's
+// rooms cannot satisfy the believability checks or the door tree.
+function planFloor(rng, rooms, opts) {
+ const byId = new Map(rooms.map(r => [r.id, r]))
+ const adj = adjacencyOf(rooms)
  const doorable = (a, b) => {
   const link = adj.get(a).find(l => l.to === b)
   return link && link.sw.len >= 1.0 && doorAllowed(byId.get(a).type, byId.get(b).type) ? link : null
  }
-
- // Believability checks on the partition itself (fail = regenerate).
+ // Believability checks on the room set itself (fail = regenerate).
  const baths = rooms.filter(r => r.type === 'bathroom')
- for (let i = 0; i < baths.length; i++) for (let j = i + 1; j < baths.length; j++) {
-  const sw = sharedWall(baths[i].rect, baths[j].rect)
-  if (sw && sw.len > 1.2) return null // no back-to-back bathrooms
- }
+ for (let i = 0; i < baths.length; i++) for (let j = i + 1; j < baths.length; j++)
+  if (swLen(baths[i].rect, baths[j].rect) > 1.2) return null // no back-to-back bathrooms
  const hall = rooms.find(r => r.type === 'hall')
  if (hall && adj.get(hall.id).length < 2) return null
  const kitchen = rooms.find(r => r.type === 'kitchen')
@@ -254,8 +269,7 @@ function buildFloor(rng, spec, floorIndex, prefix) {
  for (const b of rooms.filter(r => r.type === 'bedroom'))
   if (!adj.get(b.id).some(l => ['hall', 'living'].includes(byId.get(l.to).type) && l.sw.len >= 1.0)) return null
 
- // Entry room: living or hall with a real exterior edge.
- const fp = edges(rectOf(0, 0, W, D))
+ const fp = edges(opts.footprint)
  const extEdge = r => {
   const e = edges(r.rect)
   for (const side of ['S', 'E', 'W', 'N'])
@@ -265,12 +279,14 @@ function buildFloor(rng, spec, floorIndex, prefix) {
    }
   return null
  }
- const entry = rooms.find(r => r.type === 'living' && extEdge(r)) || rooms.find(r => r.type === 'hall' && extEdge(r)) ||
-  rooms.find(r => extEdge(r) && !TERMINAL.has(r.type))
- if (!entry) return null
+ let root = opts.rootId ? byId.get(opts.rootId) : null
+ if (!root) {
+  root = rooms.find(r => r.type === 'living' && extEdge(r)) || rooms.find(r => r.type === 'hall' && extEdge(r)) ||
+   rooms.find(r => extEdge(r) && !TERMINAL.has(r.type))
+  if (!root) return null
+ }
 
- // Spanning tree of doors from the entry, over allowed doorable
- // edges; bathrooms and closets are leaves, never through-routes.
+ let seq = 0
  const doors = []
  const doorPairs = new Set()
  const addDoor = (a, b) => {
@@ -280,17 +296,18 @@ function buildFloor(rng, spec, floorIndex, prefix) {
   if (sw.axis === 'x') {
    const west = ra.rect[0] < rb.rect[0] ? ra : rb, east = west === ra ? rb : ra
    const zMid = r2((Math.max(edges(west.rect).N, edges(east.rect).N) + Math.min(edges(west.rect).S, edges(east.rect).S)) / 2)
-   door = {id: `${prefix}door-${doors.length + 1}`, between: [west.id, east.id], at: [sw.at, zMid], wall: 'E', width: r2(Math.min(1.0, Math.max(.75, sw.len - .25))), locked: false}
+   door = {id: `${opts.prefix}door-${++seq}`, between: [west.id, east.id], at: [sw.at, zMid], wall: 'E', width: r2(Math.min(1.0, Math.max(.75, sw.len - .25))), locked: false}
   } else {
    const north = ra.rect[1] < rb.rect[1] ? ra : rb, south = north === ra ? rb : ra
    const xMid = r2((Math.max(edges(north.rect).W, edges(south.rect).W) + Math.min(edges(north.rect).E, edges(south.rect).E)) / 2)
-   door = {id: `${prefix}door-${doors.length + 1}`, between: [north.id, south.id], at: [xMid, sw.at], wall: 'S', width: r2(Math.min(1.0, Math.max(.75, sw.len - .25))), locked: false}
+   door = {id: `${opts.prefix}door-${++seq}`, between: [north.id, south.id], at: [xMid, sw.at], wall: 'S', width: r2(Math.min(1.0, Math.max(.75, sw.len - .25))), locked: false}
   }
   doors.push(door)
   doorPairs.add([a, b].sort().join('|'))
   return door
  }
- const seen = new Set([entry.id]), queue = [entry.id]
+ // Spanning tree from the root; bathrooms and closets are leaves.
+ const seen = new Set([root.id]), queue = [root.id]
  while (queue.length) {
   const cur = queue.shift()
   if (TERMINAL.has(byId.get(cur).type)) continue
@@ -299,41 +316,165 @@ function buildFloor(rng, spec, floorIndex, prefix) {
    seen.add(l.to); addDoor(cur, l.to); queue.push(l.to)
   }
  }
- if (seen.size < rooms.length) return null
- // A few loop doors for tactical choice, never into a closet/bathroom.
+ // Loop doors for tactical choice, never into a closet or bathroom.
  for (const r of rooms) for (const l of adj.get(r.id)) {
   if (doorPairs.has([r.id, l.to].sort().join('|'))) continue
   if (TERMINAL.has(r.type) || TERMINAL.has(byId.get(l.to).type)) continue
   if (doorable(r.id, l.to) && rng() < .22) addDoor(r.id, l.to)
  }
-
- // Exterior doors: the entry, plus a back door where the plan earns one.
+ // Exterior doors: the entry, earned back doors, and any the caller
+ // attached (the garage's vehicle door).
+ const extRooms = new Set()
  const addExteriorDoor = (room, side, width) => {
   const e = edges(room.rect)
   const horiz = side === 'S' || side === 'N'
   const c = horiz ? room.rect[0] : room.rect[1]
   const off = (rng() - .5) * Math.max(0, (horiz ? room.rect[2] : room.rect[3]) - width - 1) * .5
   const at = horiz ? [r2(c + off), r2(e[side])] : [r2(e[side]), r2(c + off)]
-  doors.push({id: `${prefix}door-${doors.length + 1}`, between: [room.id, EXTERIOR], at, wall: side, width, locked: false})
-  return at
+  const door = {id: `${opts.prefix}door-${++seq}`, between: [room.id, EXTERIOR], at, wall: side, width, locked: false}
+  doors.push(door); extRooms.add(room.id)
+  return door
  }
- const entrySide = extEdge(entry)
- addExteriorDoor(entry, entrySide, 1.1)
- const entryDoor = doors[doors.length - 1]
- for (const r of rooms) {
-  if (r === entry || TERMINAL.has(r.type)) continue
-  const side = extEdge(r)
-  if (side && ['kitchen', 'hall', 'dining'].includes(r.type) && rng() < .45) addExteriorDoor(r, side, .95)
+ let entryDoor = null
+ if (opts.exterior) {
+  entryDoor = addExteriorDoor(root, extEdge(root), 1.1)
+  for (const r of rooms) {
+   if (r === root || TERMINAL.has(r.type) || r.type === 'garage' || r.type === 'stairs') continue
+   const side = extEdge(r)
+   if (side && ['kitchen', 'hall', 'dining'].includes(r.type) && rng() < .45) addExteriorDoor(r, side, .95)
+  }
  }
+ for (const x of opts.extraExterior || []) addExteriorDoor(byId.get(x.room), x.side, x.width)
+ // Every room is reached by the tree or by its own exterior door.
+ const reached = new Set([...seen, ...extRooms])
+ if (reached.size < rooms.length) return null
 
- // Furniture, with every door zone of this floor kept clear.
  const zonesFor = roomId => doors
   .filter(d => d.between.includes(roomId))
   .map(d => doorZone(d, d.between[0] === roomId ? +1 : -1))
  const furniture = []
- for (const r of rooms) furnish(rng, r, zonesFor(r.id), furniture, prefix)
+ for (const r of rooms) furnish(rng, r, zonesFor(r.id), furniture, opts.prefix)
+ return {doors, furniture, entryDoor}
+}
 
- return {rooms, doors, furniture, entryDoor, entryRoom: entry.id}
+// Upper-floor room assignment over the shared partition: the stair
+// leaf is fixed, the hall sits next to it, bedrooms take the large
+// leaves, bathrooms and closets the small ones by a hall or bedroom.
+function assignUpperFloor(rng, leaves, stairIdx, program, prefix, f, suffix) {
+ const rooms = new Array(leaves.length).fill(null)
+ const area = i => leaves[i].rect[2] * leaves[i].rect[3]
+ const counts = {}
+ const setRoom = (i, type) => {
+  counts[type] = (counts[type] || 0) + 1
+  const n = counts[type]
+  rooms[i] = {id: `${prefix}${type}${n > 1 ? '-' + n : ''}${suffix}`, name: ROOM_NAMES[type] + (n > 1 ? ' ' + n : ''), type, rect: leaves[i].rect, floor: f}
+ }
+ rooms[stairIdx] = {id: `${prefix}stairs${suffix}`, name: 'Stairwell', type: 'stairs', rect: leaves[stairIdx].rect, floor: f}
+ const free = leaves.map((l, i) => i).filter(i => i !== stairIdx)
+ const need = [...program]
+ const take = t => { const k = need.indexOf(t); if (k < 0) return false; need.splice(k, 1); return true }
+ const drop = i => free.splice(free.indexOf(i), 1)
+ let hallIdx = -1
+ if (need.includes('hall')) {
+  const cands = free.filter(i => swLen(leaves[i].rect, leaves[stairIdx].rect) >= 1.0)
+  if (!cands.length) return null
+  cands.sort((a, b) => free.filter(j => swLen(leaves[b].rect, leaves[j].rect) >= 1.0).length - free.filter(j => swLen(leaves[a].rect, leaves[j].rect) >= 1.0).length)
+  hallIdx = cands[0]
+  setRoom(hallIdx, 'hall'); take('hall'); drop(hallIdx)
+ }
+ // Bedrooms must door to the hall (no living room upstairs), so only
+ // leaves beside the hall leaf qualify; largest first.
+ for (const i of [...free].sort((a, b) => area(b) - area(a))) {
+  if (!need.includes('bedroom')) break
+  if (hallIdx >= 0 && swLen(leaves[i].rect, leaves[hallIdx].rect) < 1.0) continue
+  setRoom(i, 'bedroom'); take('bedroom'); drop(i)
+ }
+ if (need.includes('bedroom')) return null
+ while (need.includes('bathroom')) {
+  const assigned = rooms.filter(Boolean)
+  const cands = free
+   .filter(i => assigned.some(r => (r.type === 'hall' || r.type === 'bedroom') && swLen(leaves[i].rect, r.rect) >= 1.0))
+   .filter(i => !assigned.some(r => r.type === 'bathroom' && swLen(leaves[i].rect, r.rect) > 1.2))
+   .sort((a, b) => area(a) - area(b))
+  if (!cands.length) return null
+  setRoom(cands[0], 'bathroom'); take('bathroom'); drop(cands[0])
+ }
+ while (need.includes('closet')) {
+  const assigned = rooms.filter(Boolean)
+  const cands = free
+   .filter(i => assigned.some(r => (r.type === 'hall' || r.type === 'bedroom') && swLen(leaves[i].rect, r.rect) >= 1.0))
+   .sort((a, b) => area(a) - area(b))
+  if (!cands.length) return null
+  setRoom(cands[0], 'closet'); take('closet'); drop(cands[0])
+ }
+ while (need.length) {
+  if (!free.length) return null
+  setRoom(free[0], need[0]); take(need[0]); drop(free[0])
+ }
+ return free.length ? null : rooms
+}
+
+// One building: a single partition shared by every floor (stacked
+// walls, one stair leaf at the same x,y on all floors), an attached
+// garage on the ground floor when the spec asks for one.
+function buildBuilding(rng, spec, prefix) {
+ const leaves = partitionLeaves(rng, spec.footprint, spec.programs[0])
+ if (!leaves) return null
+ const stories = spec.programs.length
+ let stairIdx = -1
+ if (stories > 1) {
+  // The stair leaf must door to a hall or living room on the ground
+  // floor, so candidates need a hall/living leaf beside them.
+  const cands = leaves.map((l, i) => [l, i]).filter(([l, i]) =>
+   ['closet', 'storage', 'utility', 'dining', 'bedroom', 'office'].includes(l.type) &&
+   l.rect[2] * l.rect[3] >= 5 && l.rect[2] * l.rect[3] <= 16 &&
+   leaves.some((o, j) => j !== i && (o.type === 'hall' || o.type === 'living') && swLen(l.rect, o.rect) >= 1.0))
+  if (!cands.length) return null
+  stairIdx = cands[Math.floor(rng() * cands.length)][1]
+ }
+ const fpRect = rectOf(0, 0, spec.footprint[0], spec.footprint[1])
+ let garageRoom = null, garageExtra = null
+ if (spec.garage) {
+  const side = rng() < .5 ? 'E' : 'W'
+  const gw = r2(range(rng, 4.2, 6)), gd = r2(Math.min(spec.footprint[1] - 1, range(rng, 5.5, 7)))
+  const fe = edges(fpRect)
+  const gx = side === 'E' ? fe.E + gw / 2 : fe.W - gw / 2
+  garageRoom = {id: prefix + 'garage', name: 'Garage', type: 'garage', rect: rectOf(gx, fe.S - gd / 2, gw, gd), floor: 0}
+  garageExtra = {room: garageRoom.id, side: 'S', width: 3.0}
+ }
+ const floors = [], extraDoors = []
+ let entryPoint = null
+ for (let f = 0; f < stories; f++) {
+  const suffix = stories > 1 ? '-f' + f : ''
+  let floorRooms
+  if (f === 0) {
+   const counts = {}
+   floorRooms = leaves.map((l, i) => {
+    if (i === stairIdx) return {id: `${prefix}stairs${suffix}`, name: 'Stairwell', type: 'stairs', rect: l.rect, floor: 0}
+    counts[l.type] = (counts[l.type] || 0) + 1
+    const n = counts[l.type]
+    return {id: `${prefix}${l.type}${n > 1 ? '-' + n : ''}${suffix}`, name: ROOM_NAMES[l.type] + (n > 1 ? ' ' + n : ''), type: l.type, rect: l.rect, floor: 0}
+   })
+   if (garageRoom) floorRooms.push(garageRoom)
+  } else {
+   floorRooms = assignUpperFloor(rng, leaves, stairIdx, spec.programs[f], prefix, f, suffix)
+   if (!floorRooms) return null
+  }
+  const plan = planFloor(rng, floorRooms, {
+   prefix: `${prefix}f${f}-`, footprint: fpRect,
+   rootId: f === 0 ? null : `${prefix}stairs${suffix}`,
+   exterior: f === 0,
+   extraExterior: f === 0 && garageExtra ? [garageExtra] : []
+  })
+  if (!plan) return null
+  floors.push({rooms: floorRooms, doors: plan.doors, furniture: plan.furniture})
+  if (f === 0) entryPoint = outsidePoint(plan.entryDoor)
+  if (f > 0) {
+   const upper = floorRooms.find(r => r.type === 'stairs')
+   extraDoors.push({id: `${prefix}stairs-link-${f}`, between: [`${prefix}stairs-f${f - 1}`, upper.id], at: [upper.rect[0], r2(edges(upper.rect).N)], wall: 'N', width: 1.0, locked: false})
+  }
+ }
+ return {floors, extraDoors, entryPoint}
 }
 
 // ------------------------------------------------------------- assembly
@@ -358,8 +499,6 @@ function assembleLayout(id, name, meta, buildings) {
  }
 }
 
-// Single-building tiers (tiny, small) for this stage; multi-story,
-// garages and compounds arrive in later stages of the generator.
 function outsidePoint(door) {
  const [x, z] = door.at
  if (door.wall === 'S') return [x, r2(z + 1.6)]
@@ -367,10 +506,23 @@ function outsidePoint(door) {
  if (door.wall === 'E') return [r2(x + 1.6), z]
  return [r2(x - 1.6), z]
 }
-function buildSingle(rng, program, footprint) {
- const fl = buildFloor(rng, {program: PROGRAMS[program], footprint}, 0, '')
- if (!fl) return null
- return {floors: [{rooms: fl.rooms, doors: fl.doors, furniture: fl.furniture}], entryPoint: outsidePoint(fl.entryDoor)}
+
+// Per-tier build dispatch. Compounds (large, largest) compose
+// several buildBuilding results in a later stage.
+function buildForTier(rng, tier) {
+ if (tier === 'tiny')
+  return buildBuilding(rng, {footprint: [r2(range(rng, 8.5, 10.5)), r2(range(rng, 6.5, 8))], programs: [PROGRAMS.apartment], garage: false}, '')
+ if (tier === 'small')
+  return buildBuilding(rng, {footprint: [r2(range(rng, 10.5, 13)), r2(range(rng, 8, 10))], programs: [PROGRAMS.house], garage: false}, '')
+ if (tier === 'medium') {
+  const stories = rng() < .4 ? 1 : 2
+  return buildBuilding(rng, {
+   footprint: [r2(range(rng, 12, 15)), r2(range(rng, 9, 11.5))],
+   programs: stories > 1 ? [PROGRAMS.houseGround, PROGRAMS.houseUpper] : [PROGRAMS.houseGround],
+   garage: true
+  }, '')
+ }
+ return null
 }
 
 export function generateMission(opts = {}) {
@@ -379,10 +531,9 @@ export function generateMission(opts = {}) {
  const difficulty = opts.difficulty || 'standard'
  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
   const rng = rngFromSeed(seed, 'attempt-' + attempt)
-  let built = null
-  if (tier === 'tiny') built = buildSingle(rng, 'apartment', [r2(range(rng, 8.5, 10.5)), r2(range(rng, 6.5, 8))])
-  else if (tier === 'small') built = buildSingle(rng, 'house', [r2(range(rng, 10.5, 13)), r2(range(rng, 8, 10))])
-  else return {layout: null, report: {tier, seed, difficulty, attempts: 0, error: `tier ${tier} not yet supported`}}
+  if (!['tiny', 'small', 'medium'].includes(tier))
+   return {layout: null, report: {tier, seed, difficulty, attempts: 0, error: `tier ${tier} not yet supported`}}
+  const built = buildForTier(rng, tier)
   if (!built) continue
   const {layout} = assembleLayout(`gen-${tier}-${seed}`, `Generated ${tier} (${seed})`,
    {source: 'dist/generator.mjs', seed, tier, difficulty}, [built])

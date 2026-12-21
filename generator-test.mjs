@@ -50,7 +50,7 @@ function checkLayout(layout, label) {
 }
 
 // (a) Tiers generate POST-passing layouts within the retry bound.
-for (const tier of ['tiny', 'small']) {
+for (const tier of ['tiny', 'small', 'medium']) {
  for (const seed of [1, 2, 3, 7, 42]) {
   const {layout, report} = generateMission({tier, seed})
   assert(layout, `${tier}/${seed}: generation exhausted retries`)
@@ -74,4 +74,22 @@ for (const tier of ['tiny', 'small']) {
  assert.notEqual(JSON.stringify(a), JSON.stringify(b), 'different seeds must differ')
  console.log('Different seeds produce different layouts')
 }
-console.log('Generator checks passed (stage 1)')
+// Medium: garages exist and multi-story homes link their floors
+// through one stairwell (identical stair rect on every floor).
+{
+ let sawGarage = false, sawTwoStory = false
+ for (const seed of [1, 2, 3, 7, 42, 5, 9, 13]) {
+  const {layout} = generateMission({tier: 'medium', seed})
+  assert(layout, `medium/${seed} failed`)
+  if (layout.rooms.some(r => r.type === 'garage')) sawGarage = true
+  const stairs = layout.rooms.filter(r => r.type === 'stairs')
+  if (stairs.length >= 2) {
+   sawTwoStory = true
+   assert.equal(stairs[0].rect.join(), stairs[1].rect.join(), 'stair rect must be identical across floors')
+  }
+ }
+ assert(sawGarage, 'medium should produce garages')
+ assert(sawTwoStory, 'medium should produce two-story homes')
+ console.log('Medium: garages on the ground floor, stairs stack identically')
+}
+console.log('Generator checks passed (stage 2)')
