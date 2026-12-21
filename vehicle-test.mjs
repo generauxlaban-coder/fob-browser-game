@@ -79,3 +79,12 @@ for(const x of [-3.12,3.12])assert(occupied(cargoBounds,x,1.7))
 assert(occupied(cargoBounds,0,12.25))
 assert(!occupied(cargoBounds,5,1))
 console.log('Tail and outboard wing clear, main and nose gear solid')
+
+import {generatorBounds,towerBounds} from './dist/vehicle-bounds.mjs'
+audit('genny',[1.28,1.43,2.03],generatorBounds)
+for(const [w,h,d] of [[1.41,4.56,2.37],[1.38,4.51,2.33]]){
+ audit('light',[w,h,d],towerBounds(w,d))
+ assert(!occupied(towerBounds(w,d),.44,1))
+}
+assert(!occupied(generatorBounds,.46,.78))
+assert(occupied(generatorBounds,0,.93))

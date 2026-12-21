@@ -130,3 +130,36 @@ export function forklift(parent,mesh){
  box(0,1.15,.551,1.06,.084,.061,0x323438)
  attach()
 }
+
+export function generator(parent,mesh){
+ coat(mesh,'generator',`
+  float enamel=smoothstep(.08,.34,diffuseColor.r-diffuseColor.b);
+  diffuseColor.rgb*=mix(vec3(.42,.46,.52),vec3(.68,.47,.29),enamel);
+  roughnessFactor=mix(.78,.51,enamel);
+  if(p.y<.34 && abs(p.x)<.41){
+   metalnessFactor=.54;
+   roughnessFactor=.45;
+  }`)
+ const {box,hub,attach}=fittings(parent)
+ hub(.592,.262,-.68,.095,5)
+ for(const s of [-1,1]){
+  // Rain hood slats stand proud of a recessed intake with a bolted frame.
+  box(s*.452,.814,-.686,.024,.357,.493,0x302e25)
+  for(let i=0;i<7;i++)box(s*.47,.671+i*.048,-.686,.033,.023,.438,0x99702d)
+  for(const z of [-.296,-.086]){
+   box(s*.454,.938,z,.026,.094,.049,0x343639)
+   box(s*.47,.937,z,.014,.061,.024,0x949088)
+  }
+  for(const z of [-.899,-.47]){
+   for(const y of [.656,.974])box(s*.469,y,z,.015,.02,.02,0xaea286)
+  }
+  box(s*.46,.555,-.188,.015,.046,.192,0x292b2a)
+  box(s*.47,.555,-.188,.009,.029,.129,0xc8c5ae)
+ }
+ // Coupler support, clamp and dropped jack on the stationary drawbar.
+ box(0,.295,.76,.169,.094,.136,0x464543)
+ box(.091,.206,.76,.055,.384,.055,0x787673)
+ box(.091,.017,.76,.14,.028,.111,0x383637)
+ box(.124,.402,.76,.131,.022,.021,0x595656)
+ attach()
+}

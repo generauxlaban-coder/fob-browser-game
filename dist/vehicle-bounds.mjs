@@ -38,3 +38,14 @@ export const cargoBounds=[
  [10.5,11,1.65],[11,11.5,1.58],[11.5,12,1.43],[12,12.5,1.35],
  [12.5,13,1.20],[13,13.5,1.06],[13.5,13.9,.88]
 ].map(([a,b,r])=>[0,(a+b)/2,2*r,b-a])
+
+export const generatorBounds=[
+ [0,-.65,1.29,.75],[0,-.04,.98,.55],[0,.269,.72,.14],
+ [0,.405,.46,.17],[0,.74,.136,.58],[0,.76,.17,.14],[.09,.76,.21,.14]
+]
+// Both sizes of towable light tower share one mesh and triangular drawbar.
+export function towerBounds(w,d){
+ return [[0,-.39,1.42,1.61],[0,.45,1.24,.12],[0,.56,.95,.12],[0,.707,.76,.212],
+  [0,.92,.44,.24],[0,1.11,.31,.17]].map(([x,z,width,length])=>
+   [x,z*d/2.37,width*w/1.41,length*d/2.37])
+}

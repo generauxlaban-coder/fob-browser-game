@@ -29,3 +29,7 @@ a176726 passed all Node gates, verify.py only HANDOFF.md. Studied [Oshkosh L-ATV
 ## Cargo aircraft · reported ready, awaiting device check
 
 7eec25c passed all Node gates, verify.py only HANDOFF.md. Replaced a 4.9 × 27.66 m rectangle with sections of cargo.glb clipped at 1.8 m. Aft limit −13.83 → −3.77 m. The actual free() check at yaw .33 and normal player radius accepted local centreline z −13, −9, −5 and −4.1, rejected −3, both main gear and nose gear, and accepted (5,1) below the wing. Reviewed tail and walk-under views. Bounds approximate the silhouette in steps, not triangle physics.
+
+## Mobile power · reported ready, awaiting device check
+
+23f2538 passed all Node gates, verify.py only HANDOFF.md. Studied [Caterpillar Olympian](https://upload.wikimedia.org/wikipedia/commons/f/f6/Caterpillar_%28Olympian%29_Generator_Set.jpg) and [Cummins](https://upload.wikimedia.org/wikipedia/commons/e/e0/Cumminspower.jpg). Generator enamel and running gear roughness .94 → .51 and .78 nominal. Fitted louver intake, catches, hub bolts and jack, including clamp collision. Checked the cable and generator approach renders. Reverse camera was obstructed by staff. Both trailer tower sizes get tapered drawbar collision only. Lighting remains untouched. Any building-mounted generators are outside this department.
