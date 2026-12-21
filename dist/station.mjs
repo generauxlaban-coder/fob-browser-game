@@ -23,7 +23,7 @@ function mat(n,c,roughness=.78,metalness=.04){
  if(type)finish(m,type,n)
  return m}
 const brick=mat("brick_wall_02",0xb1a697),block=mat("concrete_wall_004",0xe7e7da),plaster=mat("plastered_wall_02",0xaeaf9e),deck=mat("concrete_floor_02",0xadaea9)
-let concrete=mat('concrete_panels',0xbac3ca),soot=mat('chipped_concrete',0x535b60),cement=mat('chipped_concrete',0xd0ccc1),dark=mat('@grey_plaster',0x303537,.51,.45),steel=mat('rolled',0x889092),yellow=mat('chipped_concrete',0xff9522),red=mat('@grey_plaster',0xbe3f21),clad=mat('@corrugated_iron_02',0x959684,.65,.21),roof=mat('@corrugated_iron_02',0x555f67),wood=mat('@wood_table_worn',0xbaa186),oak=mat('@old_wood_floor',0xcbb8a5),blue=mat('@grey_plaster',0x374751),white=mat('@grey_plaster',0xeeeeeb),rock=mat('rock_face_03',0x747474),rust=mat('@green_metal_rust',0x98988b),canvas=mat('@denim_fabric',0x706a47)
+let concrete=mat('concrete_panels',0xbac3ca),soot=mat('chipped_concrete',0x535b60),cement=mat('chipped_concrete',0xd0ccc1),dark=mat('@grey_plaster',0x303537,.51,.45),steel=mat('rolled',0x889092),yellow=mat('chipped_concrete',0xff9522),red=mat('@grey_plaster',0xbe3f21),clad=mat('@corrugated_iron_02',0x959684,.65,.21),roof=mat('@corrugated_iron_02',0x555f67),wood=mat('@wood_table_worn',0xbaa186),oak=mat('@old_wood_floor',0xcbb8a5),blue=mat('@grey_plaster',0x374751),white=mat('@grey_plaster',0xeeeeeb),rock=mat('rock_face_03',0x747474),rust=mat('@green_metal_rust',0x98988b),canvas=mat('@fabric_leather_01',0x706a47,.9,0),crate=mat('@green_metal_rust',0x7d8069,.6,.32)
 const luminous=c=>new T.MeshBasicMaterial({color:c}),hot=luminous(0xffe0a1),cool=luminous(0xe5fbff),ruby=luminous(0xff2707)
 // Break up long repeated walls with vertical dirt streaks, roof runoff
 // and splash around the plinth. Share a single low-frequency texture.
@@ -384,7 +384,7 @@ for(let side of [-1,1]){
   for(let i=-1;i<=1;i++) B(oak,a+i*.68,.106,z,.139,.148,1.45)
   for(let i=-3;i<=3;i++) B(wood,a+i*.247,.207,z,.229,.064,1.46)
   let h=1.09+.39*((j+(side>0?1:0))%3)
-  B(j===1?canvas:wood,a,.236+h*.5,z,1.59,h,1.34)
+  B(j===1?crate:wood,a,.236+h*.5,z,1.59,h,1.34)
   for(let i of [-1,1]){
    B(dark,a+.501*i,.236+h*.5,z,.047,h+.026,1.374)
    B(oak,a,.236+h*(.49+.45*i),z+.686,1.6,.076,.053)
