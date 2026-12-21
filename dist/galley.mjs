@@ -1,5 +1,6 @@
 import {fixture} from './fixtures.mjs'
 import {mealAt,staffed} from './meals.mjs'
+import {nudge} from './placement.mjs'
 
 // Sloped glulam frames span the full dining floor. The ridge strip is glazed,
 // without an opaque roof or ceiling behind it.
@@ -126,9 +127,9 @@ export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,b
   }
   fixture(room,'pot_enamel_01',37.1,1,11.68,.37)
   fixture(room,'pot_enamel_01',43.44,1,11.68,.31)
-  fixture(room,'industrial_storage_cart',48.12,.039,12.9,.84)
+  fixture(room,'industrial_storage_cart',48.12,.039,12.9,.84,nudge(4000).yaw)
   barrier(48.12,12.9,.86,1.15)
-  fixture(room,'korean_fire_extinguisher_01',31.5,.034,14.4,.24)
+  fixture(room,'korean_fire_extinguisher_01',31.5,.034,14.4,.24,nudge(4001).yaw)
   for(const x of [36.38,43.62]){
    B(steel,x,2.13,11.71,2.13,.33,1.06)
    for(let k=0;k<12;k++)B(dark,x-.935+k*.17,1.958,11.7,.069,.027,.74)
