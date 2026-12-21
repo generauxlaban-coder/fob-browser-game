@@ -138,4 +138,52 @@ function stubCtx() {
  }
  console.log('Renderer covers generator-produced layouts on every floor')
 }
+// Objective marker: hidden while its room is unseen, drawn once the
+// room has been observed.
+{
+ const gen = generateMission({tier: 'small', seed: 3}).layout
+ assert(gen, 'small mission should generate a layout')
+ assert(gen.spawns.objective, 'generated mission should have an objective')
+ const hidden = stubCtx()
+ renderTopDown(hidden, gen, {width: 932, height: 430, floor: 0})
+ assert(!hidden.calls.some(c => c.fillStyle === '#57d977'), 'objective diamond must not draw while its room is unseen')
+ const revealed = stubCtx()
+ renderTopDown(revealed, gen, {width: 932, height: 430, floor: 0, seen: new Set([gen.spawns.objective.room])})
+ assert(revealed.calls.some(c => c.fillStyle === '#57d977'), 'objective diamond should draw once its room is seen')
+ console.log('Objective marker waits for its room to be observed')
+}
+// Fog neutrality on a generated medium floor: with nothing seen, every
+// room is still outlined and its furniture still drawn under the wash,
+// and no recorded colour reads as blue.
+{
+ const fog = generateMission({tier: 'medium', seed: 5}).layout
+ assert(fog, 'medium mission should generate a layout')
+ const ids0 = new Set(fog.floors[0].rooms)
+ const ctx = stubCtx()
+ renderTopDown(ctx, fog, {width: 932, height: 430, floor: 0})
+ const outlines = ctx.calls.filter(c => c.m === 'strokeRect')
+ assert.equal(outlines.length, ids0.size, 'every room on floor 0 is outlined under the tint')
+ const floorFurniture = fog.furniture.filter(f => ids0.has(f.room))
+ assert(floorFurniture.length > 0, 'floor 0 should carry furniture')
+ const dim = ctx.calls.filter(c => c.m === 'fillRect' && c.alpha === .5)
+ assert(dim.length >= floorFurniture.length, 'the full layout data is present under the wash')
+ const blueDominant = style => {
+  if (typeof style !== 'string') return false
+  let r, g, b
+  if (/^#[0-9a-fA-F]{6}$/.test(style)) {
+   r = parseInt(style.slice(1, 3), 16)
+   g = parseInt(style.slice(3, 5), 16)
+   b = parseInt(style.slice(5, 7), 16)
+  } else {
+   const m = style.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)
+   if (!m) return false
+   r = +m[1]
+   g = +m[2]
+   b = +m[3]
+  }
+  return b > r + 20 && b > g + 20
+ }
+ assert(!ctx.calls.some(c => blueDominant(c.fillStyle) || blueDominant(c.strokeStyle)), 'no recorded colour may read as blue')
+ console.log('Fog is a neutral black wash with the full layout under it')
+}
 console.log('Top-down foundation checks passed')
