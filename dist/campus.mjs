@@ -5,6 +5,7 @@ import {honorsGarden} from './service.mjs'
 import {motorPool} from './logistics.mjs'
 import {trainingWing} from './training.mjs'
 import {quarters} from './quarters.mjs'
+import {medical} from './medical.mjs'
 import {galley} from './galley.mjs'
 import {adminWing} from './admin.mjs'
 // Room centres, spans and signs share the same coordinate system as navigation.
@@ -16,7 +17,7 @@ export const rooms=[
  ['Barracks',43,-4,14,14,'08'],
  ['Gym',57,-4,11.8,14,'09'],
  ['Mess hall',40,18,18,14,'10'],
- ['Medical',20,18,13,12,'11'],
+ ['Medical',20,18,20,14,'11'],
  ['Motor pool',-42,19,19,12,'12']
 ]
 export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
@@ -55,16 +56,18 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   const garage=c&&motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,clad,roof,yellow,white,put,barrier,prop})
   const wing=cmd&&adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,steel,dark,blue,hot,cool,white,table,screen,seat,rb})
   const mess=name==='Mess hall'&&galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,blue,white,roof,soot})
-  const quiet=(name==='Medical'||name==='Barracks')&&quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen})
+  const quiet=name==='Barracks'&&quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen})
+  const med=name==='Medical'&&medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen})
   const training=['Armory','Lockers','Gym'].includes(name)&&trainingWing({base,s,batch,T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench,red,glass,wood,group})
   if(training)training.shell()
+  else if(med)med.shell()
   else if(quiet)quiet.shell()
   else if(mess)mess.shell()
   else if(wing)wing.shell()
   else if(garage)garage.shell()
   const room=group(0,0,0,base)
   select(room)
-  if(!mess&&!training&&!garage){
+  if(!mess&&!training&&!garage&&!med){
   if(!quiet)B(rug,x,.016,z,w,.036,d)
   B(plaster,x,h-.084,z,w,.13,d)
   for(let side of [-1,1]){

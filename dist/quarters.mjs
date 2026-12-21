@@ -1,13 +1,12 @@
-import {member} from './crew.mjs'
-import {fixture} from './fixtures.mjs'
-import {names,recovery,loss} from './roster.mjs'
+import {names,loss} from './roster.mjs'
 import {nudge} from './placement.mjs'
 
+// Barracks. Medical moved to its own module (medical.mjs) in the
+// December 21, 2026 rebuild; this file is berthing only now.
 // The public side faces south. Glazing stays above eye level along the wards.
 export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen}){
- const medical=name==='Medical'
  const wall=mat('painted_plaster_wall',0xf5f4eb),oak=mat('oak_veneer_01',0xe7bc87,.56)
- const accent=mat('@grey_plaster',medical?0x287b7c:0x475a65)
+ const accent=mat('@grey_plaster',0x475a65)
  const pane=new T.MeshStandardMaterial({color:0x80bac5,metalness:.5,roughness:.12,opacity:.28,transparent:true,depthWrite:false})
  const glass=(...args)=>{B(pane,...args).castShadow=false}
  function shell(){
@@ -26,28 +25,21 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
    B(accent,mid,3.2,face,span,.95,.29)
    B(wall,u-j*.26,1.84,face,.56,3.68,.39)
    B(wall,x+j*1.4,1.84,face,.22,3.68,.4)
-   if(!medical)for(let k=0;k<9;k++)B(oak,u-j*(.68+k*.25),1.8,face+.25,.065,2,.4).rotation.y=.45*j
+   for(let k=0;k<9;k++)B(oak,u-j*(.68+k*.25),1.8,face+.25,.065,2,.4).rotation.y=.45*j
    B(steel,u-j*.32,1.82,rear-.24,.13,3.62,.13)
    for(let i=0;i<3;i++)B(dark,x+j*(1+i*1.85),1.82,rear-.134,.017,3.63,.015)
   }
   B(accent,x,3.21,face,2.66,.96,.28)
   B(wall,x,3.79,z,w+.73,.25,d+.64)
   B(dark,x,3.95,z,w+.76,.077,d+.67)
-  const depth=medical?2.86:1.34
-  B(accent,x,2.83,face+depth/2,medical?10:5,.17,depth)
+  const depth=1.34
+  B(accent,x,2.83,face+depth/2,5,.17,depth)
   B(hot,x,2.73,face+depth-.24,3.74,.04,.08)
   B(blue,x,3.29,face+depth-.09,5.04,.76,.16)
-  mark(medical?'11   /   MEDICAL':'08   /   QUARTERS',x,3.29,face+depth,4.04,.35)
-  if(medical){
-   for(const j of [-1,1]){
-    rb(wall,x+j*4.72,1.4,face+2.55,.31,2.8,.33)
-    B(cool,x+j*4.72,1.85,face+2.73,.041,1.49,.035)
-   }
-  }else{
-   B(accent,x+4,4.39,z,5,.84,d-.26)
-   for(let k=0;k<6;k++)B(steel,x+4,4.1+k*.115,face-.11,4.7,.044,.09)
-   B(dark,x+4,4.86,z,5.36,.11,d)
-  }
+  mark('08   /   QUARTERS',x,3.29,face+depth,4.04,.35)
+  B(accent,x+4,4.39,z,5,.84,d-.26)
+  for(let k=0;k<6;k++)B(steel,x+4,4.1+k*.115,face-.11,4.7,.044,.09)
+  B(dark,x+4,4.86,z,5.36,.11,d)
   for(const j of [-1,1]){
    const a=x+j*2.47
    B(steel,a,4.34,rear+1.44,1.79,.71,1.68)
@@ -61,95 +53,6 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
   put(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex}),a,y,b)
   return {ctx:cv.getContext('2d'),tex}
- }
- function clinic(room){
-  // Reception and accessible lower return.
-  rb(accent,17.47,.58,19.56,3.86,1.1,.79)
-  B(wall,17.47,1.159,19.56,3.98,.065,.86)
-  for(let k=0;k<24;k++)B(oak,15.68+.155*k,.49,19.971,.047,.88,.048)
-  rb(oak,15.02,.404,19.56,1.02,.76,.77)
-  B(wall,15.02,.82,19.56,1.07,.069,.84)
-  screen(16.4,19.42,.76,1.48)
-  fixture(room,'clipboard',18.42,1.197,19.73,.25,.31)
-  mark('CHECK IN',17.47,.65,20.017,1.86,.23,'#183639','#fbfaf3')
-  // Privacy partition and glazed recovery status board.
-  rb(wall,16.43,1.78,17.51,5.65,3.55,.155)
-  B(accent,16.43,1.94,17.616,5.42,2.24,.08)
-  const status=signSurface(16.43,2,17.667,4.98,1.87,1024,384)
-  for(let k=0;k<3;k++)seat(22.91+k*1.06,22.94)
-  fixture(room,'wheelchair_01',25.51,.034,21.22,.76,-1.42+nudge(3000).yaw)
-  barrier(25.51,21.22,1.12,.78)
-  fixture(room,'potted_plant_01',14.25+nudge(3001).dx,.034,22.94+nudge(3001).dz,.79,nudge(3001).yaw)
-  // Consultation room and triage bay share a supply wall.
-  rb(wall,24.19,1.77,19.61,4.38,3.54,.15)
-  rb(wall,24.16,1.77,16.19,4.42,3.54,.15)
-  for(const [v,label] of [[19.61,'01    /    TRIAGE'],[16.19,'02    /    CONSULT']]){
-   mark(label,23.92,2.36,v+.091,2.83,.24,'#174548','#f0fffb')
-   rb(accent,22,.59,v-.85,.14,1.17,1.73)
-   glass(22,2.37,v-.85,.025,2.38,1.73)
-   B(steel,22,2.33,v-1.68,.055,2.48,.063)
-  }
-  table(24.55,13.18,2.97,.97,white)
-  seat(24.16,14.02);screen(23.77,12.99)
-  fixture(room,'industrial_microscope',25.5,.83,13.26,.23)
-  fixture(room,'medical_box',24.57,.83,13.17,.46)
-  rb(white,25.1,.44,18.01,1.13,.83,2.18)
-  B(blue,25.1,.92,18.01,1.09,.14,2.11,.044)
-  B(linen,25.1,1.05,17.28,.91,.14,.43,.057)
-  fixture(room,'vintage_crutches_01',22.61+nudge(3002).dx,.035,18.97+nudge(3002).dz,.35,nudge(3002).yaw)
-  // Ward beds, curtain tracks, chart pockets and monitor heads.
-  mark('RECOVERY',17.82,2.65,12.14,2.19,.26,'#18474a','#eefaff')
-  const beds=[]
-  for(const a of [14.95,17.68]){
-   barrier(a,13.97,1.18,2.4)
-   for(const j of [-1,1])for(const k of [-1,1]){
-    B(steel,a+.51*j,.41,13.97+.96*k,.07,.67,.07)
-    rod(dark,[a+j*.51-.053,.115,13.97+k*.96],[a+j*.51+.053,.115,13.97+k*.96],.083)
-   }
-   B(steel,a,.66,13.97,1.16,.13,2.36)
-   B(linen,a,.81,13.97,1.11,.19,2.27,.049)
-   B(accent,a,.925,14.32,1.13,.105,1.57,.039)
-   B(white,a,.97,13.16,.87,.19,.44,.06)
-   B(steel,a+.72,1.18,13.24,.034,2.32,.034)
-   B(white,a+.66,1.97,13.24,.18,.32,.082)
-   B(dark,a,1.68,12.19,.89,.51,.103)
-   const screen=signSurface(a,1.68,12.253,.84,.44,320,168)
-   const patient=member(room,beds.length?'aircrew':'civ',a,14.93,0)
-   patient.userData.staff=true
-   patient.position.y=1.095
-   patient.rotation.x=-Math.PI/2
-   patient.children[0].visible=false
-   patient.visible=false
-   beds.push({...screen,patient})
-  }
-  B(steel,16.32,3.31,14,.06,.091,3.6)
-  for(let k=0;k<13;k++)B(linen,16.32+.036*(k%2),1.85,12.34+k*.087,.083,2.82,.1)
-  let stamp=''
-  return (t,cam)=>{
-   if(room.visible)for(const {patient} of beds)if(patient.visible)patient.animate(t,.033,cam)
-   const {minutes,patients,percent}=recovery(s),key=minutes+':'+patients.join()
-   if(stamp===key)return
-   stamp=key
-   beds.forEach(({ctx,tex,patient},i)=>{
-    patient.visible=!!patients[i]
-    ctx.fillStyle='#071521';ctx.fillRect(0,0,320,168)
-    ctx.fillStyle=patients[i]?'#7ee3c6':'#a6b8be'
-    ctx.font='bold 48px Arial';ctx.fillText(patients[i]?.toUpperCase()||'READY',13,72)
-    ctx.font='bold 30px monospace';ctx.fillText(patients[i]?minutes+' MIN LEFT':'BED 0'+(i+1),15,137)
-    tex.needsUpdate=true
-   })
-   const c=status.ctx
-   c.fillStyle='#12373c';c.fillRect(0,0,1024,384)
-   c.fillStyle='#9ae8dc';c.font='bold 35px monospace';c.fillText('MEDICAL    /    DUTY STATUS',36,60)
-   c.fillStyle='#ffffff';c.font='bold 60px Arial'
-   c.fillText(patients.length?minutes+' MIN TO CLEARANCE':'NO ACTIVE CASES',36,145)
-   c.fillStyle='#396068';c.fillRect(38,181,940,12)
-   c.fillStyle='#a2e4cf';c.fillRect(38,181,9.4*percent,12)
-   c.font='33px Arial'
-   if(!patients.length)c.fillText('Reception open 24 hours',38,257)
-   for(let i=0;i<patients.length;i++)c.fillText(patients[i],38+i%4*236,248+Math.floor(i/4)*51)
-   status.tex.needsUpdate=true
-  }
  }
  function barracks(room){
   const labels=[]
@@ -241,8 +144,8 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
   }
  }
  function interior(room){
-  B(medical?mat('terrazzo_tiles',0xe1efea):oak,x,.016,z,w,.036,d)
-  return medical?clinic(room):barracks(room)
+  B(oak,x,.016,z,w,.036,d)
+  return barracks(room)
  }
  return {shell,interior}
 }

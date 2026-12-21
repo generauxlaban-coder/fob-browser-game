@@ -119,8 +119,11 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  staff('pilot',14.18,-7.37,-.31)
  staff('raven',34.96,15.024,.14)
  staff('sand',-40.74,-4.5,-1.04)
- staff('aircrew',17.52,18.79,.12)
- crew.at(-1).o.userData.role='Reception'
+ // Medical receptionist: civilian in teal scrubs, seated behind the
+ // rebuilt clinic's check-in desk. She was an aircrew figure in a
+ // flight suit until the December 21, 2026 rebuild (corrections 7).
+ staff('civ',17.6,19.32,.12)
+ Object.assign(crew.at(-1).o.userData,{role:'Reception',pose:'bench',dye:[.45,1.6,1.45]})
  const dining=[crew[13].o,crew[14].o,crew[18].o]
  for(const [id,x,z,yaw] of [['aircrew',36.51,12.63,0],['pilot',43.53,12.63,0],['sand',43.04,18.384,0],['raven',44.04,20.136,pi],['jump',45.04,18.384,0],['aircrew',35.96,21.744,0],['sand',33.96,23.496,pi]]){
   staff(id,x,z,yaw)
@@ -141,7 +144,8 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  analyst('aircrew',-15.86,-4.04,1.76,'Intelligence','chart')
  analyst('civ',-16.57,-7.1,pi,'Linguist','bench')
  analyst('civ',24.16,14.02,pi,'Clinician','bench')
- analyst('aircrew',23.67,17.88,1.58,'Triage','chart')
+ analyst('civ',23.67,17.88,1.58,'Triage','chart')
+ crew.at(-1).o.userData.dye=[.45,1.6,1.45]
  analyst('pilot',-9.02,-1.88,pi,'Signals','bench')
  crew[19].o.userData.pose='mechanic'
  analyst('civ',53.69,.61,pi,'Training','treadmill')
