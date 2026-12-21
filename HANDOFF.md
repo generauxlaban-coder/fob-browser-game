@@ -654,3 +654,35 @@ changed file), per the shift 8 deploy rule.
   for 216bfa9 failed once and was recovered with an empty redeploy
   commit (964afd1); final HEAD verified deployed. Visual verdict
   is the owner's iPhone check, listed in the shift 10 log.
+
+## Graphics foundation F1-F4 (Dec 21, 2026) — reported ready, awaiting device check
+
+From the FOUNDATION section of the Medical redesign plan, Revision 1.
+
+- F1: plaster and rubber re-baked (5th-95th percentile luminance
+  spread 7 to 28 and 4 to 29). Every finish in `dist/finishes/`
+  now measures 21 or more.
+- F2: a `_rough.jpg` per finish in use and per `surface()` material.
+  `dist/grounding.mjs` is the shared contact-shadow helper. No room
+  uses it yet; Medical is the first. No AO maps: no source set in
+  the repo provides one. The clinictile and curtainfabric sets still
+  need roughness maps when Medical wires them in.
+- F4: plaza spawn draw calls, main camera pass 1498 to 587, shadow
+  pass 555 to 238 (caps 600 and 300). Staff Lot main pass 492 to 358.
+  In `material.mjs`: `condense` (prop templates), `instance` (four or
+  more fixed copies), `unite` (base-wide batches), `sharedCaster`
+  (one shadow mesh for batched geometry). The office wall lamp glass
+  is now plain transparency; its transmission pass redrew the base.
+  The 451 collision entries are identical before and after.
+  Anything that moves or toggles visibility must stay out of these.
+- F3: shipped Quality pixel ratio cap is 2.0, stepping down to 1.5
+  and no lower when the frame rate drops under 26, then recovering.
+  Verified at 932x430 and 956x440. The total-pixel budget still
+  limits tablets and desktops (iPad 1.33). Performance keeps 1.34.
+- Performance is the DEFAULT mode, and 1.34 on a 3x phone is the 20
+  percent of native the plan describes. Judge F3 with Field menu,
+  GRAPHICS, QUALITY selected. Frame rate on the iPhone is unmeasured.
+- Open: `painted_plaster_wall` (17), `concrete_wall_004` (16),
+  `corrugated_iron_02` (18), `hangar_concrete_floor` (18) and
+  `green_metal_rust` (12) sit under the 20-level floor but live
+  outside `dist/finishes/`, so they were not re-baked.
