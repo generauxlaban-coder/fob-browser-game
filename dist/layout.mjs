@@ -25,7 +25,8 @@ export const FOB_LAYOUT = {
   source: 'Transcribed from campus.mjs (rooms table), station.mjs (office, hangar), command.mjs, admin.mjs, quarters.mjs, galley.mjs, logistics.mjs, training.mjs.',
   notes: 'The FOB is the home base, not a mission: spawns.objective is null by design. Command HQ (command.mjs) is represented by its Captain\'s Office room; the office door opens into the HQ aisle. Furniture transcription for the briefing, armory, lockers and gym interiors is pending; their rooms and doors are complete.'
  },
- floors: [{index: 0, rooms: ['operations', 'briefing', 'armory', 'lockers', 'barracks', 'gym', 'mess', 'medical', 'motorpool', 'office', 'hangar']}],
+ floors: [{index: 0, rooms: ['operations', 'briefing', 'armory', 'lockers', 'barracks', 'gym', 'mess', 'medical', 'motorpool', 'office', 'hangar']},
+          {index: 1, rooms: ['medical-upper']}],
  // campus.mjs `rooms` table (name, x, z, w, d, id), plus the captain's
  // office (station.mjs floor slab 11.91 x 9.97 at [0,-3.885]) and
  // Hangar 05 (station.mjs, fx=-6, fz=-37, clad walls at x=fx+-12,
@@ -38,7 +39,8 @@ export const FOB_LAYOUT = {
   {id: 'barracks', name: 'Barracks', type: 'quarters', rect: [43, -4, 14, 14]},
   {id: 'gym', name: 'Gym', type: 'gym', rect: [57, -4, 11.8, 14]},
   {id: 'mess', name: 'Mess hall', type: 'mess', rect: [40, 18, 18, 14]},
-  {id: 'medical', name: 'Medical', type: 'medical', rect: [20, 18, 13, 12]},
+  {id: 'medical', name: 'Medical', type: 'medical', rect: [20, 18, 20, 14]},
+  {id: 'medical-upper', name: 'Medical — Ward 2', type: 'medical', rect: [20, 18, 20, 14]},
   {id: 'motorpool', name: 'Motor pool', type: 'motorpool', rect: [-42, 19, 19, 12]},
   {id: 'office', name: "Captain's Office", type: 'office', rect: [0, -3.885, 11.91, 9.97]},
   {id: 'hangar', name: 'Hangar 05', type: 'hangar', rect: [-6, -36.95, 24.8, 22.1]}
@@ -53,7 +55,8 @@ export const FOB_LAYOUT = {
   {id: 'barracks-door', between: ['barracks', EXTERIOR], at: [43, 3], wall: 'S', width: 1.2, locked: false},
   {id: 'gym-door', between: ['gym', EXTERIOR], at: [57, 3], wall: 'S', width: 1.2, locked: false},
   {id: 'mess-door', between: ['mess', EXTERIOR], at: [40, 25], wall: 'S', width: 1.8, locked: false},
-  {id: 'medical-door', between: ['medical', EXTERIOR], at: [20, 24], wall: 'S', width: 1.2, locked: false},
+  {id: 'medical-door', between: ['medical', EXTERIOR], at: [20, 25], wall: 'S', width: 1.2, locked: false},
+  {id: 'medical-stair', between: ['medical-upper', 'medical'], at: [28.7, 25], wall: 'S', width: 1, locked: false},
   // Vehicle shutter throat, logistics.mjs shell.
   {id: 'motorpool-door', between: ['motorpool', EXTERIOR], at: [-42, 25], wall: 'S', width: 8.6, locked: false},
   {id: 'office-door', between: ['office', EXTERIOR], at: [0, 1.1], wall: 'S', width: 1.1, locked: false},
@@ -79,17 +82,22 @@ export const FOB_LAYOUT = {
   {id: 'mess-counter', room: 'mess', kind: 'serving counter', at: [40, 13.62], size: [13.3, 1.15], cover: 'chest'},
   {id: 'mess-fridge-w', room: 'mess', kind: 'fridge', at: [33.23, 11.83], size: [1.44, 1.01], cover: 'full'},
   {id: 'mess-fridge-e', room: 'mess', kind: 'fridge', at: [46.77, 11.83], size: [1.44, 1.01], cover: 'full'},
-  // Medical, quarters.mjs clinic().
-  {id: 'medical-reception', room: 'medical', kind: 'reception desk', at: [17.47, 19.56], size: [3.86, .79], cover: 'chest'},
-  {id: 'medical-return', room: 'medical', kind: 'return desk', at: [15.02, 19.56], size: [1.02, .77], cover: 'chest'},
-  {id: 'medical-partition', room: 'medical', kind: 'partition', at: [16.43, 17.51], size: [5.65, .16], cover: 'full'},
-  {id: 'medical-ward-partition-1', room: 'medical', kind: 'partition', at: [24.19, 19.61], size: [4.38, .15], cover: 'full'},
-  {id: 'medical-ward-partition-2', room: 'medical', kind: 'partition', at: [24.16, 16.19], size: [4.42, .15], cover: 'full'},
-  {id: 'medical-bed', room: 'medical', kind: 'bed', at: [25.1, 18.01], size: [1.13, 2.18], cover: 'low'},
-  {id: 'medical-wheelchair', room: 'medical', kind: 'wheelchair', at: [25.51, 21.22], size: [1.12, .78], cover: 'low'},
-  {id: 'medical-seat-1', room: 'medical', kind: 'waiting seat', at: [22.91, 22.94], size: [.47, .48], cover: 'low'},
-  {id: 'medical-seat-2', room: 'medical', kind: 'waiting seat', at: [23.97, 22.94], size: [.47, .48], cover: 'low'},
-  {id: 'medical-seat-3', room: 'medical', kind: 'waiting seat', at: [25.03, 22.94], size: [.47, .48], cover: 'low'},
+  // Medical, medical.mjs (rebuilt 20 x 14 over two stories; upper
+  // floor furniture is not transcribed).
+  {id: 'medical-reception', room: 'medical', kind: 'reception desk', at: [17.6, 20.15], size: [3.3, .82], cover: 'chest'},
+  {id: 'medical-board', room: 'medical', kind: 'partition', at: [14.7, 19.6], size: [2.86, .16], cover: 'full'},
+  {id: 'medical-waiting-1', room: 'medical', kind: 'waiting seats', at: [12.6, 23.7], size: [4.6, .5], cover: 'low'},
+  {id: 'medical-waiting-2', room: 'medical', kind: 'waiting seats', at: [12.6, 21.7], size: [4.6, .5], cover: 'low'},
+  {id: 'medical-station', room: 'medical', kind: 'counter', at: [21.3, 17.9], size: [3.7, .82], cover: 'chest'},
+  {id: 'medical-triage-1', room: 'medical', kind: 'bed', at: [25.6, 17.6], size: [1, 2.26], cover: 'low'},
+  {id: 'medical-triage-2', room: 'medical', kind: 'bed', at: [28.4, 17.6], size: [1, 2.26], cover: 'low'},
+  {id: 'medical-treatment', room: 'medical', kind: 'bed', at: [19.2, 12.9], size: [1, 2.26], cover: 'low'},
+  {id: 'medical-consult', room: 'medical', kind: 'desk', at: [24.3, 13.2], size: [2.6, .95], cover: 'chest'},
+  {id: 'medical-pharmacy', room: 'medical', kind: 'counter', at: [26.15, 13.2], size: [.45, 2.3], cover: 'chest'},
+  {id: 'medical-bed-1', room: 'medical', kind: 'bed', at: [12.3, 13.6], size: [1.16, 2.36], cover: 'low'},
+  {id: 'medical-bed-2', room: 'medical', kind: 'bed', at: [15.1, 13.6], size: [1.16, 2.36], cover: 'low'},
+  {id: 'medical-wheelchair', room: 'medical', kind: 'wheelchair', at: [16.95, 22.75], size: [1.12, .78], cover: 'low'},
+  {id: 'medical-break', room: 'medical', kind: 'table', at: [15.2, 17.4], size: [1.3, .8], cover: 'low'},
   // Motor pool, logistics.mjs interior().
   {id: 'motorpool-lift-w', room: 'motorpool', kind: 'vehicle lift', at: [-44.52, 18.68], size: [.68, 3.19], cover: 'chest'},
   {id: 'motorpool-lift-e', room: 'motorpool', kind: 'vehicle lift', at: [-39.48, 18.68], size: [.68, 3.19], cover: 'chest'},
