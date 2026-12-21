@@ -628,11 +628,11 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    patient.userData.plain=true
    patient.userData.pose='patient'
    patient.userData.recline=[PI/6,PI/12][i]
-   // The crew models face local -z: pitch +90 lays the figure on its
-   // back, the half turn puts the head on the pillow at the north wall.
-   patient.rotation.set(PI/2,PI,0,'YXZ')
+   // The crew models face local +z: pitch -90 lays the figure on its
+   // back with the head toward the pillow at the north wall.
+   patient.rotation.set(-PI/2,0,0,'YXZ')
    const [px,pz]=bed.p(bed.hz+.92)
-   patient.position.set(px,bed.top+.07,pz)
+   patient.position.set(px,bed.top+.03,pz)
    patient.visible=false
    beds.push({patient,scr})
   }
@@ -872,12 +872,12 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    staff.push(o)
    return o
   }
-  worker('civ',20.6,16.95,0,{pose:'bench',dye:[3.2,3.2,3.1]})
-  worker('civ',22.2,16.95,0,{pose:'bench',dye:[.45,1.6,1.45]})
+  worker('civ',20.6,16.95,0,{pose:'bench',dye:[3.2,3.2,3.1],skin:[.07,.055,.04],hair:[0.046,0.059,0.09],wear:['stethoscope']})
+  worker('civ',22.2,16.95,0,{pose:'bench',dye:[.45,1.6,1.45],skin:[1.1,1.15,1.09],hair:[0.96,0.47,0.3],wear:['watch']})
   worker('sand',13.7,14.6,PI,{plain:true})
-  worker('civ',20.5,14.2,-PI/2,{pose:'chart',dye:[.3,1.1,1.3]})
-  worker('civ',12.55,23.7,PI,{pose:'bench'})
-  worker('civ',28.2,12.6,PI,{pose:'chart',dye:[3.2,3.2,3.1]})
+  worker('civ',20.5,14.2,-PI/2,{pose:'chart',dye:[.3,1.1,1.3],skin:[.6,.62,.4],hair:[0.19,0.18,0.18],wear:['glasses']})
+  worker('civ',12.55,23.7,PI,{pose:'bench',skin:[1.07,1.08,1.15],hair:[2.1,2.5,2.2],wear:['watch']})
+  worker('civ',28.2,12.6,PI,{pose:'chart',dye:[3.2,3.2,3.1],skin:[.85,.92,.7],hair:[0.046,0.059,0.09],wear:['glasses']})
   // Stair tower, ground level: a closed door and a flight rising
   // inside. The tower is scenery until an engine floor system exists.
   rb(wall,27.5,1.77,20.72,.14,3.54,2.14)
@@ -938,9 +938,9 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    Object.assign(o.userData,opts)
    staff.push(o)
   }
-  upstairs('civ',14.4,18.55,0,{pose:'chart',dye:[.45,1.6,1.45]})
-  upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1]})
-  upstairs('civ',26.5,22.6,Math.PI,{pose:'chart'})
+  upstairs('civ',14.4,18.55,0,{pose:'chart',dye:[.45,1.6,1.45],skin:[.22,.19,.13],hair:[0.19,0.18,0.18],wear:['watch']})
+  upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1],skin:[.03,.025,.02],hair:[1.35,2.06,3.5],wear:['stethoscope']})
+  upstairs('civ',26.5,22.6,Math.PI,{pose:'chart',skin:[.72,.7,.42],hair:[0.65,0.6,0.5],wear:['glasses']})
   shade.finish()
   let shown=''
   let last=0
