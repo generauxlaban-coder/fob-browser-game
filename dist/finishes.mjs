@@ -7,13 +7,14 @@ const profiles={
  rib:[2.4,1.2,.61,.32,.88],
  rolled:[.72,.72,.43,.69,.47],
  rubber:[1.2,1.2,.92,0,.5],
- terrazzo:[2,2,.42,0,.55]
+ terrazzo:[2,2,.42,0,.55],
+ largetile:[2.4,2.4,.42,0,.55]
 }
 const types={
  smooth_concrete_floor:'cast',concrete_floor_02:'cast',concrete_panels:'cast',
  chipped_concrete:'cast',oak_veneer_01:'rift','@old_wood_floor':'rift',
  long_white_tiles:'ceramic','@corrugated_iron_02':'rib',rolled:'rolled',
- rubber_tiles:'rubber',terrazzo_tiles:'terrazzo'
+ rubber_tiles:'rubber',terrazzo_tiles:'terrazzo',large_floor_tiles_02:'largetile'
 }
 export function finishType(name,color){
  return name==='chipped_concrete'&&color===0xff9522?undefined:types[name]
