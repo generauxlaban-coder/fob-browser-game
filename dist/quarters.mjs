@@ -264,7 +264,7 @@ export function quarters({T,s,x,z,w,d,name,face,rear,base,mat,rb,B,barrier,put,r
   B(dark,42.55,FY+.27,-3.2,.08,.55,.08)
   fixture(room,'american_football',42.55,FY+.59,-3.35,.263,.37)
   worker('civ',43.3,-3.2,Math.PI/2,{pose:'bench'},FY)
-  worker('plain',42.75,-5.6,Math.PI/2,{pose:'chart'},FY)
+  worker('sand',42.75,-5.6,Math.PI/2,{plain:true,pose:'chart'},FY)
   // Stair tower upper door and the descending flight inside.
   B(wall,48.9,FY+1.77,-11.5,.14,3.54,2.8)
   B(dark,48.82,FY+1.05,-11.5,.06,2.05,.95)

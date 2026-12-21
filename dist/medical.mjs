@@ -264,7 +264,7 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mar
   // uniform watches the recovery bay, a nurse charts in Treatment,
   // and one patient waits. No flight kits inside the hospital.
   function worker(id,cx,cz,yaw,opts={}){
-   const o=member(room,id,cx,0,cz,yaw)
+   const o=member(room,id,cx,cz,yaw)
    Object.assign(o.userData,opts)
    staff.push(o)
    return o

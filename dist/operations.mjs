@@ -122,7 +122,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   B(mat('@grey_plaster',0x77827c),-16.5,.03,-2.6,7.4,.012,5.2)
   const staff=[]
   function worker(id,cx,cz,yaw,opts={}){
-   const o=member(room,id,cx,0,cz,yaw)
+   const o=member(room,id,cx,cz,yaw)
    Object.assign(o.userData,opts)
    staff.push(o)
    return o
@@ -136,7 +136,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   for(const j of [-1,1])B(steel,-16.5,.963,-2.9+j*.9,2.95,.033,.05)
   fixture(room,'clipboard',-15.6,.97,-3.3,.24,.2)
   fixture(room,'plastic_thermos',-17.9,.97,-2.2,.085)
-  worker('plain',-16.5,-1.5,0,{pose:'chart'})
+  worker('sand',-16.5,-1.5,0,{plain:true,pose:'chart'})
   // Analyst desks on the open floor: screens, paper, stationery.
   table(-12.6,-0.9,3.2,1.02,oak)
   screen(-13.2,-1.05,1.26);screen(-11.9,-1.05,.91)
@@ -149,7 +149,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   screen(-8.75,-3.45,1.04)
   seat(-8.55,-2.42)
   fixture(room,'clipboard',-9.35,.83,-3.18,.4,.3)
-  worker('plain',-8.55,-2.42,0,{pose:'bench'})
+  worker('sand',-8.55,-2.42,0,{plain:true,pose:'bench'})
   // Server / comms room, east against the rear wall: enclosed,
   // glazed front with an open return at its east end, three racks.
   rb(wall,-10.6,1.77,-7.9,.14,3.54,4.6)
@@ -167,7 +167,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
     B(k%5?cool:hot,a+.23,.22+k*.142,-8.98,.043,.027,.036)
    }
   }
-  worker('plain',-8.6,-8.3,0,{pose:'chart'})
+  worker('sand',-8.6,-8.3,0,{plain:true,pose:'chart'})
   // Evidence room, north-west: the existing investigation board on
   // its rear wall, a cabinet and a working table inside. The board
   // content is unchanged; only the wall moved with the building.
@@ -236,7 +236,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
    chair(cx,-8.4,Math.PI,FY,false)
   }
   workerUp('civ',-13.5,-8.4,0,{pose:'bench'})
-  workerUp('plain',-16.9,-6.35,Math.PI,{pose:'chart'})
+  workerUp('sand',-16.9,-6.35,Math.PI,{plain:true,pose:'chart'})
   // Watch office, glazed, at the north end of the east plate.
   barrier(-8.9,-3.4,4.6,.1)
   glass(-8.9,FY+1.79,-3.4,4.6,3.46,.025)
@@ -244,7 +244,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   mark('WATCH OFFICER',-8.9,FY+2.62,-3.31,2.2,.26,'#183639','#fbfaf3')
   deskUp(-9.0,-4.7)
   chair(-9.0,-3.95,Math.PI,FY,false)
-  workerUp('plain',-9.0,-3.95,0,{pose:'bench'})
+  workerUp('sand',-9.0,-3.95,0,{plain:true,pose:'bench'})
   // Meeting corner at the south end of the east plate.
   B(oak,-8.9,FY+.74,-0.2,2.6,.06,1.2)
   for(const j of [-1,1])for(const k of [-1,1])B(dark,-8.9+j*1.1,FY+.37,-0.2+k*.45,.08,.74,.08)
