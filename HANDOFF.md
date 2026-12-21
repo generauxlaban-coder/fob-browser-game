@@ -686,3 +686,71 @@ From the FOUNDATION section of the Medical redesign plan, Revision 1.
   `corrugated_iron_02` (18), `hangar_concrete_floor` (18) and
   `green_metal_rust` (12) sit under the 20-level floor but live
   outside `dist/finishes/`, so they were not re-baked.
+
+## Medical redesign, plan steps 2-7 (Dec 21, 2026) — partly built, reported ready, awaiting device check
+
+Built to `docs/plans/blackline-medical-redesign-plan-2026-12-21.md`
+Revision 1, in `dist/medical.mjs`. New gate: `node medical-test.mjs`.
+
+Built:
+- Shell to the wall schedule; automatic entrance D1.
+- Ground floor rooms 4.1-4.10; doors D2-D6 and D11; shared bed builder.
+- RECOVERY hub spot moved to (13.7, 13.4). Injured operators lie on the
+  live beds ('patient' pose in `crew.mjs`). The status board no longer
+  throws when someone is injured.
+- Upper floor: Ward 2, Cardiology, Neurology, Radiology (D9).
+- `dist/reflector.mjs`: three.js r160 Reflector, MIT, only its import
+  path changed. It refreshes only while the camera is inside the WC.
+- `dist/layout.mjs` Medical entries match the build.
+
+Faces (skin / hair / worn item), one unique skin tone each:
+- Doctor: deep brown / black / stethoscope
+- Station nurse: light warm / auburn / watch
+- Treatment nurse: olive / dark brown / glasses
+- Waiting patient: fair / blond / watch
+- Pharmacist: light golden / black / glasses
+- Ward nurse: medium brown / dark brown / watch
+- Cardiology: darkest / grey / stethoscope
+- Laboratory: golden / light brown / glasses
+- Receptionist: medium dark / salt and pepper / watch
+- Clinician: rosy medium / grey / glasses
+- Triage nurse: base tone / dark brown / scrub cap
+
+The civ model has no hair-style or facial-hair variants to swap.
+
+Main-pass draws at 932x430, before Medical to now: spawn 587 to 600
+(the cap is under 600, so this is one over), Medical 636 to 679, roof
+950 to 1000, Staff Lot 358 unchanged. Shadow pass 238 to 239. Facing the
+WC mirror costs about 908. Colliders 451 to 482. iPhone frame rate is
+unmeasured.
+
+Not built, waiting on Bob:
+1. Stair (section 5): foot and arrival have 0.31 m. Proposal: move the
+   stair block 0.65 m north. The old stair tower is still in place.
+2. D7: two 0.8 m leaves do not fit flat on the core-side wall.
+3. Elevator, D8 and D10: held with the core.
+4. Laboratory: bench and figure stand in the elevator's upper clear
+   zone. The old east-plate desks are still in place.
+5. Upper WC and Ward 2 have no scheduled door. Ward 2 is built open to
+   the gallery; the WC and its mirror are not built.
+6. Printer credenza: overlaps the fixed triage figure; left out.
+
+Plan conflicts in what is built:
+1. Status board: no wall at x 18.3. Interim at x 13.6, z 19.6 wall.
+2. D6: the reception desk covers 0.35 m of the opening, 0.33 m in front.
+3. D4 opens onto triage bay 1, 0.84 m from wall to stretcher.
+4. D3's margin comes within 0.07 m of the fixed clinician chair.
+5. A `plaza.mjs` planter at (10.65, 20.7) stands inside the waiting
+   room (correction 35) and overlaps the wheelchair. Outside the plan's
+   files, so untouched.
+6. The `sand` model has its helmet and vest in the mesh; `plain:true`
+   cannot remove them. Affects the corpsman and both patients.
+
+Choices made where the plan had no room, for Bob to confirm: beds moved
+to touch the north wall; headwall panels where that wall is glass; BAY
+signs on the wall over the beds; directory on the storefront mullion;
+corpsman at (13.7, 14.6) because (13.9, 15.78) is in the break room;
+extra desk items to meet the four-item rule.
+
+Checks: `test.cjs`, lighting, loading, topdown, generator and medical
+tests pass. `verify.py` stops at the known HANDOFF.md mismatch.
