@@ -85,7 +85,7 @@ function sleeveMask(g){
  return limb
 }
 const rigs=new Map()
-function rig(src,id,staff){
+function rig(src,id,staff,dye){
  const g=src.geometry,h=g.boundingBox.max.y
  let bones=[]
  function joint(p,x,y,z){
@@ -129,16 +129,19 @@ function rig(src,id,staff){
  m.color.multiplyScalar(id==='raven'?1.69:id==='generaux'?1.26:1.03)
  uniform(m,id)
  // Change the original navy cotton dye only. Preserve the fabric folds,
- // skin tones and trousers when posing the model.
- if(!staff&&id==='civ'){
+ // skin tones and trousers when posing the model. A placed figure may
+ // carry its own dye (userData.dye, an [r,g,b] multiplier): medical
+ // staff use it for teal scrubs and a white coat.
+ if(id==='civ'&&(dye||!staff)){
+  const tint=dye?`vec3(${dye.join(',')})`:'vec3(.31,1.51,.79)'
   m.onBeforeCompile=sh=>{
    sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec3 dye=diffuseColor.rgb;
     float fabric=smoothstep(.04,.22,(dye.b-max(dye.r,dye.g))/max(.001,dye.b));
-    diffuseColor.rgb=mix(dye,dye.b*vec3(.31,1.51,.79),fabric);
+    diffuseColor.rgb=mix(dye,dye.b*${tint},fabric);
    `)
   }
-  m.customProgramCacheKey=()=> 'pine-polo'
+  m.customProgramCacheKey=()=>dye?'civ-dye-'+dye.join('-'):'pine-polo'
  }
  // Work in bind space so the weave stays attached during skinning. Suppress
  // frequencies above the pixel footprint, especially on low-DPR handsets.
@@ -184,8 +187,10 @@ export function member(parent,id,x,z,yaw=0,look){
  feet.material.visible=false
  placed(asset(id).then(src=>{
   if(disposed)return
-  body=rig(src,id,person.userData.staff);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
-  body.kit=dress(body,id,look)
+  body=rig(src,id,person.userData.staff,person.userData.dye);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
+  // userData.plain leaves an operator model in its base uniform, with no
+  // helmet or vest: working dress for roles like the clinic corpsman.
+  body.kit=person.userData.plain?null:dress(body,id,look)
   body.skin.position.y=officer?.021:0;person.add(body.skin)
   person.updateMatrixWorld(true)
   body.skin.layers.enable(21)
