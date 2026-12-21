@@ -2,6 +2,7 @@ import {trainingProps} from './training5.mjs'
 import {armoryProps} from './armory5.mjs'
 import {names} from './roster.mjs'
 import {fixture} from './fixtures.mjs'
+import {nudge} from './placement.mjs'
 
 export const stations=[
  ['TREADMILL',54.6,.55,'Endurance',20],
@@ -176,7 +177,7 @@ export function trainingWing(api){
    for(const v of [-30.82,-25.51])bench(u,v,1.87)
    B(yellow,u,.042,-28,.048,.003,2.96)
   }
-  fixture(room,'rubber_boots',37.21,.042,-25,.327)
+  fixture(room,'rubber_boots',37.21,.042,-25,.327,nudge(5000).yaw)
   fixture(room,'plastic_thermos',42.12,.49,-25.51,.096)
   mark('PERSONAL   EQUIPMENT',40,2.82,-33.84,5.55,.36)
   B(blue,41.74,.063,-30,1.6,.047,1.44)
