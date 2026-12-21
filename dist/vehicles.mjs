@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
 import {batch} from './material.mjs'
 export function aviation({base,parent,truck,cam,B,rod,put,group,wire,flare,decal,mat,cool,hot,ruby,glass,dark,steel,white,yellow,red,barrier,blocks,setParent}){
-const PI=Math.PI,{sin,cos}=Math,navy=mat('@grey_plaster',0x485053,.59,.32),carbon=mat('@grey_plaster',0x1a1e21,.74,.04),olive=mat('@denim_fabric',0x646457),teal=mat('@grey_plaster',0x108c91,.28,.56)
+const PI=Math.PI,{sin,cos}=Math,navy=mat('@metal_plate',0x485053,.59,.32),carbon=mat('@metal_plate',0x1a1e21,.74,.04),olive=mat('@denim_fabric',0x646457),teal=mat('@metal_plate',0x108c91,.28,.56)
 const sphere=new T.SphereGeometry(1,24,16)
 function ell(c,x,y,z,w,h,d){let m=put(sphere,c,x,y,z);m.scale.set(w,h,d);return m}
 function patch(m,points){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));let idx=[],uv=[]
