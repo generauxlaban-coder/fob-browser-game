@@ -728,7 +728,9 @@ Not built, waiting on Bob:
 1. Stair (section 5): foot and arrival have 0.31 m. Proposal: move the
    stair block 0.65 m north. The old stair tower is still in place.
 2. D7: two 0.8 m leaves do not fit flat on the core-side wall.
-3. Elevator, D8 and D10: held with the core.
+3. Elevator, D8 and D10: held with the core. The plan asks for a cab
+   visible at ground level behind doors that are always closed; does the
+   panel get a window, or is the cab dropped?
 4. Laboratory: bench and figure stand in the elevator's upper clear
    zone. The old east-plate desks are still in place.
 5. Upper WC and Ward 2 have no scheduled door. Ward 2 is built open to
