@@ -23,7 +23,7 @@ export const FOB_LAYOUT = {
  name: 'Forward Operating Base',
  meta: {
   source: 'Transcribed from campus.mjs (rooms table), station.mjs (office, hangar), command.mjs, admin.mjs, quarters.mjs, galley.mjs, logistics.mjs, training.mjs.',
-  notes: 'The FOB is the home base, not a mission: spawns.objective is null by design. Command HQ (command.mjs) is represented by its Captain\'s Office room; the office door opens into the HQ aisle. Furniture transcription for the briefing, armory, lockers and gym interiors is pending; their rooms and doors are complete.'
+  notes: 'The FOB is the home base, not a mission: spawns.objective is null by design. Command HQ (command.mjs) is represented by its Captain\'s Office room; the office door opens into the HQ aisle. Furniture transcription for the briefing and gym interiors is pending; their rooms and doors are complete. Armory and lockers furniture was transcribed with the Shift 8 rebuild (weapon wall, bench, racks; cages, benches, annex partition as one rect across its door gap).'
  },
  floors: [{index: 0, rooms: ['operations', 'briefing', 'armory', 'lockers', 'barracks', 'gym', 'mess', 'medical', 'motorpool', 'office', 'hangar']},
           {index: 1, rooms: ['medical-upper']}],
@@ -34,8 +34,8 @@ export const FOB_LAYOUT = {
  rooms: [
   {id: 'operations', name: 'Operations', type: 'office', rect: [-12.2, -3.9, 11.7, 11]},
   {id: 'briefing', name: 'Briefing', type: 'briefing', rect: [12.2, -3.9, 11.7, 11]},
-  {id: 'armory', name: 'Armory', type: 'armory', rect: [27, -28, 12, 12]},
-  {id: 'lockers', name: 'Lockers', type: 'lockers', rect: [40, -28, 12, 12]},
+  {id: 'armory', name: 'Armory', type: 'armory', rect: [27, -28, 12, 16]},
+  {id: 'lockers', name: 'Lockers', type: 'lockers', rect: [41, -28, 12, 16]},
   {id: 'barracks', name: 'Barracks', type: 'quarters', rect: [43, -4, 14, 14]},
   {id: 'gym', name: 'Gym', type: 'gym', rect: [57, -4, 11.8, 14]},
   {id: 'mess', name: 'Mess hall', type: 'mess', rect: [40, 18, 18, 14]},
@@ -50,8 +50,10 @@ export const FOB_LAYOUT = {
  doors: [
   {id: 'operations-door', between: ['operations', EXTERIOR], at: [-12.2, 1.6], wall: 'S', width: 1.2, locked: false},
   {id: 'briefing-door', between: ['briefing', EXTERIOR], at: [12.2, 1.6], wall: 'S', width: 1.2, locked: false},
-  {id: 'armory-door', between: ['armory', EXTERIOR], at: [27, -22], wall: 'S', width: 1.2, locked: false},
-  {id: 'lockers-door', between: ['lockers', EXTERIOR], at: [40, -22], wall: 'S', width: 1.2, locked: false},
+  {id: 'armory-door', between: ['armory', EXTERIOR], at: [27, -20], wall: 'S', width: 1.2, locked: false},
+  // East wall door to the covered range walkway, training.mjs shell.
+  {id: 'armory-range-door', between: ['armory', EXTERIOR], at: [33, -22], wall: 'E', width: 1.2, locked: false},
+  {id: 'lockers-door', between: ['lockers', EXTERIOR], at: [41, -20], wall: 'S', width: 1.2, locked: false},
   {id: 'barracks-door', between: ['barracks', EXTERIOR], at: [43, 3], wall: 'S', width: 1.2, locked: false},
   {id: 'gym-door', between: ['gym', EXTERIOR], at: [57, 3], wall: 'S', width: 1.2, locked: false},
   {id: 'mess-door', between: ['mess', EXTERIOR], at: [40, 25], wall: 'S', width: 1.8, locked: false},
@@ -125,6 +127,37 @@ export const FOB_LAYOUT = {
   // Operations, admin.mjs interior().
   {id: 'operations-map-table', room: 'operations', kind: 'map table', at: [-13.95, -4.32], size: [2.95, 1.84], cover: 'chest'},
   {id: 'operations-comms-partition', room: 'operations', kind: 'comms partition', at: [-9.18, -7.7], size: [.1, 3.1], cover: 'full'},
+  // Armory, training.mjs issue branch and armory5.mjs (Shift 8
+  // rebuild: wall and bench on the new rear wall, four rack rows).
+  {id: 'armory-weapon-wall', room: 'armory', kind: 'weapon wall', at: [27, -35.5], size: [7.85, .6], cover: 'full'},
+  {id: 'armory-bench', room: 'armory', kind: 'gunsmith bench', at: [27, -30.5], size: [4, 1.1], cover: 'chest'},
+  {id: 'armory-rack-w1', room: 'armory', kind: 'storage rack', at: [22.03, -33.93], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-w2', room: 'armory', kind: 'storage rack', at: [22.03, -30.73], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-w3', room: 'armory', kind: 'storage rack', at: [22.03, -27.53], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-w4', room: 'armory', kind: 'storage rack', at: [22.03, -24.33], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-e1', room: 'armory', kind: 'storage rack', at: [31.97, -33.93], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-e2', room: 'armory', kind: 'storage rack', at: [31.97, -30.73], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-e3', room: 'armory', kind: 'storage rack', at: [31.97, -27.53], size: [1.18, 2.72], cover: 'full'},
+  {id: 'armory-rack-e4', room: 'armory', kind: 'storage rack', at: [31.97, -24.33], size: [1.18, 2.72], cover: 'full'},
+  // Lockers, training.mjs locker branch (Shift 8 rebuild: twelve
+  // cages at lockerPosition(), four benches, annex partition).
+  {id: 'lockers-cage-1', room: 'lockers', kind: 'gear cage', at: [35.72, -31.3], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-2', room: 'lockers', kind: 'gear cage', at: [35.72, -29.54], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-3', room: 'lockers', kind: 'gear cage', at: [35.72, -27.78], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-4', room: 'lockers', kind: 'gear cage', at: [35.72, -26.02], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-5', room: 'lockers', kind: 'gear cage', at: [35.72, -24.26], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-6', room: 'lockers', kind: 'gear cage', at: [35.72, -22.5], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-7', room: 'lockers', kind: 'gear cage', at: [46.28, -31.3], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-8', room: 'lockers', kind: 'gear cage', at: [46.28, -29.54], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-9', room: 'lockers', kind: 'gear cage', at: [46.28, -27.78], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-10', room: 'lockers', kind: 'gear cage', at: [46.28, -26.02], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-11', room: 'lockers', kind: 'gear cage', at: [46.28, -24.26], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-cage-12', room: 'lockers', kind: 'gear cage', at: [46.28, -22.5], size: [1.14, 1.68], cover: 'full'},
+  {id: 'lockers-bench-1', room: 'lockers', kind: 'bench', at: [38.52, -29.6], size: [1.87, .38], cover: 'low'},
+  {id: 'lockers-bench-2', room: 'lockers', kind: 'bench', at: [43.48, -29.6], size: [1.87, .38], cover: 'low'},
+  {id: 'lockers-bench-3', room: 'lockers', kind: 'bench', at: [38.52, -24.6], size: [1.87, .38], cover: 'low'},
+  {id: 'lockers-bench-4', room: 'lockers', kind: 'bench', at: [43.48, -24.6], size: [1.87, .38], cover: 'low'},
+  {id: 'lockers-annex-partition', room: 'lockers', kind: 'annex partition', at: [41, -32.8], size: [11.74, .14], cover: 'full'},
   // Hangar 05, station.mjs pallet stacks and rack units.
   {id: 'hangar-rack-1', room: 'hangar', kind: 'rack', at: [3.57, -40.22], size: [1.39, 3.83], cover: 'full'},
   {id: 'hangar-rack-2', room: 'hangar', kind: 'rack', at: [3.57, -36.05], size: [1.39, 3.83], cover: 'full'},
