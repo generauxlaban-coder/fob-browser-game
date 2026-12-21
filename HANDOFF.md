@@ -535,3 +535,55 @@ armory5.mjs for the weapon wall), following the Medical template.
 - All node suites pass after every commit; verify.py still stops
   at the pre-existing HANDOFF.md manifest mismatch. Visual
   verdict is the owner's iPhone check, listed in the shift 8 log.
+
+## Operations and Barracks rebuild (Dec 21, 2026, FOB rebuild 3 of 6)
+
+Operations and Barracks are rebuilt, plus two wiring repairs the
+rebuild exposed. Deploy verification for this shift is recorded
+in the shift 9 log (Actions API conclusion plus a 200 check on a
+changed file), per the shift 8 deploy rule.
+
+- Repairs first. (1) Shift 7 routed Medical to medical.mjs and
+  called med.shell() but never med.interior(room): the rebuilt
+  hospital rendered as an empty shell, which is why the owner
+  reported "Medical did not change". campus.mjs now registers the
+  interior and its update like every other dedicated module.
+  (2) crew member() takes (parent,id,x,z,yaw) and has no height
+  parameter; shift 7's upstairs() helper passed FY as the z
+  argument, so Medical's three upstairs staff stood at ground
+  level on the apron south of the hospital, and the recovery
+  patient call passed the bed height as z. Both now place at the
+  real x/z and set the height explicitly.
+- Operations (new dist/operations.mjs; admin.mjs keeps Briefing
+  only): 11.7 x 11 becomes 16 x 12 m over two stories, centre
+  (-14.35,-4.4), face stays at z=1.6. Ground floor: plotting table
+  with the live chart under a double-height well, analyst desks,
+  watch lead desk, an enclosed glazed server/comms room with three
+  racks, the linguist booth, a WC, a stair tower, and the evidence
+  room. dossier board() gained optional bx/bz placement (defaults
+  unchanged); the board moved to the evidence room's rear wall with
+  its content and item-399 integration status untouched. Upper
+  floor: analyst floor, glazed watch office and meeting corner on
+  the gallery plates, staffed and lit. Hub OPS/EVIDENCE spots,
+  survey centre, airfield label, the Intelligence life stop and
+  the layout dataset moved with the footprint.
+- Barracks (quarters.mjs): 14 x 14 becomes 17 x 16 m over two
+  stories, centre (42,-5), face stays at z=3. The two six-person
+  berthing sections, named lockers and the loss system are
+  re-derived unchanged in behaviour; the washroom gains two WC
+  stalls along its south wall; a stair tower sits in the
+  north-east corner. Upper floor: eight more bunks along the rear
+  wall, a locker row, a washroom stacked over the ground one
+  (shower, two sinks, WC stall) and a dayroom corner on the
+  gallery, with two off-duty figures. Campus drops Barracks from
+  the generic room block and passes base for staff animation.
+- Upper floors in both buildings are built, dressed, staffed and
+  lit but not walkable: the engine has no floor-height movement
+  system, as with Medical. Upper dressing uses B() only, so no
+  phantom barriers enter the ground collision grid.
+- The layout dataset matches: new rects, operations-upper and
+  barracks-upper rooms on floor 1, entrance doors on the faces,
+  stair connectors, re-transcribed furniture. POST gate passes.
+- All node suites pass after every commit; verify.py still stops
+  at the pre-existing HANDOFF.md manifest mismatch. Visual
+  verdict is the owner's iPhone check, listed in the shift 9 log.
