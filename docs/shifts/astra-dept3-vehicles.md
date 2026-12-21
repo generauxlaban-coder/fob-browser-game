@@ -25,3 +25,7 @@ a176726 passed all Node gates, verify.py only HANDOFF.md. Studied [Oshkosh L-ATV
 ## Forklift · reported ready, awaiting device check
 
 2cece24 passed all Node gates, verify.py only HANDOFF.md. [Toyota Geneo](https://upload.wikimedia.org/wikipedia/commons/c/c2/Toyota_L%26F_Geneo_005.JPG) and [working forklift](https://upload.wikimedia.org/wikipedia/commons/3/38/Shipprovisioning.jpg) informed the twin rams, chain guides, slotted cover, solid tires, step and dark steel cage finish. Replaced uniform .44 roughness with .46 enamel, .48 mast and .89 rubber masks. Preserved the original 3.94 m envelope, separated forks from chassis collision, then adjusted width for the projecting lugs. Compared side and mast renders and reviewed the tine approach. Cab and controls remain sourced from the existing GLB.
+
+## Cargo aircraft · reported ready, awaiting device check
+
+7eec25c passed all Node gates, verify.py only HANDOFF.md. Replaced a 4.9 × 27.66 m rectangle with sections of cargo.glb clipped at 1.8 m. Aft limit −13.83 → −3.77 m. The actual free() check at yaw .33 and normal player radius accepted local centreline z −13, −9, −5 and −4.1, rejected −3, both main gear and nose gear, and accepted (5,1) below the wing. Reviewed tail and walk-under views. Bounds approximate the silhouette in steps, not triangle physics.

@@ -1,5 +1,5 @@
 import {carrier,forklift} from './motor-fleet.mjs'
-import {footprint,ltvBounds,liftBounds} from './vehicle-bounds.mjs'
+import {footprint,ltvBounds,liftBounds,cargoBounds} from './vehicle-bounds.mjs'
 import {truckFinish} from './truck-finish.mjs'
 import {face,restFacing} from './footing.mjs'
 import {placed} from './loading.mjs'
@@ -67,6 +67,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
    for(const side of [-1,1])obstacle(obj,x,z+side*1.82245,2.39,.889)
   }else if(id==='carrier')footprint(blocks,obj,ltvBounds)
   else if(id==='lift')footprint(blocks,obj,liftBounds)
+  else if(id==='cargo')footprint(blocks,obj,cargoBounds)
   else obstacle(obj,x,z,cw,cd,yaw)
   let flat=id==='cargo'
   if(flat){contact(obj,0,0,cw*2.13,cd*1.34,.52);contact(obj,0,-d*.06,w*1.28,d*.42,.32)}

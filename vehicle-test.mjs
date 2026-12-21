@@ -71,3 +71,11 @@ import {liftBounds} from './dist/vehicle-bounds.mjs'
 audit('lift',[1.64,2.73,3.94],liftBounds)
 assert(!occupied(liftBounds,.7,1.5))
 assert(occupied(liftBounds,-.36,1.5))
+
+import {cargoBounds} from './dist/vehicle-bounds.mjs'
+audit('cargo',[34.1,11.74,30.65],cargoBounds)
+for(let z=-15;z< -3.8;z+=.05)assert(!occupied(cargoBounds,0,z))
+for(const x of [-3.12,3.12])assert(occupied(cargoBounds,x,1.7))
+assert(occupied(cargoBounds,0,12.25))
+assert(!occupied(cargoBounds,5,1))
+console.log('Tail and outboard wing clear, main and nose gear solid')
