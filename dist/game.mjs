@@ -168,20 +168,23 @@ function brief(place=0,photo=false){
  }},place,photo)
 }
 $('time').onclick=waitMenu;$('menu').onclick=settings;$('record').onclick=records;$('watch').onclick=()=>$('watch').classList.toggle('big')
-let scaleLimit=1, sampleTime=0,samples=0,avgFps=0,updateDraw=true
+let scaleLimit=1, scaleFloor=.84, sampleTime=0,samples=0,avgFps=0,updateDraw=true
 function renderScale(){
  let cap=Math.sqrt((s.quality?1700000:1040000)/(innerWidth*innerHeight))
- r.setPixelRatio(Math.min(devicePixelRatio,s.quality?1.82:1.34,cap)*scaleLimit);updateDraw=true
+ let ratio=Math.min(devicePixelRatio,s.quality?2:1.34,cap)
+ // Quality may step down to 1.5 when the frame budget fails, never below it.
+ scaleFloor=!s.quality?.72:ratio>1.5?1.5/ratio:.84
+ r.setPixelRatio(ratio*scaleLimit);updateDraw=true
 }
 function adapt(dt){
  if(!ready||!dt||document.hidden)return
- if(dt>.18){slowFrames=Math.min(5,slowFrames+1);if(slowFrames>=3&&scaleLimit>.84){scaleLimit=.84;renderScale()}}
+ if(dt>.18){slowFrames=Math.min(5,slowFrames+1);if(slowFrames>=3&&scaleLimit>.84){scaleLimit=Math.max(.84,scaleFloor);renderScale()}}
  else slowFrames=Math.max(slowFrames-1,0)
  sampleTime+=dt;samples++
  if(sampleTime<1.5)return
  avgFps=Math.round(samples/sampleTime);samples=sampleTime=0
  let prev=scaleLimit
- if(avgFps<(s.quality?26:43))scaleLimit=Math.max(s.quality?.84:.72,scaleLimit-(avgFps<22?.18:.085))
+ if(avgFps<(s.quality?26:43))scaleLimit=Math.max(scaleFloor,scaleLimit-(avgFps<22?.18:.085))
  else if(avgFps>=(s.quality?30:59))scaleLimit=Math.min(1,scaleLimit+.05)
  if(prev!==scaleLimit)renderScale()
 }
