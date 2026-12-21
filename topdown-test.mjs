@@ -1,0 +1,117 @@
+// Run with node topdown-test.mjs. No renderer or saved player state required.
+// Covers the top-down foundation: layout datasets (dist/layout.mjs),
+// the POST gate validator (dist/postgate.mjs) and the top-down renderer
+// prototype (dist/topdown.mjs) against a recording stub 2D context.
+import assert from 'node:assert/strict'
+import {FOB_LAYOUT, CEDAR_LAYOUT, EXTERIOR} from './dist/layout.mjs'
+import {validateLayout} from './dist/postgate.mjs'
+import {renderTopDown, layoutBounds} from './dist/topdown.mjs'
+
+// Both transcribed datasets must pass POST as shipped.
+for (const [name, layout] of [['FOB', FOB_LAYOUT], ['Cedar House', CEDAR_LAYOUT]]) {
+ const r = validateLayout(layout)
+ assert.equal(r.pass, true, `${name} failed POST: ${r.failures.join('; ')}`)
+ console.log(`${name} layout passes POST (${layout.rooms.length} rooms, ${layout.doors.length} doors, ${layout.furniture.length} furniture)`)
+}
+
+// A room stripped of its door must fail POST.
+{
+ const broken = structuredClone(CEDAR_LAYOUT)
+ broken.doors = broken.doors.filter(d => d.id !== 'cedar-east-rear-door')
+ const r = validateLayout(broken)
+ assert.equal(r.pass, false)
+ assert(r.failures.some(f => f.includes('east-rear')), 'missing-door failure should name the room')
+ console.log('POST rejects a room with no door')
+}
+
+// Furniture moved into a doorway must fail POST.
+{
+ const broken = structuredClone(CEDAR_LAYOUT)
+ broken.furniture.find(f => f.id === 'cedar-sofa-w').at = [0, 5.4]
+ const r = validateLayout(broken)
+ assert.equal(r.pass, false)
+ assert(r.failures.some(f => f.includes('blocks door')), 'door-blocking failure expected')
+ console.log('POST rejects furniture blocking a door')
+}
+
+// Lockout-proofing: an objective behind a single locked door fails;
+// adding an unlocked fallback route makes the same layout pass.
+{
+ const base = {
+  id: 't', name: 't', meta: {source: 'test', notes: ''},
+  floors: [{index: 0, rooms: ['a', 'b']}],
+  rooms: [
+   {id: 'a', name: 'A', type: 'room', rect: [0, 0, 4, 4]},
+   {id: 'b', name: 'B', type: 'room', rect: [6, 0, 4, 4]}
+  ],
+  doors: [
+   {id: 'in', between: ['a', EXTERIOR], at: [0, 2], wall: 'S', width: 1, locked: false},
+   {id: 'vault', between: ['a', 'b'], at: [4, 0], wall: 'E', width: 1, locked: true}
+  ],
+  furniture: [],
+  spawns: {entries: [[0, 4]], extraction: [0, 4], objective: {room: 'b', at: [6, 0]}}
+ }
+ // Room a spans x -2..2, room b spans x 2..7: they share the x=2 edge.
+ base.rooms[1].rect = [4.5, 0, 5, 4]
+ base.doors[1].at = [2, 0]
+ const locked = validateLayout(base)
+ assert.equal(locked.pass, false)
+ assert(locked.failures.some(f => f.includes('lockout')), 'lockout failure expected')
+ const fixed = structuredClone(base)
+ fixed.doors.push({id: 'fallback', between: ['b', EXTERIOR], at: [4.5, 2], wall: 'S', width: 1, locked: false})
+ assert.equal(validateLayout(fixed).pass, true, 'fallback route should clear the lockout')
+ console.log('POST enforces lockout-proofing and accepts a fallback route')
+}
+
+// Adjacency rules: a kitchen opening into a closet fails POST.
+{
+ const bad = {
+  id: 't', name: 't', meta: {source: 'test', notes: ''},
+  floors: [{index: 0, rooms: ['k', 'c']}],
+  rooms: [
+   {id: 'k', name: 'K', type: 'kitchen', rect: [0, 0, 4, 4]},
+   {id: 'c', name: 'C', type: 'closet', rect: [4.5, 0, 5, 4]}
+  ],
+  doors: [
+   {id: 'in', between: ['k', EXTERIOR], at: [0, 2], wall: 'S', width: 1, locked: false},
+   {id: 'kc', between: ['k', 'c'], at: [2, 0], wall: 'E', width: 1, locked: false}
+  ],
+  furniture: [],
+  spawns: {entries: [[0, 4]], extraction: [0, 4], objective: null}
+ }
+ const r = validateLayout(bad)
+ assert.equal(r.pass, false)
+ assert(r.failures.some(f => f.includes('kitchen')), 'kitchen-closet failure expected')
+ console.log('POST enforces the kitchen/closet adjacency rule')
+}
+
+// Renderer: with nothing observed, rooms are covered by the BLACK
+// overlay (never blue) and furniture is still drawn through it.
+function stubCtx() {
+ const calls = []
+ const ctx = {calls, globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: ''}
+ for (const m of ['fillRect', 'strokeRect', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'fill', 'stroke', 'fillText', 'save', 'restore'])
+  ctx[m] = (...args) => calls.push({m, args, fillStyle: ctx.fillStyle, strokeStyle: ctx.strokeStyle, alpha: ctx.globalAlpha})
+ return ctx
+}
+{
+ const ctx = stubCtx()
+ const t = renderTopDown(ctx, CEDAR_LAYOUT, {width: 932, height: 430})
+ assert(t.scale > 0)
+ const black = ctx.calls.filter(c => c.m === 'fillRect' && c.fillStyle === 'rgba(0,0,0,.88)')
+ assert.equal(black.length, CEDAR_LAYOUT.rooms.length, 'every unseen room gets the black overlay')
+ assert(!ctx.calls.some(c => /rgba\(0,\s*0,\s*255|#00f|blue/i.test(c.fillStyle || '')), 'fog must never be blue')
+ const dimFurniture = ctx.calls.filter(c => c.m === 'fillRect' && c.alpha === .5)
+ assert(dimFurniture.length >= CEDAR_LAYOUT.furniture.length, 'furniture stays visible through the black')
+ console.log('Renderer blacks out unseen rooms and keeps furniture visible through the overlay')
+}
+{
+ const ctx = stubCtx()
+ renderTopDown(ctx, CEDAR_LAYOUT, {width: 932, height: 430, live: new Set(['living'])})
+ const black = ctx.calls.filter(c => c.m === 'fillRect' && c.fillStyle === 'rgba(0,0,0,.88)')
+ assert.equal(black.length, CEDAR_LAYOUT.rooms.length - 1, 'the live room is not blacked out')
+ const b = layoutBounds(FOB_LAYOUT, 0)
+ assert(b.w > 100 && b.h > 60, 'FOB bounds cover the campus')
+ console.log('Renderer lifts the overlay for rooms in a sight cone')
+}
+console.log('Top-down foundation checks passed')
