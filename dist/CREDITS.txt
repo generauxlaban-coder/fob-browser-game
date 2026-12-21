@@ -116,4 +116,8 @@ vintage_crutches_01 | James Ray Cock | https://polyhaven.com/a/vintage_crutches_
 vintage_microwave | Adam Nekola | https://polyhaven.com/a/vintage_microwave
 wheelchair_01 | Garreth Dean | https://polyhaven.com/a/wheelchair_01
 
+Surface textures by ambientCG, CC0, https://ambientcg.com/
+Tiles141
+Fabric086
+
 FOB dialogue is original text synthesized offline with CMU Flite (CMU US RMS and AWB voices, via FFmpeg). These are temporary synthetic voices, not recordings of Captain Generaux.
