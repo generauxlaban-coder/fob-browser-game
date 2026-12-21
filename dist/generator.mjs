@@ -616,6 +616,113 @@ function buildForTier(rng, tier) {
  return null
 }
 
+// ------------------------------------------------------------- dressing
+// Mission dressing on a POST-passing layout: hostile, hostage and
+// civilian placement, the objective, and the intel picture. Intel is
+// a separate record from ground truth (research s.3, never-set
+// elements): the briefing shows layout.intel, POST validates the
+// actual objective in spawns. Difficulty moves three independent
+// dials: hostile count, twist probability, intel reliability.
+export const DIFFICULTY = {
+ easy: {mult: .5, twist: .05, confidence: 100},
+ standard: {mult: 1, twist: .2, confidence: 75},
+ hard: {mult: 1.5, twist: .4, confidence: 50},
+ hardcore: {mult: 2, twist: .55, confidence: 25}
+}
+const BASE_HOSTILES = {tiny: 3, small: 5, medium: 7, large: 12, largest: 18}
+const CIV_RANGE = {tiny: [0, 1], small: [0, 2], medium: [1, 3], large: [2, 5], largest: [3, 7]}
+const HOSTAGES = {tiny: 1, small: 1, medium: 2, large: 2, largest: 3}
+const TWISTS = ['false-surrender', 'hidden-occupant', 'intel-wrong', 'extra-civilians', 'power-outage', 'secondary-objective', 'hostage-runs', 'innocent-threat']
+const HOSTILE_ALERT = ['unaware', 'relaxed', 'relaxed', 'alert', 'vigilant']
+const HOSTAGE_STATE = ['standing', 'sitting', 'kneeling', 'lying down', 'restrained', 'hooded', 'injured', 'held at gunpoint', 'hiding']
+const CIVILIAN_STATE = ['sleeping', 'watching television', 'cooking', 'working', 'talking', 'hiding']
+
+function freePoint(rng, layout, room, placedHere, minDist) {
+ const e = edges(room.rect)
+ if (e.E - e.W < 1.1 || e.S - e.N < 1.1) return null
+ const furn = layout.furniture.filter(f => f.room === room.id)
+ for (let t = 0; t < 40; t++) {
+  const p = [r2(range(rng, e.W + .55, e.E - .55)), r2(range(rng, e.N + .55, e.S - .55))]
+  if (furn.some(f => Math.abs(p[0] - f.at[0]) < f.size[0] / 2 + .25 && Math.abs(p[1] - f.at[1]) < f.size[1] / 2 + .25)) continue
+  if (placedHere.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < minDist)) continue
+  return p
+ }
+ return null
+}
+
+function dressMission(layout, tier, seed, difficulty) {
+ const rng = rngFromSeed(seed, 'dress-' + difficulty)
+ const spec = DIFFICULTY[difficulty] || DIFFICULTY.standard
+ const byId = new Map(layout.rooms.map(r => [r.id, r]))
+ // Entry rooms (the room behind each exterior entry door) stay
+ // clear of hostiles and the hostage: nobody briefs into a kill zone
+ // at the door they chose.
+ const entryRooms = new Set()
+ for (const e of layout.spawns.entries)
+  for (const d of layout.doors) {
+   if (d.between[1] !== EXTERIOR) continue
+   if (Math.hypot(d.at[0] - e[0], d.at[1] - e[1]) < 2.2) entryRooms.add(d.between[0])
+  }
+ const placedByRoom = new Map()
+ const occupants = []
+ const place = (kind, room, state) => {
+  const here = placedByRoom.get(room.id) || []
+  const at = freePoint(rng, layout, room, here, 1.4) || freePoint(rng, layout, room, here, .8) || freePoint(rng, layout, room, here, .4)
+  if (!at) return false
+  here.push(at); placedByRoom.set(room.id, here)
+  occupants.push({id: `${kind}-${occupants.filter(o => o.kind === kind).length + 1}`, kind, room: room.id, at, state})
+  return true
+ }
+ const eligible = types => layout.rooms.filter(r => types.includes(r.type) && !entryRooms.has(r.id))
+ // Hostiles first, spread across the eligible rooms.
+ const hostileRooms = eligible(['living', 'bedroom', 'hall', 'kitchen', 'dining', 'office', 'storage', 'utility'])
+ const wantHostiles = Math.max(1, Math.round(BASE_HOSTILES[tier] * spec.mult))
+ let hostileCount = 0, guard = 0
+ while (hostileRooms.length && hostileCount < wantHostiles && guard++ < wantHostiles * 30) {
+  if (place('hostile', pick(rng, hostileRooms), pick(rng, HOSTILE_ALERT))) hostileCount++
+ }
+ // The hostage goes deep: the eligible room farthest from an entry.
+ const deep = eligible(['bedroom', 'office', 'living', 'storage'])
+  .sort((a, b) => Math.min(...layout.spawns.entries.map(e => Math.hypot(b.rect[0] - e[0], b.rect[1] - e[1]))) -
+   Math.min(...layout.spawns.entries.map(e => Math.hypot(a.rect[0] - e[0], a.rect[1] - e[1]))))
+ const hostageRoom = deep[0]
+ for (let i = 0; i < HOSTAGES[tier] && hostageRoom; i++) place('hostage', hostageRoom, pick(rng, HOSTAGE_STATE))
+ // Civilians live in the social rooms.
+ const civRooms = eligible(['living', 'kitchen', 'bedroom', 'dining', 'hall'])
+ const [cLo, cHi] = CIV_RANGE[tier]
+ const wantCivs = cLo + Math.floor(rng() * (cHi - cLo + 1))
+ for (let i = 0; i < wantCivs && civRooms.length; i++) place('civilian', pick(rng, civRooms), pick(rng, CIVILIAN_STATE))
+ // Objective: a concrete point in a plausible room, never the
+ // hostage room when there is a choice.
+ const objRooms = eligible(['bedroom', 'office', 'living', 'storage', 'dining']).filter(r => r !== hostageRoom)
+ const objRoom = pick(rng, objRooms.length ? objRooms : deep)
+ const objAt = objRoom && freePoint(rng, layout, objRoom, placedByRoom.get(objRoom.id) || [], .4)
+ if (objRoom && objAt) layout.spawns.objective = {room: objRoom.id, at: objAt}
+ // Twist roll, kept rare at low difficulty (vision s.6).
+ const twist = rng() < spec.twist ? pick(rng, TWISTS) : null
+ if (twist === 'extra-civilians') for (let i = 0; i < 2 && civRooms.length; i++) place('civilian', pick(rng, civRooms), pick(rng, CIVILIAN_STATE))
+ // Intel: confidence tier drives how much of the truth the briefing
+ // gets. The reported objective is wrong exactly when reliability
+ // fails (or the twist says the intel is wrong).
+ let confidence = spec.confidence, reliability = confidence / 100
+ if (difficulty === 'hardcore' && rng() < .35) { confidence = 'unknown'; reliability = .25 }
+ const altRooms = layout.spawns.objective
+  ? layout.rooms.filter(r => r.id !== layout.spawns.objective.room && ['bedroom', 'office', 'living', 'storage'].includes(r.type))
+  : []
+ const reportedObjectiveRoom = layout.spawns.objective
+  ? (altRooms.length && (twist === 'intel-wrong' || rng() > reliability))
+   ? pick(rng, altRooms).id
+   : layout.spawns.objective.room
+  : null
+ const reportedHostiles = confidence === 'unknown' ? null
+  : Math.max(0, Math.round(hostileCount * (reliability > .9 ? 1 : range(rng, .6, 1.3))))
+ layout.occupants = occupants
+ layout.twist = twist
+ layout.intel = {confidence, reportedObjectiveRoom, reportedHostiles}
+ return {hostiles: hostileCount, hostages: occupants.filter(o => o.kind === 'hostage').length,
+  civilians: occupants.filter(o => o.kind === 'civilian').length, twist, confidence}
+}
+
 export function generateMission(opts = {}) {
  const tier = opts.tier || 'small'
  const seed = opts.seed ?? 1
@@ -628,9 +735,10 @@ export function generateMission(opts = {}) {
   if (!built) continue
   const {layout} = assembleLayout(`gen-${tier}-${seed}`, `Generated ${tier} (${seed})`,
    {source: 'dist/generator.mjs', seed, tier, difficulty}, built.buildings, built.spawns)
+  const dressed = dressMission(layout, tier, seed, difficulty)
   const post = validateLayout(layout)
   if (!post.pass) continue
-  return {layout, report: {tier, seed, difficulty, attempts: attempt, rooms: layout.rooms.length, doors: layout.doors.length, furniture: layout.furniture.length, pass: true}}
+  return {layout, report: {tier, seed, difficulty, attempts: attempt, rooms: layout.rooms.length, doors: layout.doors.length, furniture: layout.furniture.length, ...dressed, pass: true}}
  }
  return {layout: null, report: {tier, seed, difficulty, attempts: MAX_ATTEMPTS, pass: false}}
 }

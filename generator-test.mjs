@@ -109,4 +109,34 @@ for (const tier of ['tiny', 'small', 'medium', 'large', 'largest']) {
  assert(blocks.size >= 4, `largest should compose 4 structures, saw ${blocks.size}`)
  console.log('Compounds: large = 3 houses, largest = 4 structures + street with vehicles')
 }
-console.log('Generator checks passed (stage 3)')
+// (d) Difficulty moves hostile counts in the expected direction,
+// and dressing lands as data: occupants inside their rooms, an
+// objective POST accepts, and an intel record split from the truth.
+{
+ const counts = {}
+ for (const d of ['easy', 'standard', 'hard', 'hardcore']) {
+  const {layout, report} = generateMission({tier: 'medium', seed: 5, difficulty: d})
+  assert(layout, `medium/5/${d} failed`)
+  counts[d] = layout.occupants.filter(o => o.kind === 'hostile').length
+  assert.equal(counts[d], report.hostiles)
+  const byId = new Map(layout.rooms.map(r => [r.id, r]))
+  for (const o of layout.occupants) {
+   const r = byId.get(o.room)
+   assert(r, `occupant ${o.id} in unknown room`)
+   assert(o.at[0] > r.rect[0] - r.rect[2] / 2 && o.at[0] < r.rect[0] + r.rect[2] / 2 &&
+    o.at[1] > r.rect[1] - r.rect[3] / 2 && o.at[1] < r.rect[1] + r.rect[3] / 2,
+   `occupant ${o.id} stands outside ${o.room}`)
+  }
+  assert(layout.spawns.objective, 'dressed layout needs an objective')
+  assert(layout.intel && 'reportedObjectiveRoom' in layout.intel, 'dressed layout needs its intel record')
+  assert.equal(validateLayout(layout).pass, true, 'dressed layout must still pass POST')
+ }
+ assert(counts.easy < counts.standard && counts.standard < counts.hard && counts.hard < counts.hardcore,
+  `hostile counts must rise with difficulty, got ${JSON.stringify(counts)}`)
+ console.log(`Difficulty dial: hostiles easy ${counts.easy} < standard ${counts.standard} < hard ${counts.hard} < hardcore ${counts.hardcore}`)
+ // Intel reliability: on easy the reported objective is the real one.
+ const easy = generateMission({tier: 'medium', seed: 5, difficulty: 'easy'}).layout
+ assert.equal(easy.intel.confidence, 100)
+ assert.equal(easy.intel.reportedObjectiveRoom, easy.spawns.objective.room, 'spot-on intel reports the true objective room')
+}
+console.log('Generator checks passed (stage 4)')
