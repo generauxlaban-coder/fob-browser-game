@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+
+function model(id){
+ const bin=readFileSync(new URL('./dist/field/'+id+'.glb',import.meta.url))
+ const end=20+bin.readUInt32LE(12)
+ const gltf=JSON.parse(bin.subarray(20,end))
+ function positions(primitive){
+  const acc=gltf.accessors[primitive.attributes.POSITION]
+  const view=gltf.bufferViews[acc.bufferView]
+  const data=new Float32Array(bin.buffer,bin.byteOffset+end+8+(view.byteOffset||0)+(acc.byteOffset||0),3*acc.count)
+  return Array.from({length:acc.count},(_,i)=>data.subarray(3*i,3*i+3))
+ }
+ return gltf.meshes[0].primitives.map(p=>({name:gltf.materials[p.material].name,v:positions(p)}))
+}
+const near=(x,y,epsilon=.003)=>assert(Math.abs(x-y)<epsilon,x+' versus '+y)
+const truck=model('pickup')
+assert.equal(truck.length,5)
+const all=truck.flatMap(p=>p.v)
+assert(all.every(v=>v.every(Number.isFinite)))
+function extent(points,axis){
+ const v=points.map(p=>p[axis])
+ return [Math.min(...v),Math.max(...v)]
+}
+const [rear,front]=extent(all,2)
+near(front-rear,230*.0254)
+const rubber=truck.find(p=>p.name==='Rubber').v
+for(const side of [-1,1])for(const axle of [-1,1]){
+ const wheel=rubber.filter(([x,,z])=>x*side>0&&z*axle>0)
+ const [lo,hi]=extent(wheel,2)
+ near((lo+hi)/2,axle*143.5*.0254/2)
+ near(hi-lo,35*.0254,.006)
+ near(extent(wheel,1)[0],0)
+ const [l,r]=extent(wheel,0)
+ near(r-l,13.5*.0254,.009)
+}
+console.log('Silverado five primitives, dimensions, wheel centres and four contact patches passed')

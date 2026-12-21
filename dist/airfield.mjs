@@ -58,7 +58,12 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  function obstacle(o,x,z,w,d,yaw=0){blocks.push({x,z,w,d,o,c:cos(yaw),s:sin(yaw)})}
  function place(id,x,z,w,h,d,yaw=0,cw=w,cd=d,holder=null){
   const obj=holder||group(x,0,z,base);obj.rotation.y=yaw
-  obstacle(obj,x,z,cw,cd,yaw)
+  if(id==='pickup'){
+   obstacle(obj,x,z,2.03,5.842)
+   obstacle(obj,x,z,2.242,2.56)
+   obstacle(obj,x,z+.96,2.5,.28)
+   for(const side of [-1,1])obstacle(obj,x,z+side*1.82245,2.39,.889)
+  }else obstacle(obj,x,z,cw,cd,yaw)
   let flat=id==='cargo'
   if(flat){contact(obj,0,0,cw*2.13,cd*1.34,.52);contact(obj,0,-d*.06,w*1.28,d*.42,.32)}
   else contact(obj,0,0,w*1.6,d*1.58,.78)
@@ -91,8 +96,8 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  // Body, fittings, contact shadows and collision share one visibility gate.
  truck.userData.pickupPending=true
  truck.visible=false
- place('pickup',25,-4,2.02,1.898,5.61,0,2.48,5.76,truck)
- for(const x of [-.88,.88])for(const z of [-1.7,1.7])contact(truck,x,z,.61,.72,.93)
+ place('pickup',25,-4,2.03,2.134,5.842,0,2.39,5.842,truck)
+ for(const x of [-1.007,1.007])for(const z of [-1.82245,1.82245])contact(truck,x,z,.72,.66,.98,.004)
  for(const row of lots)place(...row)
  function staff(id,x,z,yaw,target=null,speed=1.16){
   const o=member(base,id,x,z,yaw)
