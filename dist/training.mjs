@@ -34,7 +34,17 @@ export function trainingWing(api){
    B(panel,a-j*.32,1.85,face,.63,3.7,.45)
    B(dark,x+j*1.28,1.84,face,.17,3.67,.47)
    B(steel,a-j*.22,1.84,rear-.22,.13,3.67,.12)
-   rb(panel,a,1.85,z,.27,3.7,d)
+   if(issue&&j===1){
+    // East wall carries the range door: two solid segments, a header,
+    // dark frame posts and the opened leaf flat on the inner wall.
+    rb(panel,a,1.85,-29.3,.27,3.7,13.4)
+    rb(panel,a,1.85,-20.7,.27,3.7,1.4)
+    B(panel,a,2.98,-22,.27,1.44,1.2)
+    B(dark,a,1.13,-22.62,.34,2.26,.14)
+    B(dark,a,1.13,-21.38,.34,2.26,.14)
+    B(dark,32.8,1.12,-23.35,.05,2.24,1.1)
+    B(steel,a,.03,-22,.44,.06,1.34)
+   }else rb(panel,a,1.85,z,.27,3.7,d)
    if(gym){
     pane(a,4.35,z,.024,1.3,d)
     for(let i=0;i<=7;i++)B(steel,a,4.35,rear+i*2,.12,1.37,.076)
@@ -96,8 +106,8 @@ export function trainingWing(api){
    armoryProps({...api,room,wood:oak})
    for(const j of [-1,1]){
     const a=x+j*4.97
-    for(let i=0;i<3;i++){
-     const v=-31.93+i*3.2
+    for(let i=0;i<4;i++){
+     const v=rear+2.07+i*3.2
      rb(dark,a,.62,v,1.18,1.15,2.72)
      B(steel,a,1.23,v,1.28,.086,2.81)
      for(let k=0;k<4;k++){
@@ -107,10 +117,10 @@ export function trainingWing(api){
      }
     }
    }
-   fixture(room,'clipboard',25.43,1.03,-30.41,.25,-.14)
-   B(steel,31.6,3.265,-33.27,.043,.536,.043)
-   B(dark,31.6,3.518,-33.27,.177,.04,.177)
-   fixture(room,'security_camera_01',31.6,2.84,-33.27,.136,-.63)
+   fixture(room,'clipboard',x-1.57,1.03,rear+5.59,.25,-.14)
+   B(steel,x+4.6,3.265,rear+2.73,.043,.536,.043)
+   B(dark,x+4.6,3.518,rear+2.73,.177,.04,.177)
+   fixture(room,'security_camera_01',x+4.6,2.84,rear+2.73,.136,-.63)
    return
   }
   // Door plates and bench positions match the kit selection triggers.
