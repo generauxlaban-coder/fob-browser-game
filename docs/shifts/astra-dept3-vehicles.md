@@ -37,3 +37,11 @@ a176726 passed all Node gates, verify.py only HANDOFF.md. Studied [Oshkosh L-ATV
 ## Collision follow-up · reported ready, awaiting device check
 
 148fca0 passed all Node gates, verify.py only HANDOFF.md. The assembled-mesh audit found missing helicopter projection up to 143 mm at the door pillar. Fitted the rail, rotorcraft wheels, nose, doors and tail strut and added an assembled airframe test. Silverado body box 2.03 × 5.842 → 2.078 × 5.852 m including trim, plus fitted steps, mirrors and tread. Both clearances are tested in local metres. Vehicle collision uses the existing 2D movement solver and 1.8 m pedestrian envelope, not exact mesh physics.
+
+## Load failure and handoff to Bob · reported ready, awaiting device check
+
+a991934 passed all Node gates. Only verify.py HANDOFF.md remains from baseline. A terminal placement exception was logged then swallowed even if collision was already registered. Forward that error to placed() for vehicles only. Tested the exhausted pickup path with a rejected asset promise. Existing retries, captain visibility and boot gate implementation are untouched.
+
+Final Chromium check on the assembled scene found zero misses over 156,917 opaque, non-basic walk-height vertex samples across seven representative objects, within 1 mm. This checks coverage, not every possible false positive. The cargo tail probe repeated its ten results. Staff Lot at the fixed camera went from 392 calls and 529,901 triangles to 393 and 552,821. Estimated textures 688,155,184 bytes at both. No physical phone performance claim.
+
+Review order for Bob: Silverado finish and wheel fit, helicopter nose and glazing, LTV armor, forklift step and mast, walking under the tail and past the tow bars, generator intake. Forward changes only through Bob's review. No shared documentation or cross-department edits. No open plan conflict.

@@ -96,7 +96,13 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
     obj.add(thing);r.shadowMap.needsUpdate=true
     if(holder)truck.userData.pickupPending=false
     obj.visible=holder?captain.visible:true
-  }).catch(error=>{console.error('Placed asset skipped:',id,error.message||error);if(holder)truck.userData.pickupPending=false}))
+  }).catch(error=>{
+    if(holder)truck.userData.pickupPending=false
+    // The placement gate must see exhausted vehicle retries. Otherwise a
+    // failed mesh can leave an invisible collision box in the live world.
+    if(['pickup','carrier','cargo','lift','genny','light'].includes(id))throw error
+    console.error('Placed asset skipped:',id,error.message||error)
+  }))
  }
  // Body, fittings, contact shadows and collision share one visibility gate.
  truck.userData.pickupPending=true

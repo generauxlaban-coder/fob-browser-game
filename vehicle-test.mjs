@@ -94,6 +94,21 @@ for(const [x,y,z] of all)if(y<1.8)assert(occupied(pickupBounds,x,z),[x,y,z].join
 assert(!occupied(pickupBounds,1.21,-2.6))
 console.log('Silverado projection and corner clearance passed')
 
+// Exercise the actual placement callback with an exhausted pickup load.
+// Network retries are upstream. Its terminal rejection must reach placed().
+const source=readFileSync(new URL('./dist/airfield.mjs',import.meta.url),'utf8')
+const placement=source.slice(source.indexOf(' function place('),source.indexOf(' // Body, fittings'))
+const vehicle={position:{x:25,z:-4},rotation:{},userData:{pickupPending:true}}
+let task
+const failure=new Error('test exhausted retries')
+const place=Function('asset','placed','contact','footprint','blocks','pickupBounds','truck',
+ placement+';return place')(()=>Promise.reject(failure),p=>{task=p},()=>{},footprint,[],pickupBounds,vehicle)
+place('pickup',25,-4,2.03,2.134,5.842,0,2.39,5.842,vehicle)
+await assert.rejects(task,failure)
+assert.equal(vehicle.visible,false)
+assert.equal(vehicle.userData.pickupPending,false)
+console.log('Exhausted pickup placement reaches the gate with the whole vehicle hidden')
+
 import {aviation} from './dist/vehicles.mjs'
 import {RoundedBoxGeometry} from './dist/round.js'
 import * as T from './dist/three.module.min.js'
