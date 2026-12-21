@@ -27,7 +27,7 @@ export function asset(id){
   }
   const model=scene.children[0],g=model.geometry,m=model.material
   g.computeBoundingBox();m.envMapIntensity=.39;m.normalScale.set(.76,.76);m.map.anisotropy=4
-  m.roughness=.94;m.metalness=.86
+  m.roughness=.94;m.metalness=.05
   return model
  }))
  if(id==='pickup')cache.get(id).catch(()=>cache.delete(id))
