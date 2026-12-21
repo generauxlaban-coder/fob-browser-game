@@ -150,9 +150,11 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  crew[19].o.userData.pose='mechanic'
  analyst('civ',53.69,.61,pi,'Training','treadmill')
  crew.at(-1).o.position.y=.26
- staff('aircrew',25.48,-31.69,0,[28.41,-31.69],.97)
+ staff('sand',24.6,-34.55,0,[29.4,-34.55],.97)
  const tech=crew.at(-1).o
- Object.assign(tech.userData,{staff:true,role:'Armorer'})
+ Object.assign(tech.userData,{staff:true,role:'Armorer',plain:true})
+ staff('raven',24.5,-30.5,pi/2)
+ Object.assign(crew.at(-1).o.userData,{staff:true,role:'Gunsmith',plain:true,pose:'chart'})
  staff('aircrew',-43.78,28.68,pi/2)
  Object.assign(crew.at(-1).o.userData,{pose:'mechanic',role:'Mechanic'})
  staff('aircrew',-4.59,-42.84,pi,[-4.59,-50.86],1.04)
