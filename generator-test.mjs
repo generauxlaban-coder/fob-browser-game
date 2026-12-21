@@ -139,4 +139,23 @@ for (const tier of ['tiny', 'small', 'medium', 'large', 'largest']) {
  assert.equal(easy.intel.confidence, 100)
  assert.equal(easy.intel.reportedObjectiveRoom, easy.spawns.objective.room, 'spot-on intel reports the true objective room')
 }
-console.log('Generator checks passed (stage 4)')
+// Hardening sweep: a dozen seeds per tier across rotating
+// difficulties; every layout must pass the full layout check and the
+// whole sweep must stay fast (generation is a pre-load step).
+{
+ const t0 = Date.now()
+ const diffs = ['easy', 'standard', 'hard', 'hardcore']
+ let n = 0, worst = 0
+ for (const tier of ['tiny', 'small', 'medium', 'large', 'largest'])
+  for (let seed = 1; seed <= 12; seed++) {
+   const {layout, report} = generateMission({tier, seed, difficulty: diffs[(seed + n) % 4]})
+   assert(layout, `${tier}/${seed} exhausted retries in the sweep`)
+   worst = Math.max(worst, report.attempts)
+   checkLayout(layout, `sweep ${tier}/${seed}`)
+   n++
+  }
+ const ms = Date.now() - t0
+ assert(ms < 20000, `sweep too slow: ${ms} ms for ${n} missions`)
+ console.log(`Sweep: ${n} missions across all tiers/difficulties pass, worst attempts ${worst}, ${ms} ms total`)
+}
+console.log('Generator checks passed')
