@@ -355,6 +355,31 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mar
   upstairs('civ',14.4,18.55,0,{pose:'chart',dye:[.45,1.6,1.45]})
   upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1]})
   upstairs('civ',26.5,22.6,Math.PI,{pose:'chart'})
+  // East hall working gear and wayfinding, plus the used-and-
+  // maintained finish: a gurney and supply cart parked by the triage
+  // doors, a hanging department sign under the gallery, kick plates
+  // and hand-height scuff rails where hands and beds actually reach.
+  const gurney=new T.Group();gurney.position.set(29.1,0,21.2);gurney.rotation.y=Math.PI/2;room.add(gurney)
+  for(const j of [-1,1])for(const k of [-1,1]){const leg=new T.Mesh(new T.BoxGeometry(.06,.62,.06),steel);leg.position.set(.28*j,.31,1.0*k);gurney.add(leg)}
+  const gframe=new T.Mesh(new T.BoxGeometry(.95,.09,2.3),steel);gframe.position.y=.68;gurney.add(gframe)
+  const gpad=new T.Mesh(new T.BoxGeometry(.9,.11,2.2),linen);gpad.position.y=.79;gurney.add(gpad)
+  barrier(29.1,21.2,1.1,2.4)
+  ivStand(28.3,19.9)
+  fixture(room,'industrial_storage_cart',24.6,.02,23.9,1.1,.5)
+  barrier(24.6,23.9,.8,.6)
+  fixture(room,'potted_plant_01',29.2,.02,24.3,.8,.9)
+  B(dark,16.5,3.08,20.7,2.7,.52,.06)
+  mark('MEDICAL',16.5,3.08,20.74,2.3,.34)
+  rod(steel,[15.4,3.62,20.7],[15.4,3.36,20.7],.014)
+  rod(steel,[17.6,3.62,20.7],[17.6,3.36,20.7],.014)
+  const scuff=mat('@grey_plaster',0x5d7370)
+  B(scuff,18.2,.95,15.32,2.3,.5,.02)
+  B(scuff,24.75,.95,15.32,1.6,.5,.02)
+  B(scuff,13.25,.95,19.44,5.9,.5,.02)
+  B(scuff,26.9,.95,17.6,.02,.5,3.2)
+  B(scuff,11.35,.95,15.32,2.2,.5,.02)
+  for(const bx of [12.3,15.1])B(scuff,bx,.95,11.16,1.5,.5,.02)
+  B(dark,19.35,.45,24.9,.5,.9,.03);B(dark,20.65,.45,24.9,.5,.9,.03)
   let shown=''
   return t=>{
    if(!room.visible)return
