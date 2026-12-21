@@ -1,7 +1,6 @@
 import {member} from './crew.mjs'
 import {fixture} from './fixtures.mjs'
 import {recovery} from './roster.mjs'
-import {nudge} from './placement.mjs'
 import {grounding} from './grounding.mjs'
 import {Reflector} from './reflector.mjs'
 
@@ -40,21 +39,6 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
   let [ax,az]=at(0,0);B(blue,ax,y+.462,az,.47,.091,.48).rotation.y=yaw
   let [bx,bz]=at(0,.21);B(blue,bx,y+.753,bz,.46,.54,.058).rotation.y=yaw
   for(const i of [-1,1])for(const j of [-1,1]){const [lx,lz]=at(i*.18,j*.172);B(dark,lx,y+.208,lz,.04,.42,.04)}
- }
- // A dressed hospital bed: frame, mattress, blanket, pillow, side rail.
- function bed(cx,cz,y=0){
-  for(const j of [-1,1])for(const k of [-1,1])B(steel,cx+.51*j,y+.41,cz+.96*k,.07,.67,.07)
-  B(steel,cx,y+.66,cz,1.16,.13,2.36)
-  B(linen,cx,y+.81,cz,1.11,.19,2.27,.049)
-  B(accent,cx,y+.925,cz+.35,1.13,.105,1.57,.039)
-  B(white,cx,y+.97,cz-.79,.87,.19,.44,.06)
-  B(steel,cx+.62,y+1.35,cz,.05,1.5,.05)
- }
- function ivStand(cx,cz,y=0){
-  rod(steel,[cx,y,cz],[cx,y+1.85,cz],.021)
-  rod(steel,[cx-.16,y+1.85,cz],[cx+.16,y+1.85,cz],.014)
-  B(cool,cx+.13,y+1.58,cz,.09,.24,.045)
-  B(dark,cx,y+.03,cz,.34,.05,.34)
  }
  // D1, the automatic entrance: two framed leaves that slide behind the
  // storefront, on the entry.mjs pattern. Each collider rides its leaf.
@@ -217,8 +201,8 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
   const crash=mat('@grey_plaster',0xb02f27,.35,.12),door=mat('oak_veneer_01',0xd9b48a,.5)
   const paper=new T.MeshStandardMaterial({color:0xf4f2ea,roughness:.93}),sticky=new T.MeshStandardMaterial({color:0xf0d64a,roughness:.9})
   const display=new T.MeshStandardMaterial({color:0x0b1418,emissive:0x1f3d48,emissiveIntensity:.8,roughness:.22,metalness:.1})
-  const fluid=new T.MeshStandardMaterial({color:0xd9ebef,roughness:.22,metalness:0})
-  const gel=new T.MeshStandardMaterial({color:0x8fc7e6,roughness:.18})
+  const gel=new T.MeshStandardMaterial({color:0xaed6ea,roughness:.2}),fluid=gel
+  const lit=new T.MeshStandardMaterial({color:0xf8fbf6,emissive:0xf2f4ee,emissiveIntensity:1.2})
   const shade=grounding(T,room)
   // Yaw turns a piece the way a figure turns: local +z is its front.
   const at=(cx,cz,yaw,dx,dz)=>[cx+dx*cos(yaw)+dz*sin(yaw),cz-dx*sin(yaw)+dz*cos(yaw)]
@@ -546,7 +530,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(poly,16.3,.55,cz,.42,1.1,.42,.02)
    B(dark,16.3,.92,cz+.212,.2,.12,.01)
    for(const t of [-.05,.05])rod(t<0?crash:blue,[16.3+t,.95,cz+.21],[16.3+t,.95,cz+.24],.012,.012,6)
-   rod(new T.MeshStandardMaterial({color:0x5c9fd6,roughness:.15,transparent:true,opacity:.75}),[16.3,1.1,cz],[16.3,1.55,cz],.135,.135,18)
+   rod(gel,[16.3,1.1,cz],[16.3,1.55,cz],.135,.135,18)
    B(poly,16.3,.03,cz,.44,.06,.44)
    item('water cooler',16.3,cz,.44,.44)
   }
@@ -593,7 +577,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(dark,19.75,1.04+.005,18.1,.35,.01,.24)
    for(const i of [-1,1])B(dark,19.75+i*.17,1.04+.15,18.1,.01,.3,.24)
    B(dark,19.75,1.04+.15,18.21,.35,.3,.01)
-   for(let k=0;k<4;k++)B(tone([0x2f6d8f,0xc8573a,0x3d8a5a,0xd7b23e][k],.7),19.64+k*.075,1.04+.33,18.1,.012,.26,.21)
+   for(let k=0;k<4;k++)B(tone([0x2f6d8f,0xc8573a,0x3d8a5a,0xd7b23e][k],.6),19.64+k*.075,1.04+.33,18.1,.012,.26,.21)
    item('nurses station',21.3,17.9,3.6,.75,{contents:['2 monitors','laptop','stationery','clipboard','phone','chart rack','sanitizer']})
    taskChair('station chair 1',20.6,16.95,0)
    taskChair('station chair 2',22.2,16.95,0)
@@ -632,7 +616,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    // back with the head toward the pillow at the north wall.
    patient.rotation.set(-PI/2,0,0,'YXZ')
    const [px,pz]=bed.p(bed.hz+.92)
-   patient.position.set(px,bed.top+.03,pz)
+   patient.position.set(px,bed.top+.125,pz)
    patient.visible=false
    beds.push({patient,scr})
   }
@@ -745,7 +729,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(display,15.4,1.07,cz+.152,.34,.22,.004)
    B(dark,15.65,1.07,cz+.155,.06,.22,.004)
    for(const [mx,mc] of [[14.35,0xe9e4da],[14.5,0x2f6d8f],[14.62,0xc8573a]]){
-    rod(tone(mc,.35),[mx,.92,cz+.1],[mx,1.02,cz+.1],.04,.04,12)
+    rod(tone(mc,.6),[mx,.92,cz+.1],[mx,1.02,cz+.1],.04,.04,12)
    }
    item('break counter',14.76,cz,2.42,.62,{contents:['thermos','microwave','3 mugs']})
    const fx=16.78-.325,fz=z0+.3
@@ -788,7 +772,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    rod(steel,[19.9,2.2,rear+.18],[19.7,2.35,11.7],.02,.02,8)
    rod(steel,[19.7,2.35,11.7],[19.45,2.05,11.95],.018,.018,8)
    const lamp=rod(poly,[19.45,2.05,11.95],[19.45,1.93,11.95],.09,.14,18)
-   B(new T.MeshStandardMaterial({color:0xfffbea,emissive:0xfff3d6,emissiveIntensity:1.4}),19.45,1.925,11.95,.15,.006,.15)
+   B(lit,19.45,1.925,11.95,.15,.006,.15)
    audit.push({kind:'prop',name:'exam light',x:19.45,z:11.95,mounted:true})
    drip('treatment IV',18.42,11.9)
    rod(dark,[19.9,0,13.6],[19.9,.06,13.6],.22,.24,16)
@@ -902,34 +886,81 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(oak,cx,FY+.74,cz,1.5,.05,.7)
    B(oak,cx-.68,FY+.37,cz,.06,.74,.64);B(oak,cx+.68,FY+.37,cz,.06,.74,.64)
   }
-  mark('RECOVERY WARD',14.4,FY+2.6,11.14,2.7,.4,'#183639','#fbfaf3')
-  for(const bx of [11.9,14.7,17.5]){
-   bed(bx,13.4,FY)
-   B(oak,bx+1.4,FY+.45,12.3,.55,.9,.45)
+  // Ward 2: four beds from the shared builder, heads to the walls, with
+  // cabinets, curtains and two drips between them.
+  const north=rear+.125,upbed=north+.07+.035+1.1
+  for(const [i,bx] of [11.6,14.0,16.4].entries()){
+   headwall(bx,FY)
+   hospitalBed(`ward bed ${i+1}`,bx,upbed,0,{f:FY,back:i===1?PI/12:0})
   }
-  bed(17.5,16.9,FY)
-  ivStand(13.3,12.55,FY);ivStand(16.1,12.55,FY)
-  B(steel,13.3,FY+2.55,14.9,5.4,.05,.05)
-  B(linen,12.2,FY+1.6,14.9,1.1,1.95,.03,.05)
+  hospitalBed('ward bed 4',W+.125+.03+1.1,14.2,PI/2,{f:FY})
+  for(const cx of [12.8,15.2]){
+   const cz=north+.225
+   B(poly,cx,FY+.375,cz,.55,.75,.45,.015)
+   B(dark,cx,FY+.5,cz+.226,.5,.006,.002)
+   B(steel,cx,FY+.62,cz+.235,.12,.015,.02)
+   item('ward cabinet',cx,cz,.55,.45,{floor:FY})
+   track(cx,11.7,cx,14.3,FY);curtain(cx,11.7,cx,12.7,FY)
+  }
+  drip('ward IV 1',13.2,12.3,FY);drip('ward IV 2',15.6,12.3,FY)
+  wallSign('RECOVERY WARD',14.0,FY+2.95,north+.01,0,2.7,.4)
   desk(16.8,18.9)
-  fixture(room,'classic_laptop',16.8,FY+.79,18.9,.5,0)
+  fixture(room,'classic_laptop',16.8,FY+.79,18.9,.36,PI)
   chair(16.8,18.2,Math.PI,FY,false)
-  // Consult rooms against the north wall, offices on the east plate.
-  B(wall,22.2,FY+1.7,13.9,.14,3.4,5.0)
-  B(wall,20,FY+1.7,16.4,2.0,3.4,.14)
-  B(wall,24.45,FY+1.7,16.4,2.1,3.4,.14)
-  mark('CARDIOLOGY',20,FY+2.5,16.49,1.9,.34,'#183639','#fbfaf3')
-  mark('NEUROLOGY',24.45,FY+2.5,16.49,1.9,.34,'#183639','#fbfaf3')
-  desk(20.3,12.6);chair(20.3,13.35,0,FY,false)
-  desk(23.9,12.6);chair(23.9,13.35,0,FY,false)
-  fixture(room,'medical_box',20.3,FY+.79,12.45,.5,.4)
+  // Cardiology, Neurology and Radiology: walled rooms along the north
+  // side, each with its own door from the gallery (D9).
+  const up={f:FY,h:3.7}
+  partition('Clinic gallery','x',15.4,18.68,E-.125,[[19.5,20.5,'D9 cardiology'],[23.95,24.95,'D9 neurology'],[27.5,28.5,'D9 radiology']],up)
+  for(const [name,line] of [['Ward / cardiology',18.75],['Cardiology / neurology',22.55],['Neurology / radiology',26.15]])partition(name,'z',line,north,15.33,[],up)
+  for(const [id,a,b,text,w] of [['D9 cardiology',19.5,20.5,'CARDIOLOGY',1.8],['D9 neurology',23.95,24.95,'NEUROLOGY',1.7],['D9 radiology',27.5,28.5,'RADIOLOGY',1.7]]){
+   leaf(id,b-.03,15.33,0,-1,1.0,FY)
+   wallSign(text,(a+b)/2,FY+2.45,15.48,0,w)
+   audit.push({kind:'door',id,axis:'x',line:15.4,from:a,to:b,floor:FY})
+  }
+  function consultDesk(name,cx,extra){
+   const cz=12.6,top=FY+.765
+   desk(cx,cz)
+   monitor(cx-.35,cz-.1,top,.2);keyboard(cx-.3,cz+.2,top,.1)
+   penCup(cx+.6,cz-.2,top);extra?.(top)
+   item(name,cx,cz,1.5,.7,{floor:FY,contents:['monitor','keyboard','pen cup',extra?'medical box':'file tray']})
+   if(!extra)fileTray(cx+.3,cz-.1,top,0)
+   taskChair(name+' chair',cx,13.35,PI,FY)
+  }
+  consultDesk('cardiology desk',20.3,top=>fixture(room,'medical_box',20.6,top,12.5,.4,.3))
+  consultDesk('neurology desk',23.9)
+  consultDesk('radiology desk',27.9)
+  {
+   // ECG cart against Cardiology's west wall: screen, recorder, leads.
+   const cx=18.82+.24,cz=14.1,p=(m,dx,y,dz,a,b,c,r=0)=>part(m,cx,cz,PI/2,dx,FY+y,dz,a,b,c,r)
+   for(const y of [.22,.86])p(poly,0,y,0,.55,.03,.44,.01)
+   for(const i of [-1,1])for(const j of [-1,1]){p(steel,i*.25,.47,j*.19,.025,.8,.025);tube(dark,cx,cz,PI/2,[i*.25-.02,FY+.04,j*.19],[i*.25+.02,FY+.04,j*.19],.04,10)}
+   p(poly,.1,.93,.04,.28,.1,.26,.015);p(paper,.1,.984,.08,.2,.004,.14)
+   monitor(cx-.06,cz+.12,FY+.875,PI/2,.34)
+   for(const k of [0,1,2])tube(dark,cx,cz,PI/2,[.2-k*.03,FY+.9,.17],[.24-k*.03,FY+.5,.23],.004,5)
+   item('ECG cart',cx,cz,.48,.56,{floor:FY,contents:['screen','recorder','leads']})
+  }
+  {
+   // Radiology lightbox on a backing panel, and the lead apron by the door.
+   const z0=north,film=dark
+   B(poly,27.9,FY+1.65,z0+.03,1.34,.66,.06,.015)
+   B(lit,27.9,FY+1.65,z0+.063,1.2,.5,.008)
+   for(const i of [-1,1]){
+    B(film,27.9+i*.29,FY+1.65,z0+.069,.4,.42,.003)
+    B(paper,27.9+i*.29,FY+1.65,z0+.072,.018,.32,.002)
+    for(let k=0;k<5;k++)B(paper,27.9+i*.29,FY+1.76-k*.055,z0+.072,.24-k*.018,.01,.002)
+   }
+   item('lightbox',27.9,z0+.03,1.34,.06,{floor:FY,y:FY+1.32,mounted:true})
+   rod(steel,[29.2,FY+1.72,15.33],[29.2,FY+1.72,15.24],.01,.01,6)
+   B(laminate,29.2,FY+1.2,15.285,.5,.85,.05)
+   for(const i of [-1,1])B(laminate,29.2+i*.13,FY+1.67,15.285,.11,.14,.05)
+   item('lead apron',29.2,15.285,.5,.05,{floor:FY,y:FY+.78,mounted:true})
+  }
   B(wall,27.5,FY+1.7,20.72,.14,3.4,2.14)
   B(wall,27.5,FY+1.7,23.88,.14,3.4,2.14)
   B(wall,28.7,FY+1.7,19.65,2.5,3.4,.14)
   B(dark,27.5,FY+1.05,22.3,.06,2.1,.95)
   mark('STAIRS / WARD 2',27.42,FY+2.5,22.3,1.7,.32,'#183639','#fbfaf3',-Math.PI/2)
   for(let k=0;k<8;k++)B(slabMat,29.25,FY+3.32-k*.415,20.2+k*.56,1.15,.16,.58)
-  mark('RADIOLOGY',25.2,FY+2.5,24.6,1.9,.34,'#183639','#fbfaf3',Math.PI)
   mark('LABORATORY',28.3,FY+2.5,24.6,1.9,.34,'#183639','#fbfaf3',Math.PI)
   desk(25,21.5);desk(28,21.5)
   chair(25,22.25,Math.PI,FY,false);chair(28,22.25,Math.PI,FY,false)
@@ -977,13 +1008,14 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
      cc.fillText(p?String(p).toUpperCase():'VACANT',14,38)
      cc.fillStyle='#d7e8e2';cc.font='600 22px system-ui'
      cc.fillText(p?`RECOVERY ${state.percent}%`:'READY',14,76)
-     cc.fillText(p?'REST · FLUIDS · OBSERVE':'',14,112)
+     cc.fillText(p?'REST · FLUIDS · OBSERVE':'',14,112,228)
      b.scr.tex.needsUpdate=true
      b.patient.userData.status=p?'patient':null
      b.patient.visible=!!p
     }
    }
    for(const o of staff)o.animate(t,.033,base)
+   for(const {patient} of beds)if(patient.visible)patient.animate(t,.033,base)
   }
  }
  return {shell,interior,audit}
