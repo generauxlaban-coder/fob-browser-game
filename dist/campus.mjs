@@ -21,7 +21,7 @@ export const rooms=[
 ]
 export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
  const pi=Math.PI,posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
- const rug=mat('@denim_fabric',0x545d5b),linen=mat('@denim_fabric',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
+ const rug=mat('painted_plaster_wall',0x545d5b),linen=mat('painted_plaster_wall',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
  const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
  function mark(text,x,y,z,width,height,bg='#19292c',fg='#f8d795',ang=0){
   return decal(text,x,y,z,width,height,fg,bg,ang)
