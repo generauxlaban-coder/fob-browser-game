@@ -428,7 +428,7 @@ prop(base,'worn_metal_rack',2,.03,-46.3,2.43)
 blocks.push({x:-16.94,z:-34,w:1.36,d:.81,c:cos(1.6),s:sin(1.6),o:base})
 prop(base,'metal_tool_chest',-16.94,.034,-34,1.36,1.6)
 for(let i=0;i<13;i++)B(yellow,fx-10.78+i*1.78,.031,-25.48,.13,.028,.91).rotation.y=p/4
-const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select:o=>parent=o})
+const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,blocks,select:o=>parent=o})
 parent=set
 let avi=aviation({base,parent,truck,cam,B,rod,put,group,wire,flare,decal,mat,cool,hot,ruby,glass,dark,steel,white,yellow,red,barrier,blocks,setParent:o=>parent=o})
 batch(set,[flag,mountains])
