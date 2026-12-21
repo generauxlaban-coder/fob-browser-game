@@ -77,6 +77,11 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
      const bbox=src.geometry.boundingBox.getSize(new T.Vector3())
      thing.scale.set(w/bbox.x,h/bbox.y,d/bbox.z);thing.castShadow=thing.receiveShadow=true
      if(id==='cargo'||id==='atc'){thing.material=thing.material.clone();thing.material.color.set(0xbbc2ca)}
+     // Finish pass (corrections 21, 23): asset() flattens every field
+     // model to roughness .94 / metalness .05, which reads as flat
+     // plastic. Restore a worked-metal finish on the two worst offenders.
+     if(id==='cargo'){const m=thing.material;m.roughness=.5;m.metalness=.58;m.envMapIntensity=.85;m.normalScale.set(1,1)}
+     if(id==='lift'){thing.material=thing.material.clone();const m=thing.material;m.color.set(0xf3e9dc);m.roughness=.44;m.metalness=.3;m.envMapIntensity=.8;m.normalScale.set(1,1)}
      if(id==='carrier'||id==='cargo')thing.layers.enable(21)
     }
     obj.add(thing);r.shadowMap.needsUpdate=true
