@@ -5,12 +5,14 @@ const profiles={
  rift:[1.28,3.2,.57,.0,.38],
  ceramic:[2.4,1.2,.39,.0,.63],
  rib:[2.4,1.2,.61,.32,.88],
- rolled:[.72,.72,.43,.69,.47]
+ rolled:[.72,.72,.43,.69,.47],
+ rubber:[1.2,1.2,.92,0,.5]
 }
 const types={
  smooth_concrete_floor:'cast',concrete_floor_02:'cast',concrete_panels:'cast',
  chipped_concrete:'cast',oak_veneer_01:'rift','@old_wood_floor':'rift',
- long_white_tiles:'ceramic','@corrugated_iron_02':'rib',rolled:'rolled'
+ long_white_tiles:'ceramic','@corrugated_iron_02':'rib',rolled:'rolled',
+ rubber_tiles:'rubber'
 }
 export function finishType(name,color){
  return name==='chipped_concrete'&&color===0xff9522?undefined:types[name]
