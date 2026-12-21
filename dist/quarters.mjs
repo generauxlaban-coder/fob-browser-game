@@ -8,7 +8,7 @@ export function quarters({T,s,x,z,w,d,name,face,rear,mat,rb,B,barrier,put,rod,ma
  const medical=name==='Medical'
  const wall=mat('painted_plaster_wall',0xf5f4eb),oak=mat('oak_veneer_01',0xe7bc87,.56)
  const accent=mat('@grey_plaster',medical?0x287b7c:0x475a65)
- const pane=new T.MeshStandardMaterial({color:0x80bac5,roughness:.22,opacity:.24,transparent:true,depthWrite:false})
+ const pane=new T.MeshStandardMaterial({color:0x80bac5,metalness:.5,roughness:.12,opacity:.28,transparent:true,depthWrite:false})
  const glass=(...args)=>{B(pane,...args).castShadow=false}
  function shell(){
   rb(wall,x,1.84,rear,w,3.68,.25)
