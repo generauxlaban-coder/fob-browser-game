@@ -26,17 +26,19 @@ export const FOB_LAYOUT = {
   notes: 'The FOB is the home base, not a mission: spawns.objective is null by design. Command HQ (command.mjs) is represented by its Captain\'s Office room; the office door opens into the HQ aisle. Furniture transcription for the briefing and gym interiors is pending; their rooms and doors are complete. Armory and lockers furniture was transcribed with the Shift 8 rebuild (weapon wall, bench, racks; cages, benches, annex partition as one rect across its door gap).'
  },
  floors: [{index: 0, rooms: ['operations', 'briefing', 'armory', 'lockers', 'barracks', 'gym', 'mess', 'medical', 'motorpool', 'office', 'hangar']},
-          {index: 1, rooms: ['medical-upper']}],
+          {index: 1, rooms: ['medical-upper', 'operations-upper', 'barracks-upper']}],
  // campus.mjs `rooms` table (name, x, z, w, d, id), plus the captain's
  // office (station.mjs floor slab 11.91 x 9.97 at [0,-3.885]) and
  // Hangar 05 (station.mjs, fx=-6, fz=-37, clad walls at x=fx+-12,
  // z from -48 to -25.9).
  rooms: [
-  {id: 'operations', name: 'Operations', type: 'office', rect: [-12.2, -3.9, 11.7, 11]},
+  {id: 'operations', name: 'Operations', type: 'office', rect: [-14.35, -4.4, 16, 12]},
+  {id: 'operations-upper', name: 'Operations — Analyst Floor', type: 'office', rect: [-14.35, -4.4, 16, 12]},
   {id: 'briefing', name: 'Briefing', type: 'briefing', rect: [12.2, -3.9, 11.7, 11]},
   {id: 'armory', name: 'Armory', type: 'armory', rect: [27, -28, 12, 16]},
   {id: 'lockers', name: 'Lockers', type: 'lockers', rect: [41, -28, 12, 16]},
-  {id: 'barracks', name: 'Barracks', type: 'quarters', rect: [43, -4, 14, 14]},
+  {id: 'barracks', name: 'Barracks', type: 'quarters', rect: [42, -5, 17, 16]},
+  {id: 'barracks-upper', name: 'Barracks — Upper Berthing', type: 'quarters', rect: [42, -5, 17, 16]},
   {id: 'gym', name: 'Gym', type: 'gym', rect: [57, -4, 11.8, 14]},
   {id: 'mess', name: 'Mess hall', type: 'mess', rect: [40, 18, 18, 14]},
   {id: 'medical', name: 'Medical', type: 'medical', rect: [20, 18, 20, 14]},
@@ -48,13 +50,15 @@ export const FOB_LAYOUT = {
  // Campus room entrances are the centred opening in the south face
  // (face = cz + d/2) in quarters.mjs, admin.mjs and training.mjs shells.
  doors: [
-  {id: 'operations-door', between: ['operations', EXTERIOR], at: [-12.2, 1.6], wall: 'S', width: 1.2, locked: false},
+  {id: 'operations-door', between: ['operations', EXTERIOR], at: [-14.35, 1.6], wall: 'S', width: 1.2, locked: false},
+  {id: 'operations-stair', between: ['operations-upper', 'operations'], at: [-21.6, 1.6], wall: 'S', width: 1, locked: false},
   {id: 'briefing-door', between: ['briefing', EXTERIOR], at: [12.2, 1.6], wall: 'S', width: 1.2, locked: false},
   {id: 'armory-door', between: ['armory', EXTERIOR], at: [27, -20], wall: 'S', width: 1.2, locked: false},
   // East wall door to the covered range walkway, training.mjs shell.
   {id: 'armory-range-door', between: ['armory', EXTERIOR], at: [33, -22], wall: 'E', width: 1.2, locked: false},
   {id: 'lockers-door', between: ['lockers', EXTERIOR], at: [41, -20], wall: 'S', width: 1.2, locked: false},
-  {id: 'barracks-door', between: ['barracks', EXTERIOR], at: [43, 3], wall: 'S', width: 1.2, locked: false},
+  {id: 'barracks-door', between: ['barracks', EXTERIOR], at: [42, 3], wall: 'S', width: 1.2, locked: false},
+  {id: 'barracks-stair', between: ['barracks-upper', 'barracks'], at: [49.6, -13], wall: 'N', width: 1, locked: false},
   {id: 'gym-door', between: ['gym', EXTERIOR], at: [57, 3], wall: 'S', width: 1.2, locked: false},
   {id: 'mess-door', between: ['mess', EXTERIOR], at: [40, 25], wall: 'S', width: 1.8, locked: false},
   {id: 'medical-door', between: ['medical', EXTERIOR], at: [20, 25], wall: 'S', width: 1.2, locked: false},
@@ -111,22 +115,29 @@ export const FOB_LAYOUT = {
   {id: 'motorpool-shelves-e', room: 'motorpool', kind: 'shelves', at: [-33.36, 21.61], size: [.55, 1.18], cover: 'full'},
   {id: 'motorpool-tyres-w', room: 'motorpool', kind: 'tyre stack', at: [-49, 23.12], size: [.94, .94], cover: 'low'},
   {id: 'motorpool-tyres-e', room: 'motorpool', kind: 'tyre stack', at: [-35, 23.12], size: [.94, .94], cover: 'low'},
-  // Barracks, quarters.mjs barracks().
-  {id: 'barracks-partition-w', room: 'barracks', kind: 'berthing partition', at: [38.26, -2.91], size: [4.23, .14], cover: 'full'},
-  {id: 'barracks-partition-e', room: 'barracks', kind: 'berthing partition', at: [47.74, -2.91], size: [4.23, .14], cover: 'full'},
-  {id: 'barracks-bunk-1', room: 'barracks', kind: 'bunk', at: [38.26, -9.63], size: [2.29, 1.05], cover: 'low'},
-  {id: 'barracks-bunk-2', room: 'barracks', kind: 'bunk', at: [38.26, -7.11], size: [2.29, 1.05], cover: 'low'},
-  {id: 'barracks-bunk-3', room: 'barracks', kind: 'bunk', at: [38.26, -4.59], size: [2.29, 1.05], cover: 'low'},
-  {id: 'barracks-bunk-4', room: 'barracks', kind: 'bunk', at: [47.74, -9.63], size: [2.29, 1.05], cover: 'low'},
-  {id: 'barracks-bunk-5', room: 'barracks', kind: 'bunk', at: [47.74, -7.11], size: [2.29, 1.05], cover: 'low'},
-  {id: 'barracks-bunk-6', room: 'barracks', kind: 'bunk', at: [47.74, -4.59], size: [2.29, 1.05], cover: 'low'},
-  {id: 'barracks-couch', room: 'barracks', kind: 'dayroom couch', at: [37.13, .25], size: [1.08, 3.68], cover: 'low'},
-  {id: 'barracks-card-table', room: 'barracks', kind: 'card table', at: [39.29, .16], size: [1.49, 1.16], cover: 'low'},
-  {id: 'barracks-washroom-partition-1', room: 'barracks', kind: 'washroom partition', at: [44.93, 1.24], size: [.13, 3.45], cover: 'full'},
-  {id: 'barracks-washroom-partition-2', room: 'barracks', kind: 'washroom partition', at: [47.33, 1.87], size: [4.74, .14], cover: 'full'},
-  // Operations, admin.mjs interior().
-  {id: 'operations-map-table', room: 'operations', kind: 'map table', at: [-13.95, -4.32], size: [2.95, 1.84], cover: 'chest'},
-  {id: 'operations-comms-partition', room: 'operations', kind: 'comms partition', at: [-9.18, -7.7], size: [.1, 3.1], cover: 'full'},
+  // Barracks, quarters.mjs barracks() (Shift 9 rebuild: partitions,
+  // bunk rows, dayroom and washroom re-derived for the 17 x 16
+  // footprint; WC stalls added).
+  {id: 'barracks-partition-w', room: 'barracks', kind: 'berthing partition', at: [36.7, -4.9], size: [6.2, .14], cover: 'full'},
+  {id: 'barracks-partition-e', room: 'barracks', kind: 'berthing partition', at: [47.3, -4.9], size: [6.2, .14], cover: 'full'},
+  {id: 'barracks-bunk-1', room: 'barracks', kind: 'bunk', at: [36.7, -11.4], size: [2.29, 1.05], cover: 'low'},
+  {id: 'barracks-bunk-2', room: 'barracks', kind: 'bunk', at: [36.7, -8.7], size: [2.29, 1.05], cover: 'low'},
+  {id: 'barracks-bunk-3', room: 'barracks', kind: 'bunk', at: [36.7, -6], size: [2.29, 1.05], cover: 'low'},
+  {id: 'barracks-bunk-4', room: 'barracks', kind: 'bunk', at: [47.3, -11.4], size: [2.29, 1.05], cover: 'low'},
+  {id: 'barracks-bunk-5', room: 'barracks', kind: 'bunk', at: [47.3, -8.7], size: [2.29, 1.05], cover: 'low'},
+  {id: 'barracks-bunk-6', room: 'barracks', kind: 'bunk', at: [47.3, -6], size: [2.29, 1.05], cover: 'low'},
+  {id: 'barracks-couch', room: 'barracks', kind: 'dayroom couch', at: [34.65, .25], size: [1.08, 3.68], cover: 'low'},
+  {id: 'barracks-card-table', room: 'barracks', kind: 'card table', at: [37.8, .16], size: [1.49, 1.16], cover: 'low'},
+  {id: 'barracks-washroom-partition-1', room: 'barracks', kind: 'washroom partition', at: [45.2, 1.24], size: [.13, 3.45], cover: 'full'},
+  {id: 'barracks-washroom-partition-2', room: 'barracks', kind: 'washroom partition', at: [47.6, 1.87], size: [5, .14], cover: 'full'},
+  {id: 'barracks-wc-stalls', room: 'barracks', kind: 'wc stalls', at: [49.1, 2.4], size: [2.4, 1], cover: 'full'},
+  // Operations, operations.mjs interior() (Shift 9 rebuild; the
+  // plotting table, server room and evidence board replaced the
+  // admin.mjs transcription).
+  {id: 'operations-map-table', room: 'operations', kind: 'map table', at: [-16.5, -2.9], size: [2.95, 1.84], cover: 'chest'},
+  {id: 'operations-comms-partition', room: 'operations', kind: 'comms partition', at: [-10.6, -7.9], size: [.14, 4.6], cover: 'full'},
+  {id: 'operations-server-racks', room: 'operations', kind: 'server racks', at: [-8.6, -9.5], size: [3.8, .95], cover: 'full'},
+  {id: 'operations-evidence-board', room: 'operations', kind: 'evidence board', at: [-19.3, -10.13], size: [5.28, .3], cover: 'full'},
   // Armory, training.mjs issue branch and armory5.mjs (Shift 8
   // rebuild: wall and bench on the new rear wall, four rack rows).
   {id: 'armory-weapon-wall', room: 'armory', kind: 'weapon wall', at: [27, -35.5], size: [7.85, .6], cover: 'full'},
