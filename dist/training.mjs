@@ -66,7 +66,7 @@ export function trainingWing(api){
   }
  }
  function interior(room){
-  B(mat(gym?'rubber_tiles':'smooth_concrete_floor',gym?0x737f87:0xcdd2d6),x,.02,z,w,.04,d)
+  B(mat(gym?'rubber_tiles':'smooth_concrete_floor',gym?0x7d7d7d:0xcdd2d6),x,.02,z,w,.04,d)
   for(let i=0;i<5;i++){
    const v=rear+1.1+i*(d-2.2)/4
    B(dark,x,h-.15,v,w,.3,.14)
