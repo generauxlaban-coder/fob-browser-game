@@ -399,3 +399,46 @@ One 1024² overlay atlas, one shared draw. Includes shoe scuffs and dull patches
 Keep GLB b6793defd3f10e0380ff26f4e6c253fb449dcbcc7dd62118a5d15806fe804359. Five original primitives, same loading and placement. Blue base roughness .29 and metalness .41 retained. Clearcoat 0 to .31 with .24 roughness. Panel multipliers .91–1.04 with local dust. Reflector and lens response at .16 roughness replaces flat .39 alloy and .14 glass regions on lamps. Tire grooves and molded band with local roughness reduction .14. Compared front quarter, side, lamp and Staff Lot.
 
 Correction QA against 81d9476, 384×216 Chromium SwiftShader, two warmup and nine measured synchronized frames. Separate runs lot 1900 to 2455 ms (+29.21%, over limit), HQ 5608 to 5642 ms (+.61%). For the release comparison, alternated builds frame by frame in one browser, reversing order per pair. Lot 1787 to 1816 ms (+1.62%), HQ 4774 to 5033 ms (+5.43%). Lot 365 to 365 calls and 473045 to 488753 triangles, HQ 803 to 840 and 1027824 to 1076672. Peak tracked textures 635.92 to 646.59 MiB. Golden Hour preset SHA256 29a634b55b50e15f532a7ddcaab45d00bae322fbd10b52d2f6a8d5bdef719c42 both, sky 0d9a2f383d2caf2994b7bd5c67344258b8e718e554b63e9a793ca4d795d4d63e both. Full scene changes with surfaces. Evidence only for office, desk, briefing, fruit and moving range. Scored 100 m plate, angle −.805 rad at +95 ms, back upright at +2 s. Physical iPhone review still required, especially lettering and frame cost.
+
+## Corrections pass after bf4d639 (Dec 21, 2026 walk-around)
+
+The owner walked the build and filed 29 corrections; the FOB is rated
+2/10 (too small, too bare, wrong NPC types, inconsistent texture
+quality, no building variation). Quick strikes landed this pass; the
+structural rebuild program is scoped in
+~/workspace/proactivity/blackline-fob-rebuild-plan-2026-12-21.md and
+is the priority campaign ahead of wiring generated missions in.
+
+- Office: the digital piano and the flat OKLAHOMA wall sign are gone
+  (the framed Route 66 motorcycle print still carries Oklahoma, so
+  Sooner State remains earnable). A colors/honors wall (guidon,
+  plaques) and a chart table stand in their place.
+- Paths are clear: plaza planters moved to the arcade line and
+  building faces, the two south-road lamps moved to the verge, the
+  Air Operations sign moved out of the road. Floating perimeter
+  rock props removed. First grass treatment: lawn panels on the
+  memorial ground and along the living quarters.
+- Denim is off every non-clothing surface in the playable tree
+  (crates, rack boxes, armory case foam, office archive material);
+  it remains only as uniform fabric in game.mjs material routing.
+- asset() flattens all field GLBs to roughness .94 / metalness .05;
+  the cargo plane and the forklift now override that in airfield
+  place() with worked-metal finishes. A per-model finish pass over
+  the remaining props is part of the rebuild plan.
+- South Gate sandbags are individual staggered sacks now; the
+  one-piece fort GLB placements are removed.
+- Range: rack posts run behind the discs and overlap them (the
+  faces floated), and connected static plates stand at 10 m and
+  25 m in each lane.
+- Room point lights are contained (radius 8.5/11.5 m, decay 1.6,
+  intensity raised to compensate): unshadowed, they previously
+  shone through walls onto exterior trim at Signals, Motor Pool
+  and Briefing. Sun, exposure and Golden Hour untouched. The seven
+  floodlight fixtures gained soft ground light pools.
+- The CAPT / GENERAUX sign is a raised dark plaque on the panel,
+  letters on its face.
+- All node suites pass after every commit; verify.py still stops
+  at the pre-existing HANDOFF.md manifest mismatch. Screenshot
+  capture was unavailable on the driver VM (no Playwright), so
+  every visual change above is listed for the owner's iPhone
+  device check in the shift log.
