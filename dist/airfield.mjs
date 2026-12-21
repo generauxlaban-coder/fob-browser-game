@@ -86,7 +86,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
     obj.add(thing);r.shadowMap.needsUpdate=true
     if(holder)truck.userData.pickupPending=false
     obj.visible=holder?captain.visible:true
-  }))
+  }).catch(error=>{console.error('Placed asset skipped:',id,error.message||error);if(holder)truck.userData.pickupPending=false}))
  }
  // Body, fittings, contact shadows and collision share one visibility gate.
  truck.userData.pickupPending=true

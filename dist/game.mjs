@@ -1,5 +1,5 @@
 import {manifest as voiceCatalog} from './recordings.mjs'
-import {loaded,placed} from './loading.mjs'
+import {loaded,placed,retryLoad} from './loading.mjs'
 import {locomotion} from './motion.mjs'
 import {studio} from './studio.mjs'
 import {appearance} from './outfit.mjs'
@@ -198,7 +198,7 @@ const roles=['Lead','Point','Breacher','Medic','Tech','Support']
 import {GLTFLoader} from './gltf.js'
 const models=new Map(),loader=new GLTFLoader()
 function prop(parent,n,x,y,z,w,angle=0){
-if(!models.has(n))models.set(n,loader.loadAsync(n+'/model.gltf').then(g=>g.scene))
+if(!models.has(n))models.set(n,retryLoad(loader,n+'/model.gltf').then(g=>g.scene))
 placed(models.get(n).then(src=>{
 let item=src.clone(),wrap=group(x,y,z,parent);wrap.add(item);wrap.name=n
 if(n==='modern_arm_chair_01')item.traverse(o=>{
@@ -216,7 +216,7 @@ let bounds=new T.Box3().setFromObject(item),sz=bounds.getSize(new T.Vector3()),c
 item.position.sub(new T.Vector3(ctr.x,bounds.min.y,ctr.z));wrap.scale.setScalar(w/Math.max(sz.x,sz.z,sz.y));wrap.rotation.y=angle
 item.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.castShadow=w>1.18;m.material.envMapIntensity=.25}})
 r.shadowMap.needsUpdate=true
-}))}
+}).catch(error=>{models.delete(n);console.error('Prop skipped:',n,error.message||error)}))}
 const fly=station({s,base,scene,r,blocks,prop,group,skyTime,truck,cam,captain,coins})
 skyTime.prepare()
 const crewTick=airfield({base,blocks,cam,captain,r,truck,spot,brief,records,waitMenu,drone,group,s})

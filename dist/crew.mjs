@@ -1,24 +1,16 @@
 import {footwear} from './footwear.mjs'
 import {plant} from './footing.mjs'
-import {placed} from './loading.mjs'
+import {placed,retryLoad} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
 import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
 const loader=new GLTFLoader(),cache=new Map(),{sin,cos,abs,min,max}=Math
 const clamp=(x,a=0,b=1)=>max(a,min(x,b))
-async function loadPickup(url){
- // Retry only the pickup, keeping concurrent callers on one promise.
- for(const delay of [750,2500]){
-  try{return await loader.loadAsync(url)}
-  catch{await new Promise(resolve=>setTimeout(resolve,delay))}
- }
- return loader.loadAsync(url)
-}
 export function asset(id){
  if(cache.has(id))return cache.get(id)
  const url='field/'+id+'.glb'
- const source=id==='pickup'?loadPickup(url):loader.loadAsync(url)
+ const source=retryLoad(loader,url)
  cache.set(id,source.then(({scene})=>{
   if(id==='pickup'){
    const pickup=scene.children[0]
@@ -30,7 +22,7 @@ export function asset(id){
   m.roughness=.94;m.metalness=.05
   return model
  }))
- if(id==='pickup')cache.get(id).catch(()=>cache.delete(id))
+ cache.get(id).catch(()=>cache.delete(id))
  return cache.get(id)
 }
 let stain
@@ -195,7 +187,7 @@ export function member(parent,id,x,z,yaw=0,look){
   person.updateMatrixWorld(true)
   body.skin.layers.enable(21)
   feet.material.visible=true
- }))
+ }).catch(error=>console.error('Crew asset skipped:',id,error.message||error)))
  person.release=()=>{disposed=true;feet.geometry.dispose();feet.material.dispose();if(body){body.skin.material.dispose();body.skin.skeleton.dispose()}}
  person.animate=(t,dt,cam,follow=false)=>{
   if(!body)return
