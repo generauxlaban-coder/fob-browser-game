@@ -186,14 +186,28 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   B(steel,x,.113,z,2.32,.19,.34)
   const carriage=group(x,0,z,base),pivot=group(0,.9,0,carriage)
   select(carriage)
-  B(steel,0,.48,0,.109,.84,.12)
+  // The post runs up BEHIND the disc and overlaps it (correction 14):
+  // the old post stopped level with the pivot and the face floated.
+  B(steel,0,.68,-.095,.109,1.32,.1)
   B(dark,0,.227,0,.48,.105,.39)
   select(pivot)
+  B(steel,0,.42,-.05,.17,.34,.06)
   const face=put(new T.CylinderGeometry(radius,radius,.056,32),white,0,a.y-.9,0)
   const center=put(new T.CylinderGeometry(.322,.322,.008,32),bull,0,a.y-.9,.032)
   center.rotation.x=face.rotation.x=pi/2
   posts.push({a,carriage,pivot})
   select(always)
+ }
+ // Static closer plates at 10 m and 25 m in each lane (correction 13),
+ // built the same connected way: base, post behind the disc, overlap.
+ for(const d of [10,25])for(const a of [50.5,55,59.5]){
+  const z=-25.6-d
+  rb(steel,a,.07,z,1.1,.14,.5)
+  B(steel,a,.62,z-.1,.11,1.24,.1)
+  const disc=put(new T.CylinderGeometry(.45,.45,.05,24),white,a,1.3,z)
+  disc.rotation.x=pi/2
+  const dot=put(new T.CylinderGeometry(.19,.19,.056,24),bull,a,1.3,z)
+  dot.rotation.x=pi/2
  }
  for(let [x,z]of [[-7,9.5],[7,9.5],[-7,23],[7,23],[-28,31],[12,32],[30,6],[30,34.8],[48,34.8],[32,-17],[-23,-15],[17,-13]]){
   B(soot,x,.29,z,.411,.58,.41);rod(dark,[x,0,z],[x,4.1,z],.081,.054);B(dark,x,4,z,.87,.12,.27)
