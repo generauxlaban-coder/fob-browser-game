@@ -115,7 +115,12 @@ export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,b
  B(dark,0,2.757,2.408,.253,.076,.083)
  B(zinc,0,2.752,2.45,.115,.028,.004)
  for(const x of [-1.233,1.233])B(zinc,x,3.04,2.394,.015,.379,.013)
- decal('CAPT   /   GENERAUX',0,3.036,2.391,2.07,.159,'#f3ebd4')
+ // Dimensional name plaque (correction 2): a dark plaque stands proud
+ // of the panel on the existing end caps and the letters sit on its
+ // face, instead of a flat print on the metal.
+ B(dark,0,3.036,2.402,2.34,.32,.05)
+ B(steel,0,2.862,2.41,2.34,.018,.02)
+ decal('CAPT   /   GENERAUX',0,3.036,2.429,2.07,.159,'#f3ebd4')
  decal('NAVAL   SPECIAL   OPERATIONS',-4.1,3.03,1.23,2.59,.145)
  B(dark,3.67,3.025,1.3,2.47,.65,.24)
  B(steel,0,.031,2.27,2.6,.024,.29)
