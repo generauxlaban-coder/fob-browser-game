@@ -15,6 +15,7 @@ const paint=dust+`
  float powder=max(skirt,arch)*(.055+.19*grit*grit);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.28,.22),powder);
  roughnessFactor+=powder+.019*(grit-.5);
+ roughnessFactor+=.035*sin(body.x*640.)*sin(body.y*610.)*sin(body.z*660.);
 
 `
 const sidewall=dust+`
