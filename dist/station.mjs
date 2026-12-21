@@ -9,6 +9,7 @@ import {batch} from './material.mjs'
 import {RoundedBoxGeometry} from './round.js'
 import {aviation} from './vehicles.mjs'
 import {buildCampus} from './campus.mjs'
+import {nudge} from './placement.mjs'
 const p=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs
 let seed=7614;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
 const maps={},fetchMap=(n,lin=false)=>maps[n]??=texture(n,lin)
@@ -405,8 +406,9 @@ for(let [x,z,w,a] of [[-48,28,10,0],[34,32,11,0],[-20,-25,11,p],[-32,11,9,p],[-5
  }
 }
 
+let ci=0
 for(let [x,z] of [[-14,-44],[-12.5,-44],[-14,-43],[1,-36],[1,-34],[-22,-26],[-47,15],[-46,14],[-39,13]]){
- prop(base,'old_military_crate',x,.035,z,1.4,rnd()*.25);barrier(x,z,1.33,.79)
+ prop(base,'old_military_crate',x,.035,z,1.4,rnd()*.25+nudge(1000+ci++).yaw);barrier(x,z,1.33,.79)
 }
 barrier(2,-46.3,1.17,.77)
 prop(base,'worn_metal_rack',2,.03,-46.3,2.43)
