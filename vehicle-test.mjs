@@ -66,3 +66,8 @@ function audit(name,size,boxes){
 }
 import {ltvBounds} from './dist/vehicle-bounds.mjs'
 audit('carrier',[2.62,2.54,5.17],ltvBounds)
+
+import {liftBounds} from './dist/vehicle-bounds.mjs'
+audit('lift',[1.64,2.73,3.94],liftBounds)
+assert(!occupied(liftBounds,.7,1.5))
+assert(occupied(liftBounds,-.36,1.5))

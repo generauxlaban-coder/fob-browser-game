@@ -82,3 +82,51 @@ export function carrier(parent,mesh){
  }
  attach()
 }
+
+export function forklift(parent,mesh){
+ coat(mesh,'forklift',`
+  float paint=smoothstep(.04,.24,diffuseColor.r-diffuseColor.b);
+  diffuseColor.rgb*=mix(vec3(.53,.54,.56),vec3(.39,.245,.131),paint);
+  roughnessFactor=mix(.72,.46,paint);
+  if(p.y>1.36 || (p.y<.72 && p.z<-.22 && p.z> -1.18)){
+   diffuseColor.rgb=vec3(.014,.019,.023)+diffuseColor.rgb*.065;
+  }
+  if((p.z>.26 && p.y>.68) || p.z>.63){
+   diffuseColor.rgb=mix(vec3(.012,.017,.021),vec3(.085,.09,.091),diffuseColor.r);
+   roughnessFactor=.48;
+   metalnessFactor=.62;
+   if(p.z>1. && p.y<.19){
+    diffuseColor.rgb+=.048*fleck+.016*sin(710.*p.x);
+   }
+  }
+  if(p.y<.7 && abs(p.x)>.48 && paint<.2)roughnessFactor=.89;`)
+ const {box,hub,axle,attach}=fittings(parent)
+ hub(.766,.315,-1.549,.104,6)
+ hub(.822,.354,.115,.125,8)
+ // Twin rams, chrome pistons, chain guides, carriage and warning bands.
+ for(const s of [-1,1]){
+  // Cushioned industrial tires, steel step and counterweight cooling slots.
+  for(const [x,y,z,r] of [[.623,.315,-1.551,.314],[.678,.354,.115,.352]]){
+   axle(s*x,y,z,r,.272,0x242626,40)
+   axle(s*(x+.136),y,z,r*.84,.015,0x303233,36)
+   axle(s*(x+.148),y,z,r*.57,.021,0x835330,32)
+   axle(s*(x+.159),y,z,r*.43,.016,0x363533,24)
+  }
+  box(s*.752,.948,-1.316,.027,.227,.389,0x222729)
+  for(let i=0;i<6;i++)box(s*.77,.858+i*.036,-1.316,.017,.015,.377,0x57574c)
+  box(s*.75,.735,-1.108,.025,.048,.81,0x332e2b)
+  box(s*.654,.383,-.673,.222,.035,.531,0x363738)
+  for(let i=0;i<9;i++)box(s*.666,.406,-.9+.056*i,.185,.015,.018,0x666158)
+  box(s*.36,1.58,.473,.078,2.22,.112,0x232a30)
+  box(s*.36,1.71,.532,.035,1.96,.009,0x737271)
+  box(s*.254,1.03,.43,.082,1.26,.091,0x252729)
+  box(s*.254,2.12,.43,.041,.98,.042,0xaaa9a1)
+  box(s*.254,1.65,.43,.091,.064,.096,0x575759)
+  box(s*.204,1.86,.484,.026,1.54,.026,0x292627)
+  for(let i=0;i<28;i++)box(s*.204,1.17+i*.052,.486,.037,.021,.031,0x555452)
+  for(let i=0;i<4;i++)box(s*.36,1.42+i*.047,.54,.062,.033,.009,i%2?0xd3a43d:0x1b2022)
+ }
+ box(0,2.603,.439,.784,.1,.143,0x323438)
+ box(0,1.15,.551,1.06,.084,.061,0x323438)
+ attach()
+}

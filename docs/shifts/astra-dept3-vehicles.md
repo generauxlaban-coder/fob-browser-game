@@ -21,3 +21,7 @@ Plan commit 7d51188 passed the five Node gates. verify.py reported only HANDOFF.
 ## Motor Pool LTV · reported ready, awaiting device check
 
 a176726 passed all Node gates, verify.py only HANDOFF.md. Studied [Oshkosh L-ATV](https://upload.wikimedia.org/wikipedia/commons/3/35/Oshkosh_L-ATV_in_2024.jpg) and [JLTV](https://upload.wikimedia.org/wikipedia/commons/a/a3/JLTV-DEC14-4999.jpg). Retained existing 5.17 m carrier mesh and maps. Paint roughness .94 → .64 nominal, masked glazing .17, rubber .87. Added hub bolts, screen ribs, tow fittings and step treads in one extra draw. The old 2.18 × 4.91 collider missed mirrors and ends. Five sections now cover all tested walk-height source vertices. Reviewed nose, side and approach. The source mesh still limits silhouette and interior detail.
+
+## Forklift · reported ready, awaiting device check
+
+2cece24 passed all Node gates, verify.py only HANDOFF.md. [Toyota Geneo](https://upload.wikimedia.org/wikipedia/commons/c/c2/Toyota_L%26F_Geneo_005.JPG) and [working forklift](https://upload.wikimedia.org/wikipedia/commons/3/38/Shipprovisioning.jpg) informed the twin rams, chain guides, slotted cover, solid tires, step and dark steel cage finish. Replaced uniform .44 roughness with .46 enamel, .48 mast and .89 rubber masks. Preserved the original 3.94 m envelope, separated forks from chassis collision, then adjusted width for the projecting lugs. Compared side and mast renders and reviewed the tine approach. Cab and controls remain sourced from the existing GLB.

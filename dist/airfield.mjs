@@ -1,5 +1,5 @@
-import {carrier} from './motor-fleet.mjs'
-import {footprint,ltvBounds} from './vehicle-bounds.mjs'
+import {carrier,forklift} from './motor-fleet.mjs'
+import {footprint,ltvBounds,liftBounds} from './vehicle-bounds.mjs'
 import {truckFinish} from './truck-finish.mjs'
 import {face,restFacing} from './footing.mjs'
 import {placed} from './loading.mjs'
@@ -66,6 +66,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
    obstacle(obj,x,z+.96,2.5,.28)
    for(const side of [-1,1])obstacle(obj,x,z+side*1.82245,2.39,.889)
   }else if(id==='carrier')footprint(blocks,obj,ltvBounds)
+  else if(id==='lift')footprint(blocks,obj,liftBounds)
   else obstacle(obj,x,z,cw,cd,yaw)
   let flat=id==='cargo'
   if(flat){contact(obj,0,0,cw*2.13,cd*1.34,.52);contact(obj,0,-d*.06,w*1.28,d*.42,.32)}
@@ -88,7 +89,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
      // model to roughness .94 / metalness .05, which reads as flat
      // plastic. Restore a worked-metal finish on the two worst offenders.
      if(id==='cargo'){const m=thing.material;m.roughness=.5;m.metalness=.58;m.envMapIntensity=.85;m.normalScale.set(1,1)}
-     if(id==='lift'){thing.material=thing.material.clone();const m=thing.material;m.color.set(0xf3e9dc);m.roughness=.44;m.metalness=.3;m.envMapIntensity=.8;m.normalScale.set(1,1)}
+     if(id==='lift')forklift(obj,thing)
      if(id==='carrier')carrier(obj,thing)
      if(id==='carrier'||id==='cargo')thing.layers.enable(21)
     }
