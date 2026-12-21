@@ -279,7 +279,13 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  // Stationary overhead fixtures, including the hangar and all range lanes.
  for(const [,x,z,w] of rooms){
   const wide=w>=16
-  const light=new T.PointLight(0xfff1dd,wide?51:26,wide?16:12,1.15)
+  // Fixture-level containment (corrections 19, 20, 25, 27): these room
+  // lights cast no shadows, so at the old 12-16 m radius they shone
+  // straight through walls onto exterior trim and fascias. Radius now
+  // ends near the room's own walls and decay is steeper; intensity is
+  // raised to hold interior levels. Sun, exposure and Golden Hour are
+  // untouched.
+  const light=new T.PointLight(0xfff1dd,wide?64:33,wide?11.5:8.5,1.6)
   light.position.set(x,wide?3.45:2.72,z);base.add(light)
  }
  const bay=new T.PointLight(0xfff1dd,182,21,1.56)
