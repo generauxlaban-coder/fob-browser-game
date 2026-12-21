@@ -9,11 +9,12 @@ const profiles={
  rubber:[1.2,1.2,.92,0,.5],
  terrazzo:[2,2,.42,0,.55],
  largetile:[2.4,2.4,.42,0,.55],
- plaster:[2,2,.85,0,.3]
+ plaster:[2,2,.85,0,.3],
+ oakveneer:[1.8,1.8,.55,0,.4]
 }
 const types={
  smooth_concrete_floor:'cast',concrete_floor_02:'cast',concrete_panels:'cast',
- chipped_concrete:'cast',oak_veneer_01:'rift','@old_wood_floor':'rift',
+ chipped_concrete:'cast',oak_veneer_01:'oakveneer','@old_wood_floor':'rift',
  long_white_tiles:'ceramic','@corrugated_iron_02':'rib',rolled:'rolled',
  rubber_tiles:'rubber',terrazzo_tiles:'terrazzo',large_floor_tiles_02:'largetile',plastered_wall_02:'plaster'
 }
