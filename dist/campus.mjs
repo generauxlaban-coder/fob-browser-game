@@ -115,6 +115,12 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
    training.interior(room)
   }else if(quiet){
    roomUpdates.push(quiet.interior(room))
+  }else if(med){
+   // Shift 7 wired med.shell() but never this call, so the rebuilt
+   // hospital rendered as an empty shell (owner: "Medical did not
+   // change", Dec 21). Register the interior and its update like
+   // every other dedicated module.
+   roomUpdates.push(med.interior(room))
   }else if(garage){
    roomUpdates.push(garage.interior(room))
   }
