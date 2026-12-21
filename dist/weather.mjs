@@ -5,7 +5,7 @@ import * as T from './three.module.min.js'
 const tex=new T.TextureLoader(), C=x=>new T.Color(x)
 export function texture(src,linear=false){
  const m=tex.load(src);if(!linear)m.colorSpace=T.SRGBColorSpace
- m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=6;return m
+ m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=8;return m
 }
 const common=`
 float hash(vec2 p) {
