@@ -48,7 +48,7 @@ export function walkways(blocks){
  return {nearest,point,field}
 }
 export const stops=[
- [-3,17,'Plaza'],[-11,5.5,'Operations'],[12, -2,'Briefing'],[26.5,-27,'Issue'],
+ [-3,17,'Plaza'],[-11,5.5,'Operations'],[14, -2,'Briefing'],[26.5,-27,'Issue'],
  [41,-29,'Lockers'],[50.5,-25,'Range'],[58.3,-5,'Training'],[42,-3.2,'Quarters'],
  [40,20,'Mess'],[17,27.2,'Clinic'],[-39,24,'Motor pool'],[-35,2,'Flight line'],
  [-8,-25,'Hangar'],[-14,16,'Memorial'],[6,18,'Plaza'],[16,7,'Command'],

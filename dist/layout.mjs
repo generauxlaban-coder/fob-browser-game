@@ -34,7 +34,7 @@ export const FOB_LAYOUT = {
  rooms: [
   {id: 'operations', name: 'Operations', type: 'office', rect: [-14.35, -4.4, 16, 12]},
   {id: 'operations-upper', name: 'Operations — Analyst Floor', type: 'office', rect: [-14.35, -4.4, 16, 12]},
-  {id: 'briefing', name: 'Briefing', type: 'briefing', rect: [12.2, -3.9, 11.7, 11]},
+  {id: 'briefing', name: 'Briefing', type: 'briefing', rect: [14.2, -3.9, 15, 11]},
   {id: 'armory', name: 'Armory', type: 'armory', rect: [27, -28, 12, 16]},
   {id: 'lockers', name: 'Lockers', type: 'lockers', rect: [41, -28, 12, 16]},
   {id: 'barracks', name: 'Barracks', type: 'quarters', rect: [42, -5, 17, 16]},
@@ -52,7 +52,7 @@ export const FOB_LAYOUT = {
  doors: [
   {id: 'operations-door', between: ['operations', EXTERIOR], at: [-14.35, 1.6], wall: 'S', width: 1.2, locked: false},
   {id: 'operations-stair', between: ['operations-upper', 'operations'], at: [-21.6, 1.6], wall: 'S', width: 1, locked: false},
-  {id: 'briefing-door', between: ['briefing', EXTERIOR], at: [12.2, 1.6], wall: 'S', width: 1.2, locked: false},
+  {id: 'briefing-door', between: ['briefing', EXTERIOR], at: [14.2, 1.6], wall: 'S', width: 1.2, locked: false},
   {id: 'armory-door', between: ['armory', EXTERIOR], at: [27, -20], wall: 'S', width: 1.2, locked: false},
   // East wall door to the covered range walkway, training.mjs shell.
   {id: 'armory-range-door', between: ['armory', EXTERIOR], at: [33, -22], wall: 'E', width: 1.2, locked: false},

@@ -12,38 +12,38 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
  const pane=new T.MeshStandardMaterial({transparent:true,depthWrite:false,opacity:.27,color:0x77a6b7,roughness:.18,metalness:.45})
  const glaze=(...args)=>{B(pane,...args).castShadow=false}
  function shell(){
-  rb(stone,x,1.83,rear,w,3.66,.26)
+  rb(stone,x,2.3,rear,w,4.6,.26)
   for(const j of [-1,1]){
-   const mid=x+j*3.54
-   rb(stone,x+j*w/2,1.83,z,.26,3.66,d)
-   rb(stone,mid,.35,face,4.62,.7,.28)
-   B(blue,mid,3.1,face,4.62,1.13,.24)
-   B(stone,x+j*5.42,1.83,face,.86,3.66,.33)
-   B(dark,x+j*1.27,1.83,face,.14,3.66,.4)
-   glaze(x+j*3.15,1.62,face,3.74,1.84,.016)
-   B(dark,mid,.73,face,4.63,.08,.42)
-   for(let k=0;k<4;k++)B(steel,x+j*(1.3+k*1.23),1.62,face,.065,1.86,.15)
+   const mid=x+j*3.95
+   rb(stone,x+j*w/2,2.3,z,.26,4.6,d)
+   rb(stone,mid,.35,face,5.6,.7,.28)
+   B(blue,mid,3.72,face,5.6,1.13,.24)
+   B(stone,x+j*(w/2-.43),2.3,face,.86,4.6,.33)
+   B(dark,x+j*1.27,2.3,face,.14,4.6,.4)
+   glaze(mid,1.62,face,3.74,1.84,.016)
+   B(dark,mid,.73,face,5.63,.08,.42)
+   for(let k=0;k<4;k++)B(steel,mid+[-1.85,-.62,.62,1.85][k],1.62,face,.065,1.86,.15)
    for(let k=0;k<(ops?9:5);k++){
-    const xx=x+j*(4.89-.26*k)
+    const xx=x+j*(w/2-.96-.26*k)
     slat(xx,1.63,face+.21,.06,1.78,.28,j*.44)
    }
-   for(let k=0;k<4;k++)B(dark,x+j*(1.5+k*1.22),1.82,rear-.136,.015,3.64,.02)
-   B(steel,x+j*5.6,1.81,rear-.23,.09,3.6,.11)
-   B(dark,x+j*5.66,3.96,z,.1,.25,d+.4)
+   for(let k=0;k<4;k++)B(dark,x+j*(1.5+k*1.22),2.29,rear-.136,.015,4.58,.02)
+   B(steel,x+j*(w/2-.25),2.29,rear-.23,.09,4.58,.11)
+   B(dark,x+j*(w/2-.19),4.86,z,.1,.25,d+.4)
   }
-  B(blue,x,3.1,face,2.46,1.13,.24)
+  B(blue,x,3.72,face,2.46,1.13,.24)
   B(hot,x,2.54,face+.16,2.4,.037,.065)
-  mark(name.toUpperCase(),x,3.05,face+.136,3.19,.31,'#19292c','#ffefd4')
-  mark(id,x+side*5.4,3.04,face+.182,.59,.44)
-  B(stone,x,3.76,z,w+.34,.22,d+.3)
-  B(dark,x,3.9,z,w+.36,.07,d+.31)
+  mark(name.toUpperCase(),x,3.67,face+.136,3.19,.31,'#19292c','#ffefd4')
+  mark(id,x+side*(w/2-.45),3.66,face+.182,.59,.44)
+  B(stone,x,4.66,z,w+.34,.22,d+.3)
+  B(dark,x,4.8,z,w+.36,.07,d+.31)
   // Raised acoustic plant screen above the lecture room, two air handlers above signals.
   for(const j of ops?[-1,1]:[0]){
    const u=x+j*2.19,v=rear+2.29,len=ops?2.47:6.4
-   B(blue,u,4.39,v,len,.94,2.32)
+   B(blue,u,5.29,v,len,.94,2.32)
    for(let k=0;k<8;k++)for(const sign of [-1,1])
-    B(steel,u,4.04+k*.102,v+sign*1.19,len,.036,.105).rotation.x=sign*.36
-   for(const sign of [-1,1])B(stone,u+sign*len*.5,4.42,v,.13,1.05,2.5)
+    B(steel,u,4.94+k*.102,v+sign*1.19,len,.036,.105).rotation.x=sign*.36
+   for(const sign of [-1,1])B(stone,u+sign*len*.5,5.32,v,.13,1.05,2.5)
   }
  }
  function interior(room){
@@ -92,6 +92,10 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
    mark('LINGUIST',x-4.95,1.56,-6.355,1.15,.147)
    return refresh
   }
+  // The rug the generic campus block used to lay lives here now that
+  // the wing is excluded from that block (its 3.69 m ceiling and trim
+  // would cut through the raised 4.6 m room).
+  B(mat('painted_plaster_wall',0x545d5b),x,.016,z,w,.036,d)
   // Acoustic wall around the projection surface. Keep the aisle clear for twelve seats.
   for(const j of [-1,1])for(let k=0;k<15;k++)
    B(oak,x+j*(2.59+k*.21),1.81,rear+.21,.096,3.6,.13)

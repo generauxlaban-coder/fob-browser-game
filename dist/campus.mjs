@@ -12,7 +12,7 @@ import {adminWing} from './admin.mjs'
 // Room centres, spans and signs share the same coordinate system as navigation.
 export const rooms=[
  ['Operations',-14.35,-4.4,16,12,'02'],
- ['Briefing',12.2,-3.9,11.7,11,'03'],
+ ['Briefing',14.2,-3.9,15,11,'03'],
  ['Armory',27,-28,12,16,'06'],
  ['Lockers',41,-28,12,16,'07'],
  ['Barracks',42,-5,17,16,'08'],
@@ -53,7 +53,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  let refreshBoard,refreshMeal
  for(const [name,x,z,w,d,id]of rooms){
   select(shell)
-  const c=name==='Motor pool',cmd=x===12.2||x===-12.2,face=z+d*.5,rear=z-d*.5,h=3.69
+  const c=name==='Motor pool',cmd=name==='Briefing',face=z+d*.5,rear=z-d*.5,h=3.69
   const garage=c&&motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,clad,roof,yellow,white,put,barrier,prop})
   const wing=cmd&&adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,steel,dark,blue,hot,cool,white,table,screen,seat,rb})
   const mess=name==='Mess hall'&&galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,blue,white,roof,soot})
@@ -70,7 +70,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   else if(garage)garage.shell()
   const room=group(0,0,0,base)
   select(room)
-  if(!mess&&!training&&!garage&&!med&&!ops&&!quiet){
+  if(!mess&&!training&&!garage&&!med&&!ops&&!quiet&&!wing){
   if(!quiet)B(rug,x,.016,z,w,.036,d)
   B(plaster,x,h-.084,z,w,.13,d)
   for(let side of [-1,1]){
