@@ -16,7 +16,8 @@ const hudZone=locationLabel()
 import {airfield,districts,zone} from './airfield.mjs'
 import {weather} from './weather.mjs'
 import {station} from './station.mjs'
-import {build,batch} from './material.mjs'
+import {build,batch,condense,instance} from './material.mjs'
+import {fixtures} from './fixtures.mjs'
 import * as T from './three.module.min.js'
 const $=id=>document.getElementById(id),PI=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),pad=n=>String(Math.floor(n)).padStart(2,'0'),pick=a=>a[Math.floor(Math.random()*a.length)]
 let baseOps,drill=null,ready=false,focus=false,droneReturn=null,crewNumber=0
@@ -196,11 +197,12 @@ gun.visible=false
 const roles=['Lead','Point','Breacher','Medic','Tech','Support']
 
 import {GLTFLoader} from './gltf.js'
-const models=new Map(),loader=new GLTFLoader()
+const models=new Map(),loader=new GLTFLoader(),fixedProps=[]
 function prop(parent,n,x,y,z,w,angle=0){
-if(!models.has(n))models.set(n,retryLoad(loader,n+'/model.gltf').then(g=>g.scene))
+if(!models.has(n))models.set(n,retryLoad(loader,n+'/model.gltf').then(g=>condense(g.scene)))
 placed(models.get(n).then(src=>{
 let item=src.clone(),wrap=group(x,y,z,parent);wrap.add(item);wrap.name=n
+if(!ready)fixedProps.push(wrap)
 if(n==='modern_arm_chair_01')item.traverse(o=>{
  if(o.material?.name!=='modern_arm_chair_01_pillow')return
  // Compress the seat, preserving its piped edge, frame and backrest.
@@ -599,6 +601,8 @@ r.toneMappingExposure=1
 if(gl.fenceSync){sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}}
 async function startWorld(){
  await loaded()
+ instance(base,fixedProps)
+ for(const room of new Set(fixtures.map(o=>o.parent)))instance(room,fixtures)
  boot.querySelector('span').textContent='PREPARING BASE'
  await new Promise(requestAnimationFrame)
  // Submit all active meshes to a private target, including the rooms
