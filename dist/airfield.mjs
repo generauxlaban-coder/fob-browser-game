@@ -1,3 +1,5 @@
+import {carrier,forklift,generator} from './motor-fleet.mjs'
+import {footprint,pickupBounds,ltvBounds,liftBounds,cargoBounds,generatorBounds,towerBounds} from './vehicle-bounds.mjs'
 import {truckFinish} from './truck-finish.mjs'
 import {face,restFacing} from './footing.mjs'
 import {placed} from './loading.mjs'
@@ -58,7 +60,13 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  function obstacle(o,x,z,w,d,yaw=0){blocks.push({x,z,w,d,o,c:cos(yaw),s:sin(yaw)})}
  function place(id,x,z,w,h,d,yaw=0,cw=w,cd=d,holder=null){
   const obj=holder||group(x,0,z,base);obj.rotation.y=yaw
-  obstacle(obj,x,z,cw,cd,yaw)
+  if(id==='pickup')footprint(blocks,obj,pickupBounds)
+  else if(id==='carrier')footprint(blocks,obj,ltvBounds)
+  else if(id==='lift')footprint(blocks,obj,liftBounds)
+  else if(id==='cargo')footprint(blocks,obj,cargoBounds)
+  else if(id==='genny')footprint(blocks,obj,generatorBounds)
+  else if(id==='light')footprint(blocks,obj,towerBounds(w,d))
+  else obstacle(obj,x,z,cw,cd,yaw)
   let flat=id==='cargo'
   if(flat){contact(obj,0,0,cw*2.13,cd*1.34,.52);contact(obj,0,-d*.06,w*1.28,d*.42,.32)}
   else contact(obj,0,0,w*1.6,d*1.58,.78)
@@ -80,19 +88,27 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
      // model to roughness .94 / metalness .05, which reads as flat
      // plastic. Restore a worked-metal finish on the two worst offenders.
      if(id==='cargo'){const m=thing.material;m.roughness=.5;m.metalness=.58;m.envMapIntensity=.85;m.normalScale.set(1,1)}
-     if(id==='lift'){thing.material=thing.material.clone();const m=thing.material;m.color.set(0xf3e9dc);m.roughness=.44;m.metalness=.3;m.envMapIntensity=.8;m.normalScale.set(1,1)}
+     if(id==='lift')forklift(obj,thing)
+     if(id==='genny')generator(obj,thing)
+     if(id==='carrier')carrier(obj,thing)
      if(id==='carrier'||id==='cargo')thing.layers.enable(21)
     }
     obj.add(thing);r.shadowMap.needsUpdate=true
     if(holder)truck.userData.pickupPending=false
     obj.visible=holder?captain.visible:true
-  }).catch(error=>{console.error('Placed asset skipped:',id,error.message||error);if(holder)truck.userData.pickupPending=false}))
+  }).catch(error=>{
+    if(holder)truck.userData.pickupPending=false
+    // The placement gate must see exhausted vehicle retries. Otherwise a
+    // failed mesh can leave an invisible collision box in the live world.
+    if(['pickup','carrier','cargo','lift','genny','light'].includes(id))throw error
+    console.error('Placed asset skipped:',id,error.message||error)
+  }))
  }
  // Body, fittings, contact shadows and collision share one visibility gate.
  truck.userData.pickupPending=true
  truck.visible=false
- place('pickup',25,-4,2.02,1.898,5.61,0,2.48,5.76,truck)
- for(const x of [-.88,.88])for(const z of [-1.7,1.7])contact(truck,x,z,.61,.72,.93)
+ place('pickup',25,-4,2.03,2.134,5.842,0,2.39,5.842,truck)
+ for(const x of [-1.007,1.007])for(const z of [-1.82245,1.82245])contact(truck,x,z,.72,.66,.98,.004)
  for(const row of lots)place(...row)
  function staff(id,x,z,yaw,target=null,speed=1.16){
   const o=member(base,id,x,z,yaw)

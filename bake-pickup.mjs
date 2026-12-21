@@ -6,12 +6,12 @@ const {PI,sin,cos}=Math,batches={}
 function finish(name,rough,metal){
  return batches[name]={rough,metal,positions:[],normals:[],colors:[],ids:[]}
 }
-const enamel=finish('Marine blue',.29,.41),trim=finish('Polymer',.78,.02),
- glass=finish('Solar glass',.14,.38),alloy=finish('Satin aluminium',.39,.62),
+const enamel=finish('Marine blue',.255,.59),trim=finish('Polymer',.78,.02),
+ glass=finish('Solar glass',.14,.38),alloy=finish('Satin aluminium',.188,.88),
  tire=finish('Rubber',.92,0)
-const blue=[enamel,0x114687],lip=[enamel,0x1f60af],black=[trim,0x191e23],
+const blue=[enamel,0x064359],lip=[enamel,0x13607a],black=[trim,0x191e23],
  grey=[trim,0x333941],dark=[trim,0x090d11],rubber=[tire,0x202328],
- rim=[alloy,0xa9b0b6],brushed=[alloy,0x59626c],pane=[glass,0x253a50],
+ rim=[alloy,0xdce1e6],brushed=[alloy,0x59626c],pane=[glass,0x132233],
  red=[glass,0xc61c27],white=[glass,0xe5eff7],amber=[glass,0xef8d17]
 function add([b,hex],g,x=0,y=0,z=0,rx=0,ry=0,rz=0){
  g.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x,y,z)
@@ -45,7 +45,7 @@ function quad(m,...points){
 // Solid lower body with true circular wheel openings in both quarter panels.
 const outline=new T.Shape()
 outline.moveTo(-2.68,.42)
-for(const z of [-1.7,1.7]){
+for(const z of [-1.75926,1.75926]){
  outline.lineTo(z-.448,.42);outline.absarc(z,.42,.448,PI,0,true)
 }
 for(const [z,y] of [[2.68,.42],[2.68,1.06],[2.53,1.17],[1.24,1.21],
@@ -80,40 +80,41 @@ for(const s of [-1,1]){
  strip(brushed,[s*.07,1.26,1.186],[s*.78,1.26,1.186],.012)
  box(black,s*1.015,1.29,.896,.27,.058,.082,.023)
  box(black,s*1.103,1.36,.917,.224,.153,.154,.045)
- box(blue,s*1.103,1.39,.957,.222,.093,.1,.034)
+ box(rim,s*1.103,1.39,.957,.222,.093,.1,.034)
  box(rim,s*1.103,1.36,.841,.19,.111,.013,.006)
  for(const z of [-1,-.112,1.132])box(black,s*.986,.817,z,.006,.784,.012)
  for(const z of [-.743,.087]){
   box(black,s*.99,1.075,z,.02,.059,.204,.01)
-  box(brushed,s*1.011,1.082,z,.046,.031,.172,.014)
+  box(rim,s*1.011,1.082,z,.046,.031,.172,.014)
  }
  box(black,s*.993,.393,0,.171,.075,2.46,.026)
- box(brushed,s*1.08,.398,0,.006,.018,2.357)
- box(lip,s*.987,.62,0,.019,.028,2.24,.008)
+ box(rim,s*1.08,.398,0,.006,.018,2.357)
+ box(rim,s*.987,.62,.063,.019,.028,2.09,.008)
+ // Pressed shoulder and rocker relief terminate at the bed joint.
+ box(blue,s*.983,1.119,.064,.026,.054,2.095,.012)
+ box(lip,s*.984,.51,.064,.017,.027,2.095,.008)
+ for(const z of [-.86,.15,.88])box(black,s*.92,.374,z,.27,.061,.073,.01)
+ box(black,s*.698,.371,0,.146,.175,3.93,.018)
+ if(s<0){
+  add(black,new T.CylinderGeometry(.086,.086,.012,28),-.989,.98,-1.245,0,0,PI/2)
+  add(blue,new T.CylinderGeometry(.079,.079,.013,28),-.991,.98,-1.245,0,0,PI/2)
+ }
  box(blue,s*.902,.947,-1.86,.166,.505,1.68,.036)
  box(black,s*.901,1.202,-1.864,.173,.032,1.698,.012)
  box(black,s*.816,.965,-1.86,.018,.46,1.66)
- for(const z of [-1.7,1.7]){
+ for(const z of [-1.75926,1.75926]){
+  add(black,new T.CircleGeometry(.421,28,0,PI).rotateY(s*PI/2),s*.68,.42,z)
   add(blue,new T.TorusGeometry(.438,.036,6,28,PI),s*.976,.42,z,0,PI/2)
   add(black,new T.TorusGeometry(.413,.015,5,28,PI),s*.98,.42,z,0,PI/2)
-  const axle=(m,r,d,x,n=32)=>add(m,new T.CylinderGeometry(r,r,d,n),s*x,.378,z,0,0,PI/2)
-  axle(black,.364,.24,.872)
-  axle(brushed,.213,.248,.885)
-  axle(black,.196,.016,1.012)
-  for(const [radius,width,x,m] of [[.298,.082,.935,rubber],[.33,.006,1.01,black],[.219,.012,1.014,rim],[.18,.006,1.024,brushed]]){
-   add(m,new T.TorusGeometry(radius,width,8,36),s*x,.378,z,0,PI/2)
-  }
-  for(let j=0;j<40;j++){
-   const a=j*PI/20
-   box(rubber,s*.88,.378+.369*cos(a),z+.369*sin(a),.197,.019,.046,0,a)
-  }
-  axle(rim,.083,.042,1.023)
-  axle(brushed,.042,.046,1.026)
-  for(let j=0;j<6;j++){
-   const a=j*PI/3
-   for(const k of [-1,1])box(rim,s*1.027,.378+.139*cos(a+k*.12),z+.139*sin(a+k*.12),.021,.15,.032,0,a+k*.237)
-   add(brushed,new T.CylinderGeometry(.012,.012,.015,6),s*1.05,.378+.059*cos(a),z+.059*sin(a),0,0,PI/2)
-  }
+ }
+ for(const z of [-.65,.59])box(grey,s*1.03,.439,z,.133,.014,.66,.006)
+ strip(rim,[s*1.074,.386,-1.19],[s*1.074,.386,1.19],.033)
+ // Slanted Z71 on the rear of each bed side, inlaid red Z and silver numerals.
+ const badge=(a,b,m)=>strip(m,[s*.99,1.116+a[1],-2.28+s*a[0]],[s*.99,1.116+b[1],-2.28+s*b[0]],.011)
+ const ink=[trim,0xe9231c]
+ for(const [m,pts] of [[ink,[[.16,.035],[.043,.035],[.168,-.043],[.04,-.043]]],
+  [rim,[[.016,.035],[-.078,.035],[-.04,-.043]]],[rim,[[-.11,.035],[-.14,.035],[-.12,-.043]]]]){
+  for(let j=1;j<pts.length;j++)badge(pts[j-1],pts[j],m)
  }
 }
 // Bed liner, pressed ribs, recessed gate and step.
@@ -123,27 +124,39 @@ box(black,0,.975,-1.02,1.64,.462,.04)
 box(blue,0,.956,-2.651,1.626,.484,.115,.022)
 box(black,0,1.204,-2.662,1.656,.025,.13)
 box(black,0,1.105,-2.719,.293,.078,.041,.013)
-box(lip,0,.789,-2.714,1.44,.028,.019,.008)
+box(rim,0,.789,-2.714,1.44,.028,.019,.008)
 box(black,0,.449,-2.697,2,.174,.186,.042)
 box(brushed,0,.421,-2.771,1.94,.091,.064,.027)
 box(blue,0,.566,2.687,1.963,.257,.16,.055)
 box(black,0,.415,2.698,1.926,.083,.133,.031)
 box(black,0,.556,2.761,1.15,.142,.042,.021)
 box(black,0,.918,2.711,1.959,.443,.098,.048)
-for(let i=-3;i<=3;i++)box(i===1||i===-1?rim:grey,0,.913+i*.053,2.769,1.15,.019,.022)
-box(rim,0,.915,2.787,.249,.111,.023,.01)
-box(blue,0,.915,2.802,.217,.087,.017,.008)
+// Split grille with two banks of inset cells, chrome bridge and stamped bowtie.
+for(const j of [-1,1]){
+ for(let k=-9;k<=9;k++)box(grey,.059*k,.913+.119*j,2.765,.012,.113,.021)
+ for(const h of [.069,.167])box(rim,0,.913+h*j,2.778,1.173,.023,.029,.006)
+ box(blue,0,.916+j*.224,2.748,1.85,.052,.062,.012)
+ box(rim,j*.572,.916,2.777,.032,.355,.025,.006)
+ box(lip,j*.56,1.25,1.91,.112,.019,1.14,.008,.044)
+}
+box(rim,0,.913,2.776,1.915,.052,.037,.009)
+for(const [m,z,k] of [[rim,2.798,1],[ [alloy,0xf3ac31],2.808,.8]]){
+ box(m,0,.914,z,.277*k,.047*k,.012)
+ box(m,0,.914,z,.127*k,.106*k,.013,0,0,-.19)
+}
 for(const s of [-1,1]){
- box(brushed,s*.788,.917,2.759,.335,.267,.042,.018)
- for(let i of [-1,1]){
-  box(white,s*.778,.917+i*.102,2.784,.27,.022,.021)
-  add(rim,new T.CylinderGeometry(.069,.069,.025,16),s*(.774+i*.073),.917,2.785,PI/2)
-  add(pane,new T.CylinderGeometry(.047,.047,.018,16),s*(.774+i*.073),.917,2.794,PI/2)
+ for(const j of [-1,1]){
+  const y=.915+j*.102
+  box(brushed,s*.765,y,2.767,.321,.143,.028,.018)
+  box(pane,s*.765,y,2.787,.294,.106,.015,.013)
+  box(white,s*.764,y+j*.056,2.799,.294,.012,.01)
  }
- box(amber,s*.942,.919,2.789,.023,.239,.018)
- box(dark,s*.788,.55,2.759,.237,.111,.043,.018)
- box(white,s*.788,.55,2.782,.151,.035,.014)
+ box(amber,s*.931,.918,2.789,.026,.343,.018)
+ box(dark,s*.788,.55,2.759,.16,.187,.043,.018)
+ box(white,s*.788,.55,2.782,.064,.13,.014,.005)
  box(red,s*.913,.936,-2.674,.159,.466,.132,.027)
+ for(const y of [.766,1.039,1.126])box(red,s*.913,y,-2.747,.128,.053,.012,.005)
+ box(black,s*.867,.5,-2.741,.22,.091,.112,.02)
  box(white,s*.913,.858,-2.742,.125,.062,.01)
  box(red,s*.781,.421,-2.804,.195,.028,.012)
  const z=s*2.804
@@ -156,6 +169,47 @@ for(const s of [-1,1]){
   }
  })
 }
+// 2018 Chevrolet US brochure p.44, crew short bed. Body lift and tire
+// radius delta are separate. The rolling assemblies are in final metres.
+const scaleZ=230*.0254/5.6395,halfTrack=1.007,halfBase=143.5*.0254/2
+const radius=35*.0254/2,cy=radius-.008,rise=7*.0254+cy-.378
+for(const b of Object.values(batches))for(let i=0;i<b.positions.length;i+=3){
+ b.positions[i]*=1.03;b.positions[i+1]+=rise;b.positions[i+2]*=scaleZ
+}
+const forged=[alloy,0x24272b],edge=[alloy,0x4a4b4f]
+for(const z of [-halfBase,halfBase]){
+ strip(grey,[-1,cy,z],[1,cy,z],.063)
+ add(grey,new T.SphereGeometry(.13,12,8),0,cy,z)
+ for(const s of [-1,1]){
+  strip(black,[s*.46,.68,z-.48],[s*.91,cy,z],.043)
+  strip(rim,[s*.828,.51,z],[s*.77,.95,z],.025)
+  for(let j=0;j<6;j++)add(grey,new T.TorusGeometry(.072,.011,4,12),s*.79,.61+j*.043,z,PI/2)
+  const axle=(m,r,d,x,n=40)=>add(m,new T.CylinderGeometry(r,r,d,n),s*x,cy,z,0,0,PI/2)
+  const ring=(m,r,w,x)=>add(m,new T.TorusGeometry(r,w,6,48),s*x,cy,z,0,PI/2)
+  // Section through a squared shoulder, bead and recessed 26 x 14 barrel.
+  const profile=[[.32,-.169],[.39,-.17145],[.423,-.152],[.429,-.121],[.429,.121],[.423,.152],[.39,.17145],[.32,.169],[.32,-.169]]
+  add(rubber,new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),48),s*halfTrack,cy,z,0,0,PI/2)
+  for(let j=0;j<42;j++)for(const side of [-1,1]){
+   const a=(j+side*.23)*PI/21
+   add(rubber,new T.BoxGeometry(.157,.023,.045).rotateY(side*.24).rotateX(a),s*halfTrack+side*.079,cy+.433*cos(a),z+.433*sin(a))
+  }
+  ring(rubber,.397,.004,1.177);ring(rubber,.356,.004,1.177)
+  axle(forged,.329,.136,.899);axle(brushed,.211,.019,.98)
+  add(forged,new T.CylinderGeometry(.328,.328,.3556,48,1,true,0,2*PI).scale(1,-1,1),s*halfTrack,cy,z,0,0,PI/2)
+  ring(edge,.33,.009,1.185);ring(forged,.321,.006,1.174)
+  axle(forged,.1,.119,1.025);axle(edge,.052,.019,1.093)
+  for(let i=0;i<16;i++){
+   const a=i*PI/8
+   const at=(x,r,da)=>[s*x,cy+r*cos(a+da),z+r*sin(a+da)]
+   const tip=at(1.108,.317,s*.185)
+   strip(forged,at(1.063,.084,0),tip,.014)
+   strip(edge,at(1.07,.088,.035),at(1.116,.321,s*.185+.023),.004)
+   add(edge,new T.CylinderGeometry(.005,.005,.008,6),...at(1.18,.321,0),0,0,PI/2)
+  }
+  for(let i=0;i<6;i++)add(brushed,new T.CylinderGeometry(.01,.01,.022,6),s*1.087,cy+.073*cos(i*PI/3),z+.073*sin(i*PI/3),0,0,PI/2)
+ }
+}
+for(let i=1;i<tire.positions.length;i+=3)tire.positions[i]=Math.max(0,tire.positions[i])
 // Pack a single self-contained glTF mesh, batched by finish. Vertex colours
 // preserve detail without a separate texture upload or a second load path.
 const chunks=[],bufferViews=[],accessors=[],primitives=[],materials=[]

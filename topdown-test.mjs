@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {FOB_LAYOUT, CEDAR_LAYOUT, EXTERIOR} from './dist/layout.mjs'
 import {validateLayout} from './dist/postgate.mjs'
 import {renderTopDown, layoutBounds} from './dist/topdown.mjs'
+import {generateMission} from './dist/generator.mjs'
 
 // Both transcribed datasets must pass POST as shipped.
 for (const [name, layout] of [['FOB', FOB_LAYOUT], ['Cedar House', CEDAR_LAYOUT]]) {
@@ -113,5 +114,76 @@ function stubCtx() {
  const b = layoutBounds(FOB_LAYOUT, 0)
  assert(b.w > 100 && b.h > 60, 'FOB bounds cover the campus')
  console.log('Renderer lifts the overlay for rooms in a sight cone')
+}
+// Generator-produced layouts: every tier renders on every floor under
+// the same fog rules as the transcribed datasets.
+{
+ for (const tier of ['tiny', 'small', 'medium', 'large', 'largest']) {
+  const {layout} = generateMission({tier, seed: 3})
+  assert(layout, `${tier} mission should generate a layout`)
+  for (let index = 0; index < layout.floors.length; index++) {
+   const roomIds = new Set(layout.floors[index].rooms)
+   const ctx = stubCtx()
+   const t = renderTopDown(ctx, layout, {width: 932, height: 430, floor: index})
+   assert(t.scale > 0, `${tier} floor ${index} scale should be positive`)
+   const black = ctx.calls.filter(c => c.m === 'fillRect' && c.fillStyle === 'rgba(0,0,0,.88)')
+   assert.equal(black.length, roomIds.size, `${tier} floor ${index}: every room gets the black overlay`)
+   assert(!ctx.calls.some(c => /rgba\(0,\s*0,\s*255|#00f|blue/i.test(c.fillStyle || '')), 'fog must never be blue')
+   const floorFurniture = layout.furniture.filter(f => roomIds.has(f.room))
+   if (floorFurniture.length > 0) {
+    const dim = ctx.calls.filter(c => c.m === 'fillRect' && c.alpha === .5)
+    assert(dim.length >= floorFurniture.length, `${tier} floor ${index}: furniture stays visible through the black`)
+   }
+  }
+ }
+ console.log('Renderer covers generator-produced layouts on every floor')
+}
+// Objective marker: hidden while its room is unseen, drawn once the
+// room has been observed.
+{
+ const gen = generateMission({tier: 'small', seed: 3}).layout
+ assert(gen, 'small mission should generate a layout')
+ assert(gen.spawns.objective, 'generated mission should have an objective')
+ const hidden = stubCtx()
+ renderTopDown(hidden, gen, {width: 932, height: 430, floor: 0})
+ assert(!hidden.calls.some(c => c.fillStyle === '#57d977'), 'objective diamond must not draw while its room is unseen')
+ const revealed = stubCtx()
+ renderTopDown(revealed, gen, {width: 932, height: 430, floor: 0, seen: new Set([gen.spawns.objective.room])})
+ assert(revealed.calls.some(c => c.fillStyle === '#57d977'), 'objective diamond should draw once its room is seen')
+ console.log('Objective marker waits for its room to be observed')
+}
+// Fog neutrality on a generated medium floor: with nothing seen, every
+// room is still outlined and its furniture still drawn under the wash,
+// and no recorded colour reads as blue.
+{
+ const fog = generateMission({tier: 'medium', seed: 5}).layout
+ assert(fog, 'medium mission should generate a layout')
+ const ids0 = new Set(fog.floors[0].rooms)
+ const ctx = stubCtx()
+ renderTopDown(ctx, fog, {width: 932, height: 430, floor: 0})
+ const outlines = ctx.calls.filter(c => c.m === 'strokeRect')
+ assert.equal(outlines.length, ids0.size, 'every room on floor 0 is outlined under the tint')
+ const floorFurniture = fog.furniture.filter(f => ids0.has(f.room))
+ assert(floorFurniture.length > 0, 'floor 0 should carry furniture')
+ const dim = ctx.calls.filter(c => c.m === 'fillRect' && c.alpha === .5)
+ assert(dim.length >= floorFurniture.length, 'the full layout data is present under the wash')
+ const blueDominant = style => {
+  if (typeof style !== 'string') return false
+  let r, g, b
+  if (/^#[0-9a-fA-F]{6}$/.test(style)) {
+   r = parseInt(style.slice(1, 3), 16)
+   g = parseInt(style.slice(3, 5), 16)
+   b = parseInt(style.slice(5, 7), 16)
+  } else {
+   const m = style.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)
+   if (!m) return false
+   r = +m[1]
+   g = +m[2]
+   b = +m[3]
+  }
+  return b > r + 20 && b > g + 20
+ }
+ assert(!ctx.calls.some(c => blueDominant(c.fillStyle) || blueDominant(c.strokeStyle)), 'no recorded colour may read as blue')
+ console.log('Fog is a neutral black wash with the full layout under it')
 }
 console.log('Top-down foundation checks passed')
