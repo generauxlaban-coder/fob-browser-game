@@ -98,23 +98,35 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
   B(mat('painted_plaster_wall',0x545d5b),x,.016,z,w,.036,d)
   // Acoustic wall around the projection surface. Keep the aisle clear for twelve seats.
   for(const j of [-1,1])for(let k=0;k<15;k++)
-   B(oak,x+j*(2.59+k*.21),1.81,rear+.21,.096,3.6,.13)
-  B(dark,x,1.89,rear+.24,5.15,3.12,.19)
+   B(oak,x+j*(3.95+k*.21),2.2,rear+.21,.096,4.3,.13)
+  B(dark,x,2,rear+.24,7.9,3.4,.19)
   for(const j of [-1,1]){
-   B(steel,x,1.89+j*1.49,rear+.351,4.97,.036,.031)
-   B(steel,x+j*2.464,1.89,rear+.351,.038,3.01,.031)
-   B(dark,x+j*2.913,2.37,rear+.428,.264,.784,.279,.026)
-   for(let i=0;i<10;i++)B(steel,x+j*2.913,2.09+.062*i,rear+.57,.195,.012,.01)
+   B(steel,x,2+j*1.62,rear+.351,7.7,.036,.031)
+   B(steel,x+j*3.87,2,rear+.351,.038,3.3,.031)
+   B(dark,x+j*4.35,2.55,rear+.428,.264,.784,.279,.026)
+   for(let i=0;i<10;i++)B(steel,x+j*4.35,2.27+.062*i,rear+.57,.195,.012,.01)
   }
   B(steel,x,.34,rear+.382,1.96,.036,.174)
   B(white,x-.44,.382,rear+.401,.159,.042,.025)
-  put(new T.PlaneGeometry(4.89,2.94),display,x,1.89,rear+.343)
+  put(new T.PlaneGeometry(7.6,3.1),display,x,2,rear+.343)
+  // Angled side chart boards over the acoustic slats, turned toward
+  // the seats, on a second chart texture so they differ from the main
+  // display. The map table carries the main chart flat.
+  const sideTexture=new T.CanvasTexture(chart())
+  sideTexture.colorSpace=T.SRGBColorSpace;sideTexture.anisotropy=4
+  const side=new T.MeshBasicMaterial({map:sideTexture})
+  for(const j of [-1,1]){
+   B(dark,x+j*5.9,2,rear+.5,2.1,2.5,.1).rotation.y=-j*.35
+   put(new T.PlaneGeometry(1.94,2.34),side,x+j*5.88,2,rear+.56).rotation.y=-j*.35
+  }
   rb(blue,x-3.89,.58,-7.18,.98,1.16,.76)
   B(oak,x-3.89,1.18,-7.18,1.09,.074,.86)
   fixture(room,'classic_laptop',x-3.87,1.22,-7.14,.369,Math.PI)
+  table(x+1.35,-7.45,2.6,1.05,oak)
+  put(new T.PlaneGeometry(2.42,.9),display,x+1.35,.833,-7.45).rotation.x=-Math.PI/2
   for(const j of [-1,1]){
    for(let k=0;k<3;k++){
-    const a=x+j*2.45,b=-5.46+1.79*k
+    const a=x+j*3.1,b=-5.46+1.79*k
     table(a,b,3.32,.66,oak)
     for(const n of [-1,1]){
      const chair=a+n*.79
@@ -129,11 +141,15 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
      B(steel,a+n*.79+.2,.865,b,.016,.016,.21)
     }
    }
-   for(let k=0;k<8;k++)B(blue,x+j*5.65,1.83,rear+1+k*1.18,.12,2.81,1.07)
+   for(let k=0;k<8;k++)B(blue,x+j*(w/2-.35),2.2,rear+1+k*1.18,.12,3.4,1.07)
   }
-  B(white,x,3.23,-2.6,.72,.23,.53)
-  B(dark,x,3.42,-2.6,.1,.23,.1)
-  B(cool,x,3.21,-2.88,.15,.1,.04)
+  B(white,x,4.13,-2.6,.72,.23,.53)
+  B(dark,x,4.44,-2.6,.1,.23,.1)
+  B(cool,x,4.11,-2.88,.15,.1,.04)
+  for(const j of [-1,1]){
+   B(steel,x+j*3.45,4.52,z,.38,.06,6.5)
+   B(cool,x+j*3.45,4.47,z,.29,.03,6.3)
+  }
  }
  return {shell,interior}
 }
