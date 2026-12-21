@@ -204,6 +204,22 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   mark(label,x,1.88,z+.071,2.89,.281);mark(sub,x,1.52,z+.071,2.848,.174,'#162328','#e1eee7')
   barrier(x,z,.21,.19)
  }
+ // South Gate sandbag walls, built bag by bag (correction 26): staggered
+ // courses of individual sacks replace the melted one-piece fort shell.
+ const sack=mat('@gravelly_sand',0x9c8b66,.98,0),sackGeo=new T.SphereGeometry(.5,9,6)
+ let sackSeed=4211
+ const sackRnd=()=>((sackSeed=sackSeed*16807%2147483647)/2147483647)
+ for(const wx of [-6.48,6.48]){
+  barrier(wx,44.1,2.9,.95)
+  for(let row=0;row<7;row++){
+   const along=row%2?.34:0
+   for(let i=0;i<4;i++)for(let k=0;k<2;k++){
+    const bag=put(sackGeo,sack,wx-1.02+along+i*.68,.085+row*.148,44.1-.19+k*.38)
+    bag.scale.set(.64,.17,.36);bag.rotation.y=(sackRnd()-.5)*.24;bag.rotation.z=(sackRnd()-.5)*.07
+   }
+  }
+  for(let i=0;i<4;i++){const bag=put(sackGeo,sack,wx-.77+i*.51,1.13,44.1);bag.scale.set(.36,.16,.6);bag.rotation.y=(sackRnd()-.5)*.2}
+ }
  // Covered pedestrian arcade connecting the office and admin wings.
  const fascia=mat('smooth_concrete_floor',0xfffcf2,.76)
  fascia.color.multiplyScalar(1.8)
