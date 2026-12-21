@@ -42,7 +42,7 @@ for(const m of [brick,block,plaster]){
   `)
  }
 }
-const glass=new T.MeshStandardMaterial({map:fetchMap('materials/grey_plaster_diff.jpg'),color:0x395260,metalness:.83,roughness:.13,envMapIntensity:1.7})
+const glass=new T.MeshStandardMaterial({map:fetchMap('materials/grey_plaster_diff.jpg'),normalMap:fetchMap('materials/grey_plaster_nor_gl.jpg',true),normalScale:new T.Vector2(.15,.15),color:0x395260,metalness:.83,roughness:.12,envMapIntensity:1.7})
 function put(geo,m,x,y,z,par=parent){
  let o=new T.Mesh(geo,m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=!!m.isMeshStandardMaterial;par.add(o);return o}
 const geoLib={}
