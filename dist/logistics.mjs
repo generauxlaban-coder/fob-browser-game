@@ -8,7 +8,7 @@ export function freightStatus(s){
  return {day,received:s.freightDay===day,serviced:s.service===day}
 }
 export function motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,clad,roof,yellow,white,put,barrier,prop}){
- const glass=new T.MeshStandardMaterial({transparent:true,opacity:.35,depthWrite:false,color:0x81b3c4,metalness:.45,roughness:.15})
+ const glass=new T.MeshStandardMaterial({transparent:true,opacity:.28,depthWrite:false,color:0x81b3c4,metalness:.5,roughness:.12})
  const pale=mat('smooth_concrete_floor',0xe8e8df)
  pale.color.multiplyScalar(1.61)
  const zinc=mat('@painted_metal_shutter',0x8e9ca1,.54,.36)
