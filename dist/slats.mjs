@@ -1,10 +1,11 @@
+import {roughMean} from './finishes.mjs'
 // Exterior brise-soleil only. Cut two lengths from different parts of the
 // shared oak sheet, with a recessed joint and a slightly sun-bleached nose.
 export function fins(T,B,oak){
  const m=oak.clone()
  m.vertexColors=true
  m.normalScale.setScalar(.76)
- m.roughness=.66
+ m.roughness=.66/roughMean
  return (x,y,z,w,h,d,angle)=>{
   let state=Math.round((x+40)*10000)
   const rand=()=>((state=Math.imul(state,16807)>>>0)/4294967296)
