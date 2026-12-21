@@ -10,7 +10,7 @@ export function command({T,B,put,rod,sky,barrier,mat,dark,steel,hot,cool,decal,b
  const zinc=mat('@grey_plaster',0x9ca8ae,.52,.4)
  const membrane=mat('@grey_plaster',0x69777e,.83)
  membrane.normalScale.setScalar(.12)
- const pane=new T.MeshStandardMaterial({color:0x6198ad,roughness:.095,metalness:.54,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide,envMapIntensity:1.4})
+ const pane=new T.MeshStandardMaterial({color:0x6198ad,roughness:.12,metalness:.5,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,envMapIntensity:1.4})
  pane.forceSinglePass=true
  pane.onBeforeCompile=sh=>{
   // Use the same cloud azimuth and daylight mix as the sky dome.
