@@ -984,6 +984,10 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
   upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1],skin:[.03,.025,.02],hair:[1.35,2.06,3.5],wear:['stethoscope']})
   upstairs('civ',26.5,22.6,Math.PI,{pose:'chart',skin:[.72,.7,.42],hair:[0.65,0.6,0.5],wear:['glasses']})
   shade.finish()
+  // Thin pieces follow their material: where a finish already casts, all of
+  // it does, so campus batches it into one draw instead of two.
+  const casts=new Set(room.children.filter(o=>o.isMesh&&o.castShadow).map(o=>o.material))
+  for(const o of room.children)if(o.isMesh&&casts.has(o.material))o.castShadow=true
   let shown=''
   let last=0
   return (t,cam)=>{

@@ -718,11 +718,11 @@ Faces (skin / hair / worn item), one unique skin tone each:
 
 The civ model has no hair-style or facial-hair variants to swap.
 
-Main-pass draws at 932x430, before Medical to now: spawn 587 to 600
-(the cap is under 600, so this is one over), Medical 636 to 679, roof
-950 to 1000, Staff Lot 358 unchanged. Shadow pass 238 to 239. Facing the
-WC mirror costs about 908. Colliders 451 to 482. iPhone frame rate is
-unmeasured.
+Main-pass draws at 932x430, before Medical to now, with main's new
+vehicles merged: spawn 587 to 595 (cap: under 600), Medical 636 to 669,
+roof 950 to 994, Staff Lot 358 to 359. Shadow pass 238 to 243 (cap 300).
+Facing the WC mirror costs about 908 (measured before the last merge).
+iPhone frame rate is unmeasured.
 
 Not built, waiting on Bob:
 1. Stair (section 5): foot and arrival have 0.31 m. Proposal: move the
@@ -752,5 +752,5 @@ signs on the wall over the beds; directory on the storefront mullion;
 corpsman at (13.7, 14.6) because (13.9, 15.78) is in the break room;
 extra desk items to meet the four-item rule.
 
-Checks: `test.cjs`, lighting, loading, topdown, generator and medical
-tests pass. `verify.py` stops at the known HANDOFF.md mismatch.
+Checks: `test.cjs`, lighting, loading, topdown, generator, medical,
+missions and vehicle tests pass. `verify.py` stops at the known HANDOFF.md mismatch.
