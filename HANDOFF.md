@@ -487,3 +487,51 @@ quarters.mjs with Barracks (quarters.mjs is berthing only now).
   at the pre-existing HANDOFF.md manifest mismatch. No screenshot
   tooling on the driver VM (no Playwright): visual verdict is the
   owner's iPhone check, listed in the shift 7 log.
+
+## Lockers and Armory rebuild (Dec 21, 2026, FOB rebuild 2 of 6)
+
+Lockers and Armory are rebuilt in place in training.mjs (with
+armory5.mjs for the weapon wall), following the Medical template.
+
+- Scale: both buildings deepen from 12 x 12 to 12 x 16 m (rear
+  z=-36, faces stay at z=-20). Lockers shifts to centre x=41, which
+  opens a 2 m gap to the Armory's east wall for the range link.
+  Lockers ceiling rises to 4.4 m with a gym-style clerestory band
+  on both sides and the face. Hub spots, survey pin, life stops,
+  travel district and the layout dataset moved with the footprints.
+- Lockers: the twelve cages get expanded-metal mesh fronts over a
+  kick plate, and each cage's gear group is dressed differently
+  (fold stack height, helmet, floor duffel, vest patch, name-board
+  tape, photo cards), so a loss still empties exactly that cage.
+  The rear is a bathroom/shower annex behind a partition (two
+  shower stalls, two sinks with mirrors, WC stall, whitetile
+  floor); the duty roster whiteboard, PERSONAL EQUIPMENT and KIT
+  PREVIEW signs sit on the partition face. Central benches, coffee
+  point, kit bags at working angles.
+- Armory: the weapon wall and bench follow the new rear wall. The
+  wall grid is grouped by class (precision, assault rifles, SMGs,
+  pistols, launcher over shotgun and precision), designated long
+  guns wear suppressors, and a launcher model (tube, back-blast
+  cone, grip, sight box) joins the five weapon styles. The bench
+  gains a vise gripping a barrel, parts bins, a loose suppressor,
+  magazine boxes and a cleaning rod. Storage racks gain a fourth
+  row. The pilot figure is out: the Armorer is a plain-uniform
+  staffer working the wall (patrol route kept), plus a bench
+  gunsmith in a working pose.
+- Range connection: a 1.2 m door in the Armory's east wall near
+  the front (opened leaf flat on the inner wall), a roofed
+  crossing over the gap, and a covered walkway along the training
+  row face (posts, light strip, ARMORY > RANGE fascia sign)
+  landing on a cement pad behind the firing line at the range
+  deck's north-west corner.
+- The layout dataset matches: 12 x 16 rects, doors on the new
+  faces, the range door on the east wall, and transcribed armory
+  and lockers furniture. POST gate passes.
+- Deploy note: the Pages run for the Medical HEAD (9418b2c)
+  failed, leaving the live site on the shift 6 build; an empty
+  redeploy commit (2cc79e3) restored it, verified by Actions API
+  conclusion success and medical.mjs returning 200. Shift-end
+  deploys now verify the same way.
+- All node suites pass after every commit; verify.py still stops
+  at the pre-existing HANDOFF.md manifest mismatch. Visual
+  verdict is the owner's iPhone check, listed in the shift 8 log.
