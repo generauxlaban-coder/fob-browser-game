@@ -224,4 +224,57 @@ export function trainingProps({T,mat,B,rod,put,steel,dark,wood,blue,white,yellow
  rod(dark,[x,.408,z],[x,.688,z],.141,.119,14)
  rod(vinyl,[x,.62,z],[x,1.994,z],.227,.227,20)
  for(let y of [.667,.745,1.794,1.926])rod(y===1.794?red:rubber,[x,y,z],[x,y+.055,z],.233,.233,20)
+ // East and north floor gained in the scale-up: rowers on the east
+ // wall, plate storage and plyo boxes on the north wall, med balls,
+ // stretching mats, water cooler, WOD board and wall clock.
+ function rower(x,z){
+  barrier(x,z,.92,2.5)
+  B(dark,x,.32,z,.08,.5,.08)
+  rod(dark,[x,.55,z-.95],[x,.55,z+.95],.19,.19,14)
+  B(rubber,x,.58,z+.1,.34,.05,.5)
+  B(dark,x,.5,z-.72,.3,.28,.06)
+  B(steel,x,.78,z-.95,.5,.04,.04)
+  pipe(alloy,[x-.2,.8,z-.95],[x,.62,z-.2],.02)
+  B(dark,x,.64,z-.18,.26,.04,.09)
+  for(let s of sides)B(dark,x+s*.3,.09,z+.95,.07,.18,.3)
+ }
+ rower(64.3,-6.5);rower(64.3,-9.6)
+ barrier(62.5,-12.35,2.7,.62)
+ for(let s of sides){
+  const a=62.5+s*1.25
+  pipe(steel,[a,.06,-12.6],[a,1.06,-12.1],.03)
+  pipe(steel,[a,.06,-12.1],[a,1.06,-12.6],.03)
+ }
+ for(const [px,pr] of [[61.7,.28],[62.15,.25],[62.55,.28],[62.95,.22],[63.3,.25]]){
+  rod(dark,[px,.62,-12.52],[px,.62,-12.18],pr,pr,18)
+  rod(steel,[px,.62,-12.44],[px,.62,-12.26],.05,.05,10)
+ }
+ function plyo(x,z,h){
+  B(wood,x,h/2,z,.76,h,.57)
+  B(dark,x,h+.006,z,.78,.012,.59)
+ }
+ plyo(63.6,-11.7,.6);plyo(64.45,-11.7,.45);plyo(63.6,-11.05,.75)
+ barrier(64,-11.4,1.9,1.3)
+ barrier(64.55,-1.5,.62,2.3)
+ for(const j of [-1,1])pipe(steel,[64.55,.25,-1.5+j*1.05],[64.55,1.15,-1.5+j*1.05],.026)
+ for(const j of [-1,1])pipe(steel,[64.55,.25,-1.5+j*1.05],[64.55,.25,-1.5-j*1.05],.026)
+ for(const [bz,br,bm] of [[-2.25,.17,red],[-1.75,.15,yellow],[-1.25,.17,green],[-.78,.14,blue]]){
+  const ball=put(new T.SphereGeometry(br,14,10),bm,64.55,.98,bz);ball.castShadow=true
+ }
+ B(vinyl,63.1,.045,.9,1.85,.03,.62,.04)
+ B(vinyl,63.1,.045,1.75,1.85,.03,.62,-.03)
+ for(let i=0;i<3;i++)rod(green,[62.15,.5,.6+i*.34],[62.15,1.42,.6+i*.34],.068,.068,10)
+ barrier(62.7,1,2.2,2.2)
+ barrier(61.9,2.25,.46,.46)
+ B(dark,61.9,.3,2.25,.4,.6,.4)
+ rod(glass,[61.9,.62,2.25],[61.9,1.28,2.25],.145,.145,12)
+ B(white,61.9,1.31,2.25,.1,.07,.1)
+ B(dark,65.4,1.78,-4.6,.05,1.56,2.7)
+ B(white,65.37,1.78,-4.6,.03,1.44,2.56)
+ mark('WOD',65.35,2.32,-4.6,1.5,.3,'#f4f6f4','#223140',-pi/2)
+ for(let i=0;i<4;i++)B(dark,65.35,1.98-i*.24,-5.35,0.012,.028,1.05)
+ rod(dark,[65.4,2.9,-8.6],[65.28,2.9,-8.6],.2,.2,20)
+ rod(white,[65.28,2.9,-8.6],[65.24,2.9,-8.6],.17,.17,20)
+ pipe(dark,[65.23,2.9,-8.6],[65.23,3.02,-8.52],.012)
+ pipe(dark,[65.23,2.9,-8.6],[65.23,2.82,-8.47],.012)
 }

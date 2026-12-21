@@ -1,4 +1,5 @@
 import {trainingProps} from './training5.mjs'
+import {member} from './crew.mjs'
 import {armoryProps} from './armory5.mjs'
 import {names} from './roster.mjs'
 import {fixture} from './fixtures.mjs'
@@ -100,6 +101,12 @@ export function trainingWing(api){
    mark('STRENGTH     /     CONDITIONING',x,3.44,rear+.16,6.71,.37)
    for(const j of [-1,1])B(blue,x+j*(w/2-.17),1.82,z,.09,3.62,d-.31)
    fixture(room,'plastic_thermos',58.29,.041,-3.12,.11)
+   // Instructor at the WOD board and one operator working the plate
+   // rack: PT kit (plain working dress), no operator gear in the gym.
+   const coach=member(room,'sand',64.45,-4.6,Math.PI/2)
+   Object.assign(coach.userData,{plain:true,pose:'chart'})
+   const lifter=member(room,'sand',62.4,-11.45,Math.PI)
+   Object.assign(lifter.userData,{plain:true})
    return
   }
   if(issue){
