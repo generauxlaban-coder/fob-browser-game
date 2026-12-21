@@ -186,7 +186,7 @@ export function member(parent,id,x,z,yaw=0,look){
   body.skin.position.y=officer?.021:0;person.add(body.skin)
   person.updateMatrixWorld(true)
   body.skin.layers.enable(21)
-  feet.material.visible=true
+  feet.material.visible=person.userData.pose!=='patient'
  }).catch(error=>console.error('Crew asset skipped:',id,error.message||error)))
  person.release=()=>{disposed=true;feet.geometry.dispose();feet.material.dispose();if(body){body.skin.material.dispose();body.skin.skeleton.dispose()}}
  person.animate=(t,dt,cam,follow=false)=>{
@@ -308,6 +308,18 @@ export function member(parent,id,x,z,yaw=0,look){
     leg.rotation.x=-1.248*squat;knee.rotation.x=2.047*squat;boot.rotation.x=-.799*squat
     arm.rotation.x=task==='mechanic'?-1.261+.146*sin(phase*3+dir):-1.65*squat
     elbow.rotation.x=task==='mechanic'?-.796+.233*sin(phase*3+dir):-.284
+   }
+  }
+  // A patient lies on a bed: the figure is laid back by its parent and
+  // userData.recline raises the torso to the backrest angle. Legs lie
+  // straight, arms rest at the sides, the head settles on the pillow.
+  if(task==='patient'){
+   hip.position.set(0,0,0);hip.rotation.z=0
+   spine.rotation.set(person.userData.recline||0,0,0);spine.scale.y=1+.006*sin(phase*1.4)
+   neck.rotation.set(.12+.02*sin(phase*.5),.18*sin(seed),0)
+   for(const {dir,leg,knee,boot,arm,elbow} of sides){
+    leg.rotation.x=0;knee.rotation.x=.04;boot.rotation.x=.35
+    arm.rotation.x=.05;arm.rotation.z=-dir*.09;elbow.rotation.x=-.18
    }
   }
  }
