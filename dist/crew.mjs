@@ -3,6 +3,7 @@ import {plant} from './footing.mjs'
 import {placed,retryLoad} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
+import {mergeGeometries} from './merge.js'
 import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
 const loader=new GLTFLoader(),cache=new Map(),{sin,cos,abs,min,max}=Math
@@ -198,12 +199,17 @@ function rig(src,id,staff,dye,face={}){
 }
 // Small worn items in civ model space (front is +z), carried by the bone
 // they move with: glasses and a scrub cap on the head, a stethoscope on
-// the chest, a watch on the left wrist.
+// the chest, a watch on the right wrist.
 const kitMat={}
 function worn(c,r=.4,metal=0){return kitMat[c]||=new T.MeshStandardMaterial({color:c,roughness:r,metalness:metal})}
 function accessories(body,list){
- const h=1.9076,{neck,spine,sides}=body,add=(bone,geo,m,x,y,z,rx=0,ry=0,rz=0)=>{
-  const o=new T.Mesh(geo,m);o.position.set(x-bone.origin.x,y-bone.origin.y,z-bone.origin.z);o.rotation.set(rx,ry,rz);bone.add(o);return o
+ // Parts sharing a bone and material merge into one mesh: a figure's
+ // glasses, stethoscope or watch cost one or two draws, not seven.
+ const h=1.9076,{neck,spine}=body,batches=new Map()
+ const add=(bone,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
+  const o=new T.Object3D();o.position.set(x-bone.origin.x,y-bone.origin.y,z-bone.origin.z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);o.updateMatrix()
+  geo.applyMatrix4(o.matrix)
+  const key=bone.uuid+m.uuid;if(!batches.has(key))batches.set(key,{bone,m,list:[]});batches.get(key).list.push(geo.index?geo.toNonIndexed():geo)
  }
  for(const item of list){
   if(item==='glasses'){
@@ -217,9 +223,8 @@ function accessories(body,list){
   }
   if(item==='cap'){
    const cloth=worn(0x2e7e88,.85)
-   const dome=add(neck,new T.SphereGeometry(.104,18,10,0,Math.PI*2,0,Math.PI/2),cloth,0,h*.955,-.004)
-   dome.scale.set(1,.72,1.12)
-   add(neck,new T.CylinderGeometry(.105,.105,.035,18),cloth,0,h*.958,-.004).scale.set(1,1,1.12)
+   add(neck,new T.SphereGeometry(.11,20,10,0,Math.PI*2,0,Math.PI/2),cloth,0,h*.945,-.008,0,0,0,1.02,1.17,1.24)
+   add(neck,new T.CylinderGeometry(.111,.111,.03,20),cloth,0,h*.945,-.008,0,0,0,1,1,1.22)
   }
   if(item==='stethoscope'){
    const tube=worn(0x23272b,.45),steel=worn(0xc9cfd2,.25,.9)
@@ -229,12 +234,14 @@ function accessories(body,list){
    add(spine,new T.TubeGeometry(left,12,.006,6),tube,0,0,0)
    add(spine,new T.CylinderGeometry(.022,.022,.012,14),steel,.05,1.285,.137,Math.PI/2)
   }
+  // The civ arms are weighted to the hips and spine, not the arm bones,
+  // and the left hand is in a pocket: the watch goes on the right wrist.
   if(item==='watch'){
-   const side=sides.find(o=>o.dir===1)
-   add(side.wrist,new T.TorusGeometry(.025,.006,6,16),worn(0x1c1f22,.5),.29,h*.5,.042,Math.PI/2)
-   add(side.wrist,new T.CylinderGeometry(.013,.013,.006,12),worn(0xb8bec2,.2,.9),.316,h*.5,.042,0,0,Math.PI/2)
+   add(spine,new T.TorusGeometry(.036,.006,6,18),worn(0x1c1f22,.5),-.256,.985,.028,Math.PI/2,0,0,1,1.25,1)
+   add(spine,new T.CylinderGeometry(.015,.015,.008,14),worn(0xb8bec2,.2,.9),-.297,.985,.028,0,0,Math.PI/2)
   }
  }
+ for(const {bone,m,list} of batches.values())bone.add(new T.Mesh(list.length>1?mergeGeometries(list):list[0],m))
 }
 const heights={generaux:1.95,raven:1.886,sand:1.83,aircrew:1.81,jump:1.84,pilot:1.874,guard:1.811,civ:1.784,marshaller:1.8}
 let order=0

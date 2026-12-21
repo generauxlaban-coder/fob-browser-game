@@ -313,8 +313,8 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
   }
   function sanitizer(cx,cz,y0){
    rod(gel,[cx,y0,cz],[cx,y0+.15,cz],.03,.03,14)
-   rod(white,[cx,y0+.15,cz],[cx,y0+.19,cz],.012,.012,8)
-   B(white,cx+.02,y0+.19,cz,.05,.015,.018)
+   rod(poly,[cx,y0+.15,cz],[cx,y0+.19,cz],.012,.012,8)
+   B(poly,cx+.02,y0+.19,cz,.05,.015,.018)
   }
   function stapler(cx,cz,y0,yaw){part(dark,cx,cz,yaw,0,y0+.025,0,.13,.05,.04,.008)}
   function fileTray(cx,cz,y0,yaw){
@@ -538,16 +538,16 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(oak,13.12,.12,22.7,.44,.02,.44)
    const mag=(c,mx,mz,r)=>{const o=B(tone(c,.6),mx,.5,mz,.21,.008,.3);o.rotation.y=r}
    mag(0x2f6d8f,13.02,22.66,.2);mag(0xc8573a,13.1,22.72,-.35)
-   B(white,13.26,.54,22.82,.12,.09,.22,.01);B(paper,13.26,.59,22.82,.04,.02,.03)
+   B(poly,13.26,.54,22.82,.12,.09,.22,.01);B(paper,13.26,.59,22.82,.04,.02,.03)
    item('side table',13.12,22.7,.5,.5,{contents:['2 magazines','tissue box']})
   }
   {
    const cz=face-.14-.21
-   B(white,16.3,.55,cz,.42,1.1,.42,.02)
+   B(poly,16.3,.55,cz,.42,1.1,.42,.02)
    B(dark,16.3,.92,cz+.212,.2,.12,.01)
    for(const t of [-.05,.05])rod(t<0?crash:blue,[16.3+t,.95,cz+.21],[16.3+t,.95,cz+.24],.012,.012,6)
    rod(new T.MeshStandardMaterial({color:0x5c9fd6,roughness:.15,transparent:true,opacity:.75}),[16.3,1.1,cz],[16.3,1.55,cz],.135,.135,18)
-   B(white,16.3,.03,cz,.44,.06,.44)
+   B(poly,16.3,.03,cz,.44,.06,.44)
    item('water cooler',16.3,cz,.44,.44)
   }
   fixture(room,'wheelchair_01',10.6,.02,21.5,.62,PI/2)
@@ -681,12 +681,12 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
     B(poly,l0+.09,1.0,front,.15,2.0,.03);B(poly,l1-.09,1.0,front,.15,2.0,.03)
     rod(steel,[l0,1.99,front],[l1,1.99,front],.012,.012,6)
     // Toilet: wall tank, tapered pedestal, bowl and seat at 0.45.
-    B(white,cx,.98,z0+.11,.4,.36,.18,.03)
+    B(poly,cx,.98,z0+.11,.4,.36,.18,.03)
     B(steel,cx+.08,1.17,z0+.11,.06,.015,.04)
-    rod(white,[cx,0,z0+.45],[cx,.3,z0+.45],.13,.15,16)
-    const bowl=put(new T.CylinderGeometry(.19,.15,.12,20),white,cx,.36,z0+.43);bowl.scale.z=1.25
-    const seat=put(new T.TorusGeometry(.15,.028,8,22),white,cx,.435,z0+.44);seat.rotation.x=PI/2;seat.scale.y=1.25
-    const lid=B(white,cx,.68,z0+.22,.36,.46,.03,.015);lid.rotation.x=-.15
+    rod(poly,[cx,0,z0+.45],[cx,.3,z0+.45],.13,.15,16)
+    const bowl=put(new T.CylinderGeometry(.19,.15,.12,20),poly,cx,.36,z0+.43);bowl.scale.z=1.25
+    const seat=put(new T.TorusGeometry(.15,.028,8,22),poly,cx,.435,z0+.44);seat.rotation.x=PI/2;seat.scale.y=1.25
+    const lid=B(poly,cx,.68,z0+.22,.36,.46,.03,.015);lid.rotation.x=-.15
     B(steel,l0+.05,.85,z0+.6,.025,.025,.3)
     rod(paper,[l0+.06,.78,z0+.55],[l0+.06,.78,z0+.65],.055,.055,12)
     if(k===1){
@@ -704,9 +704,9 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(stone,vx,.83,16.7,.55,.04,1.6,.01)
    B(laminate,vx,.71,16.7,.55,.2,1.6)
    for(const bz of [16.3,17.1]){
-    B(white,vx+.02,.86,bz,.4,.025,.46,.01)
-    B(tone(0xcfd6d4,.12),vx+.02,.852,bz,.32,.02,.38)
-    rod(dark,[vx+.02,.86,bz],[vx+.02,.863,bz],.022,.022,10)
+    B(poly,vx+.02,.86,bz,.4,.025,.46,.01)
+    B(tone(0x6f7b7c,.2),vx+.02,.866,bz,.32,.016,.38,.006)
+    rod(steel,[vx+.02,.874,bz],[vx+.02,.878,bz],.022,.022,10)
     rod(steel,[x0+.07,.85,bz],[x0+.07,1.06,bz],.014,.014,8)
     rod(steel,[x0+.07,1.05,bz],[x0+.2,1.03,bz],.01,.01,8)
     B(steel,x0+.07,.98,bz+.03,.02,.02,.06)
@@ -715,11 +715,19 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    // The mirror reflects: one 512x512 planar reflector over both sinks.
    const mirror=new Reflector(new T.PlaneGeometry(1.5,.9),{textureWidth:512,textureHeight:512,clipBias:.003,color:0xc5cccc})
    mirror.position.set(x0+.03,1.5,16.7);mirror.rotation.y=PI/2;mirror.userData.mirror=true
+   // A reflector re-renders the scene whenever it is in the view frustum,
+   // walls or not. Only refresh it from inside the WC; elsewhere it keeps
+   // its last image behind closed walls and costs one quad.
+   const reflect=mirror.onBeforeRender
+   mirror.onBeforeRender=(r,sc,c,...rest)=>{
+    const p=c.position
+    if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1&&p.y<CEIL)reflect.call(mirror,r,sc,c,...rest)
+   }
    room.add(mirror)
    B(steel,x0+.02,1.5,16.7-.765,.03,.96,.03);B(steel,x0+.02,1.5,16.7+.765,.03,.96,.03)
    B(steel,x0+.02,1.965,16.7,.03,.03,1.56);B(steel,x0+.02,1.035,16.7,.03,.03,1.56)
    audit.push({kind:'mirror',x:x0+.03,y:1.5,z:16.7,w:1.5,h:.9,reflector:512,mounted:true})
-   B(white,x0+.06,1.25,18.3,.12,.36,.28,.02);B(dark,x0+.121,1.15,18.3,.002,.04,.18)
+   B(poly,x0+.06,1.25,18.3,.12,.36,.28,.02);B(dark,x0+.121,1.15,18.3,.002,.04,.18)
    rod(dark,[x0+.2,0,18.9],[x0+.2,.6,18.9],.15,.17,14)
    item('waste bin',x0+.2,18.9,.34,.34,{collider:true})
    audit.push({kind:'prop',name:'paper dispenser',x:x0+.06,z:18.3,mounted:true})
@@ -733,7 +741,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    for(let k=0;k<4;k++)B(dark,13.87+k*.6,.44,cz+.291,.004,.78,.004)
    for(let k=0;k<4;k++)B(steel,13.87+k*.6+.24,.75,cz+.3,.12,.015,.02)
    fixture(room,'plastic_thermos',14.0,.92,cz,.14,0)
-   B(white,15.45,1.07,cz-.02,.5,.3,.35,.015)
+   B(poly,15.45,1.07,cz-.02,.5,.3,.35,.015)
    B(display,15.4,1.07,cz+.152,.34,.22,.004)
    B(dark,15.65,1.07,cz+.155,.06,.22,.004)
    for(const [mx,mc] of [[14.35,0xe9e4da],[14.5,0x2f6d8f],[14.62,0xc8573a]]){
@@ -741,7 +749,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    }
    item('break counter',14.76,cz,2.42,.62,{contents:['thermos','microwave','3 mugs']})
    const fx=16.78-.325,fz=z0+.3
-   B(white,fx,.85,fz,.65,1.7,.6,.02)
+   B(poly,fx,.85,fz,.65,1.7,.6,.02)
    B(dark,fx,1.12,fz+.301,.6,.006,.004)
    rod(steel,[fx-.26,1.25,fz+.33],[fx-.26,1.6,fz+.33],.012,.012,8)
    rod(steel,[fx-.26,.6,fz+.33],[fx-.26,1.0,fz+.33],.012,.012,8)
@@ -766,7 +774,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(laminate,cx,.44,cz,.55,.84,1.7)
    B(stone,cx,.9,cz,.57,.04,1.72,.01)
    for(let k=0;k<3;k++)B(dark,cx+.276,.44,cz-.57+k*.57,.004,.78,.004)
-   B(white,cx+.02,.905,11.95,.34,.02,.38)
+   B(poly,cx+.02,.905,11.95,.34,.02,.38)
    rod(steel,[x0+.06,.92,11.95],[x0+.06,1.1,11.95],.012,.012,8)
    rod(steel,[x0+.06,1.09,11.95],[x0+.18,1.07,11.95],.009,.009,6)
    fixture(room,'medical_box',cx,.92,12.65,.45,PI/2)
@@ -779,7 +787,7 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(steel,19.9,2.2,rear+.16,.12,.16,.06)
    rod(steel,[19.9,2.2,rear+.18],[19.7,2.35,11.7],.02,.02,8)
    rod(steel,[19.7,2.35,11.7],[19.45,2.05,11.95],.018,.018,8)
-   const lamp=rod(white,[19.45,2.05,11.95],[19.45,1.93,11.95],.09,.14,18)
+   const lamp=rod(poly,[19.45,2.05,11.95],[19.45,1.93,11.95],.09,.14,18)
    B(new T.MeshStandardMaterial({color:0xfffbea,emissive:0xfff3d6,emissiveIntensity:1.4}),19.45,1.925,11.95,.15,.006,.15)
    audit.push({kind:'prop',name:'exam light',x:19.45,z:11.95,mounted:true})
    drip('treatment IV',18.42,11.9)
@@ -854,10 +862,10 @@ export function medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrie
    B(laminate,28.35,.44,cz,2.0,.84,.58)
    B(stone,28.35,.9,cz,2.04,.04,.62,.01)
    for(let k=0;k<3;k++)B(dark,27.68+k*.66,.44,cz+.291,.004,.78,.004)
-   B(white,27.7,.97,cz,.22,.1,.18,.01);B(dark,27.7,1.03,cz+.06,.1,.02,.06)
+   B(poly,27.7,.97,cz,.22,.1,.18,.01);B(dark,27.7,1.03,cz+.06,.1,.02,.06)
    rod(fluid,[27.7,1.07,cz+.091],[27.7,1.07,cz+.095],.035,.035,12)
    const amber=tone(0xb06a1c,.25)
-   for(let k=0;k<6;k++)rod(k<2?amber:white,[28.2+k*.09,.92,cz+.05-(k%2)*.1],[28.2+k*.09,1.0,cz+.05-(k%2)*.1],.025,.025,10)
+   for(let k=0;k<6;k++)rod(k<2?amber:poly,[28.2+k*.09,.92,cz+.05-(k%2)*.1],[28.2+k*.09,1.0,cz+.05-(k%2)*.1],.025,.025,10)
    item('pharmacy counter',28.35,cz,2.04,.62,{contents:['scale','6 pill bottles']})
    fixture(room,'drawer_cabinet',26.12+.21,.02,13.0,.95,PI/2)
    item('pharmacy drawers',26.12+.21,13.0,.42,.95)
