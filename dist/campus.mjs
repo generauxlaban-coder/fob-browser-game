@@ -142,6 +142,20 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
  B(roof,55,3.45,-24.5,14.4,.244,7.5)
  B(blue,55,3.11,-20.75,8.22,.72,.18)
  mark('RANGE   /   100 M',55,3.14,-20.649,5.2,.42)
+ // Covered link from the Armory east door to the range deck (rebuild
+ // plan s.4): a roofed crossing over the door gap, then a walkway
+ // along the training row face landing behind the firing line at the
+ // deck's north-west corner, so issue to zero to shoot is one path.
+ B(roof,34,3.52,-21.6,2.3,.14,3.4)
+ rb(dark,33.25,1.72,-20.15,.18,3.45,.18)
+ rb(dark,34.75,1.72,-20.15,.18,3.45,.18)
+ B(cement,40.8,.025,-18.8,15.6,.05,2.2)
+ B(roof,40.8,3.32,-18.8,15.6,.13,2.4)
+ B(dark,40.8,3.32,-17.58,15.6,.34,.07)
+ mark('ARMORY  >  RANGE',41,3.32,-17.53,4.2,.26)
+ for(const px of [34.5,38.5,42.5,46.5,48.4])rb(dark,px,1.63,-17.85,.16,3.26,.16)
+ B(cool,40.8,3.24,-18.8,15.2,.03,.18)
+ B(cement,48.3,.025,-19.9,2.6,.05,2.6)
  for(const v of [-21.26,-27.82]){
   B(steel,55,3.24,v,14.21,.24,.16)
   for(const a of [48.37,61.63])rb(dark,a,1.63,v,.22,3.26,.22)
