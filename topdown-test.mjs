@@ -138,4 +138,18 @@ function stubCtx() {
  }
  console.log('Renderer covers generator-produced layouts on every floor')
 }
+// Objective marker: hidden while its room is unseen, drawn once the
+// room has been observed.
+{
+ const gen = generateMission({tier: 'small', seed: 3}).layout
+ assert(gen, 'small mission should generate a layout')
+ assert(gen.spawns.objective, 'generated mission should have an objective')
+ const hidden = stubCtx()
+ renderTopDown(hidden, gen, {width: 932, height: 430, floor: 0})
+ assert(!hidden.calls.some(c => c.fillStyle === '#57d977'), 'objective diamond must not draw while its room is unseen')
+ const revealed = stubCtx()
+ renderTopDown(revealed, gen, {width: 932, height: 430, floor: 0, seen: new Set([gen.spawns.objective.room])})
+ assert(revealed.calls.some(c => c.fillStyle === '#57d977'), 'objective diamond should draw once its room is seen')
+ console.log('Objective marker waits for its room to be observed')
+}
 console.log('Top-down foundation checks passed')
