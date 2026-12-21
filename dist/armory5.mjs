@@ -1,7 +1,7 @@
 import {carbine} from './carbine.mjs'
 // BLACKLINE | custom furniture and decorative, non-interactive display models.
-export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier}){
- const pi=Math.PI,z=-33.8,x=27
+export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,white,yellow,green,glass,mark,barrier,x,rear}){
+ const pi=Math.PI,z=rear+.2
  const ink=mat('@grey_plaster',0x212a30,.46,.44),tan=mat('@grey_plaster',0xb39970,.54,.27)
  const foam=mat('@fabric_leather_01',0x26323a,.96,.02)
  const lamp=new T.MeshBasicMaterial({color:0xf1faff})
@@ -60,9 +60,9 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
    B(yellow,a-.69,y-.036,z+.465,.025,.043,.012)
   }
  }
- barrier(27,-33.53,7.84,.53)
+ barrier(x,z+.27,7.84,.53)
  // Coordinate frame lets the same sculpt lie flat on the padded bench.
- function model(cx,cy,cz,style,tint,flat=false){
+ function model(cx,cy,cz,style,tint,flat=false,supp=false){
   const transform=flat?new T.Quaternion().setFromEuler(new T.Euler(-pi/2,-.15,0,'YXZ')):new T.Quaternion()
   const center=new T.Vector3(cx,cy,cz)
   const pos=(u,v,w)=>new T.Vector3(u,v,w).applyQuaternion(transform).add(center)
@@ -85,16 +85,16 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
    let p=pos(0,0,w)
    orient(put(g,m,p.x,p.y,p.z))
   }
-  const long=style===2,compact=style===1,short=style===3,guard=style===4
-  const length=short?.15:compact?.243:long?.456:guard?.327:.375
-  const tail=short?-.121:compact?-.336:long?-.535:guard?-.418:-.473
-  const tip=short?.144:compact?.416:long?.656:guard?.479:.548
+  const long=style===2,compact=style===1,short=style===3,guard=style===4,launcher=style===5
+  const length=short?.15:compact?.243:long?.456:guard?.327:launcher?.42:.375
+  const tail=short?-.121:compact?-.336:long?-.535:guard?-.418:launcher?-.5:-.473
+  const tip=short?.144:compact?.416:long?.656:guard?.479:launcher?.44:.548
   if(!flat){
    const px=(cx-23.15)*266,py=(2.8125-cy)*266
    c.save();c.translate(px+4,py+9)
    c.shadowColor='rgba(12,19,21,.8)';c.shadowBlur=9;c.shadowOffsetY=8
    c.fillStyle='#08171c88';c.fillRect(tail*266,-7,(tip-tail)*266,18)
-   c.fillRect(-25,3,12,31);if(!short&&!guard)c.fillRect(9,4,20,43)
+   c.fillRect(-25,3,12,31);if(!short&&!guard&&!launcher)c.fillRect(9,4,20,43)
    if(long)c.fillRect(-38,-37,96,17)
    c.restore()
    for(let side of [-1,1]){
@@ -111,6 +111,17 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
    for(let i=0;i<5;i++)b(steel,-.095+i*.01,.037,.023,.004,.03,.004,-.32)
    b(ink,-.026,-.044,0,.064,.01,.02);b(ink,.01,-.025,0,.01,.047,.017,.21)
    b(ink,-.109,.065,0,.019,.012,.023);b(steel,.129,.064,0,.013,.012,.016)
+   return
+  }
+  if(launcher){
+   // Shoulder launcher: fat tube, back-blast cone, grip, sight box.
+   tube(ink,-.5,.03,.34,.056)
+   tube(ink,-.62,.03,-.5,.018,.056)
+   tube(steel,.34,.03,.42,.062)
+   b(ink,-.08,-.1,0,.06,.15,.07)
+   b(ink,.02,.11,0,.17,.06,.055)
+   b(dark,.1,-.05,0,.05,.1,.06)
+   b(steel,-.3,.075,0,.1,.03,.05)
    return
   }
   tube(ink,tail+.045,.004,-.1,.021)
@@ -132,8 +143,11 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
    for(let l=0;l<3;l++)b(ink,.03+l*.015,(bottom-.044)/2,.026,.007,-bottom-.071,.006,.201)
   }else tube(steel,.04,-.041,.401,.014)
   tube(ink,.059,.018,tip,.016)
-  tube(dark,tip-(compact?.136:long?.098:.049),.018,tip,.026)
-  tube(steel,tip-.024,.018,tip-.016,.027)
+  if(supp)tube(dark,tip-.17,.018,tip+.02,.043)
+  else{
+   tube(dark,tip-(compact?.136:long?.098:.049),.018,tip,.026)
+   tube(steel,tip-.024,.018,tip-.016,.027)
+  }
   form(guard?wood:tint,[.069,.059,length-.015,.055,length,.04,length,-.018,length-.022,-.041,.093,-.042],.065)
   b(ink,(length-.145)/2,.066,0,length+.145,.016,.043)
   for(let j=0;j<9;j++){
@@ -166,11 +180,11 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
   for(let row=0;row<3;row++){
    const y=2.474-row*.604
    if(col===3)for(let j=-1;j<=1;j++)model(a+j*.405,y,z+.255,3,[ink,tan,steel][(j+1+row)%3])
-   else model(a,y,z+.255,[[2,0,4],[1,0,1],[0,2,0],[],[4,1,2]][col][row],[ink,tan,green,dark][(col+row*3)%4])
+   else model(a,y,z+.255,[[2,2,0],[0,0,1],[1,1,0],[],[5,4,2]][col][row],[ink,tan,green,dark][(col+row*3)%4],false,(col+row)%3===0)
   }
  }
  // Bench with deep tool drawers, field case and hinged inspection light.
- const front=-30.5
+ const front=rear+5.5
  barrier(x,front,4,1.1)
  B(wood,x,.98,front,4,.094,1.1)
  B(steel,x,.916,front,3.954,.048,1.045)
@@ -188,7 +202,7 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
   }
   B(ink,a,.103,front,.744,.122,.78)
  }
- mark('ISSUE    06',27,.857,front+.511,.362,.061,'#101a1f','#f7c567')
+ mark('ISSUE    06',x,.857,front+.511,.362,.061,'#101a1f','#f7c567')
  const a=x-1.37
  B(green,a,1.161,front,.848,.252,.563)
  B(ink,a,1.226,front,.865,.019,.596)
@@ -208,4 +222,18 @@ export function armoryProps({base,T,group,mat,B,rod,put,steel,dark,wood,blue,whi
  rod(lamp,[b-.407,1.563,front],[b-.407,1.585,front],.138,.138,16)
  B(foam,b-.324,1.037,front-.109,.703,.018,.495)
  model(b-.36,1.076,front-.11,3,dark,true)
+ // Gunsmith work in progress: vise gripping a barrel, parts bins along
+ // the back edge, a loose suppressor, magazine boxes, cleaning rod.
+ B(dark,x-.58,1.06,front,.24,.17,.2)
+ B(steel,x-.58,1.17,front,.22,.05,.22)
+ rod(ink,[x-.72,1.19,front],[x-.3,1.19,front],.021)
+ for(let i=0;i<3;i++){
+  B(ink,x+.28+i*.3,1.05,front-.36,.26,.13,.22)
+  B(dark,x+.28+i*.3,1.1,front-.36,.2,.05,.16)
+ }
+ B(steel,x+.42,1.06,front+.28,.05,.03,.05)
+ B(steel,x+.55,1.06,front+.24,.04,.025,.07)
+ rod(dark,[x+.78,1.06,front+.3],[x+1.02,1.06,front+.3],.043)
+ for(let i=0;i<2;i++)B(dark,x-.95+i*.17,1.06,front+.3,.13,.09,.06)
+ rod(steel,[x+1.15,.99,front+.32],[x+1.3,1.52,front+.44],.008)
 }
