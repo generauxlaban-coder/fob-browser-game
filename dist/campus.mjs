@@ -21,7 +21,7 @@ export const rooms=[
  ['Medical',20,18,20,14,'11'],
  ['Motor pool',-42,19,19,12,'12']
 ]
-export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
+export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,blocks,select}){
  const pi=Math.PI,posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
  const rug=mat('painted_plaster_wall',0x545d5b),linen=mat('painted_plaster_wall',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
  const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
@@ -49,7 +49,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   B(steel,x,y-w*.33,z,.069,.24,.066);B(steel,x,y-w*.4,z,.33,.032,.22)
   for(let j=0;j<4;j++)B(j?cool:hot,x-w*.16,y+w*(.14-.057*j),z+.047,w*(.27-.025*j),.009,.004)
  }
- const roomUpdates=[]
+ const roomUpdates=[],interiors=[]
  let refreshBoard,refreshMeal
  for(const [name,x,z,w,d,id]of rooms){
   select(shell)
@@ -58,7 +58,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   const wing=cmd&&adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,steel,dark,blue,hot,cool,white,table,screen,seat,rb})
   const mess=name==='Mess hall'&&galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,blue,white,roof,soot})
   const quiet=name==='Barracks'&&quarters({T,s,x,z,w,d,name,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen})
-  const med=name==='Medical'&&medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen})
+  const med=name==='Medical'&&medical({T,s,blocks,batch,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen})
   const ops=name==='Operations'&&operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen,seat})
   const training=['Armory','Lockers','Gym'].includes(name)&&trainingWing({base,s,batch,T,x,z,w,d,name,id,rear,face,B,rb,mat,steel,blue,dark,white,hot,cool,yellow,mark,barrier,rod,put,green,bench,red,glass,wood,group})
   if(training)training.shell()
@@ -68,7 +68,7 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   else if(mess)mess.shell()
   else if(wing)wing.shell()
   else if(garage)garage.shell()
-  const room=group(0,0,0,base)
+  const room=group(0,0,0,base);interiors.push(room)
   select(room)
   if(!mess&&!training&&!garage&&!med&&!ops&&!quiet&&!wing){
   if(!quiet)B(rug,x,.016,z,w,.036,d)
@@ -333,8 +333,10 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare
   const light=new T.PointLight(0xe4f1ff,15,6,1.15)
   light.position.set(x,2.91,-25.68);base.add(light)
  }
- return t=>{
+ const refreshAll=t=>{
   for(const refresh of roomUpdates)refresh(t,cam)
   refreshBoard?.();refreshMeal?.()
  }
+ // Fixed geometry for the draw-call passes in station.mjs.
+ return Object.assign(refreshAll,{outer:[shell,always],interiors})
 }

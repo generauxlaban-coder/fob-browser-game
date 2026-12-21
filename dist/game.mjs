@@ -16,7 +16,8 @@ const hudZone=locationLabel()
 import {airfield,districts,zone} from './airfield.mjs'
 import {weather} from './weather.mjs'
 import {station} from './station.mjs'
-import {build,batch} from './material.mjs'
+import {build,batch,condense,instance} from './material.mjs'
+import {fixtures} from './fixtures.mjs'
 import * as T from './three.module.min.js'
 const $=id=>document.getElementById(id),PI=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),pad=n=>String(Math.floor(n)).padStart(2,'0'),pick=a=>a[Math.floor(Math.random()*a.length)]
 let baseOps,drill=null,ready=false,focus=false,droneReturn=null,crewNumber=0
@@ -167,20 +168,23 @@ function brief(place=0,photo=false){
  }},place,photo)
 }
 $('time').onclick=waitMenu;$('menu').onclick=settings;$('record').onclick=records;$('watch').onclick=()=>$('watch').classList.toggle('big')
-let scaleLimit=1, sampleTime=0,samples=0,avgFps=0,updateDraw=true
+let scaleLimit=1, scaleFloor=.84, sampleTime=0,samples=0,avgFps=0,updateDraw=true
 function renderScale(){
  let cap=Math.sqrt((s.quality?1700000:1040000)/(innerWidth*innerHeight))
- r.setPixelRatio(Math.min(devicePixelRatio,s.quality?1.82:1.34,cap)*scaleLimit);updateDraw=true
+ let ratio=Math.min(devicePixelRatio,s.quality?2:1.34,cap)
+ // Quality may step down to 1.5 when the frame budget fails, never below it.
+ scaleFloor=!s.quality?.72:ratio>1.5?1.5/ratio:.84
+ r.setPixelRatio(ratio*scaleLimit);updateDraw=true
 }
 function adapt(dt){
  if(!ready||!dt||document.hidden)return
- if(dt>.18){slowFrames=Math.min(5,slowFrames+1);if(slowFrames>=3&&scaleLimit>.84){scaleLimit=.84;renderScale()}}
+ if(dt>.18){slowFrames=Math.min(5,slowFrames+1);if(slowFrames>=3&&scaleLimit>.84){scaleLimit=Math.max(.84,scaleFloor);renderScale()}}
  else slowFrames=Math.max(slowFrames-1,0)
  sampleTime+=dt;samples++
  if(sampleTime<1.5)return
  avgFps=Math.round(samples/sampleTime);samples=sampleTime=0
  let prev=scaleLimit
- if(avgFps<(s.quality?26:43))scaleLimit=Math.max(s.quality?.84:.72,scaleLimit-(avgFps<22?.18:.085))
+ if(avgFps<(s.quality?26:43))scaleLimit=Math.max(scaleFloor,scaleLimit-(avgFps<22?.18:.085))
  else if(avgFps>=(s.quality?30:59))scaleLimit=Math.min(1,scaleLimit+.05)
  if(prev!==scaleLimit)renderScale()
 }
@@ -196,11 +200,12 @@ gun.visible=false
 const roles=['Lead','Point','Breacher','Medic','Tech','Support']
 
 import {GLTFLoader} from './gltf.js'
-const models=new Map(),loader=new GLTFLoader()
+const models=new Map(),loader=new GLTFLoader(),fixedProps=[]
 function prop(parent,n,x,y,z,w,angle=0){
-if(!models.has(n))models.set(n,retryLoad(loader,n+'/model.gltf').then(g=>g.scene))
+if(!models.has(n))models.set(n,retryLoad(loader,n+'/model.gltf').then(g=>condense(g.scene)))
 placed(models.get(n).then(src=>{
 let item=src.clone(),wrap=group(x,y,z,parent);wrap.add(item);wrap.name=n
+if(!ready)fixedProps.push(wrap)
 if(n==='modern_arm_chair_01')item.traverse(o=>{
  if(o.material?.name!=='modern_arm_chair_01_pillow')return
  // Compress the seat, preserving its piped edge, frame and backrest.
@@ -599,6 +604,8 @@ r.toneMappingExposure=1
 if(gl.fenceSync){sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}}
 async function startWorld(){
  await loaded()
+ instance(base,fixedProps)
+ for(const room of new Set(fixtures.map(o=>o.parent)))instance(room,fixtures)
  boot.querySelector('span').textContent='PREPARING BASE'
  await new Promise(requestAnimationFrame)
  // Submit all active meshes to a private target, including the rooms

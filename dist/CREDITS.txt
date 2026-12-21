@@ -1,4 +1,5 @@
 Three.js r160, RoundedBoxGeometry and BufferGeometryUtils | MIT | see LICENSE
+Three.js r160 Reflector (reflector.mjs, import path changed) | MIT | see LICENSE
 Surface textures and sky panoramas by Poly Haven, CC0, https://polyhaven.com/
 asphalt_03
 brick_wall_02

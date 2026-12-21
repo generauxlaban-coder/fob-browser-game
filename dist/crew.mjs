@@ -3,6 +3,7 @@ import {plant} from './footing.mjs'
 import {placed,retryLoad} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
+import {mergeGeometries} from './merge.js'
 import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
 const loader=new GLTFLoader(),cache=new Map(),{sin,cos,abs,min,max}=Math
@@ -77,7 +78,7 @@ function sleeveMask(g){
  return limb
 }
 const rigs=new Map()
-function rig(src,id,staff,dye){
+function rig(src,id,staff,dye,face={}){
  const g=src.geometry,h=g.boundingBox.max.y
  let bones=[]
  function joint(p,x,y,z){
@@ -135,6 +136,34 @@ function rig(src,id,staff,dye){
   }
   m.customProgramCacheKey=()=>dye?'civ-dye-'+dye.join('-'):'pine-polo'
  }
+
+ // Per-figure skin tone and hair colour (Medical plan s.7): the civ texture
+ // keeps its shading; masks pick the warm skin and the brown hair out of
+ // the base colour and multiply them toward the figure's own tones.
+ if(id==='civ'&&(face.skin||face.hair)){
+  const prior=m.onBeforeCompile,priorKey=m.customProgramCacheKey?.()||'civ'
+  const v=c=>`vec3(${(c||[1,1,1]).join(',')})`
+  // Deep tones and dark hair also lose the sheen, or the specular floor washes
+  // them back toward tan under bright interior light.
+  const depth=c=>Math.max(0,Math.min(1,1-(c||[1,1,1]).reduce((a,b)=>a+b,0)/3)).toFixed(3)
+  m.onBeforeCompile=sh=>{
+   sh.fragmentShader='float faceSkin;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    roughnessFactor=mix(roughnessFactor,.96,faceSkin);
+   `).replace('#include <map_fragment>',`#include <map_fragment>
+    {
+     vec3 sc=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1./2.2));
+     float rg=sc.r-sc.g,gb=sc.g-sc.b;
+     float skinM=smoothstep(.1,.14,rg)*smoothstep(-.02,.02,rg*.9-gb)*smoothstep(.42,.48,sc.r);
+     // Hair, highlights included: warm non-skin texels above the hairline.
+     float hairM=(1.-skinM)*smoothstep(.01,.04,rg)*smoothstep(1.68,1.73,tailoring.y);
+     faceSkin=skinM*${depth(face.skin)}+hairM*${depth(face.hair)};
+     diffuseColor.rgb*=mix(vec3(1.),${v(face.skin)},skinM)*mix(vec3(1.),${v(face.hair)},hairM);
+    }
+   `)
+   prior?.call(m,sh)
+  }
+  m.customProgramCacheKey=()=>priorKey+'-face-'+[face.skin,face.hair].join('/')
+ }
  // Work in bind space so the weave stays attached during skinning. Suppress
  // frequencies above the pixel footprint, especially on low-DPR handsets.
  const garment=m.onBeforeCompile,key=m.customProgramCacheKey()
@@ -168,6 +197,52 @@ function rig(src,id,staff,dye){
  }
  return {skin,spine,neck,hip,sides,h}
 }
+// Small worn items in civ model space (front is +z), carried by the bone
+// they move with: glasses and a scrub cap on the head, a stethoscope on
+// the chest, a watch on the right wrist.
+const kitMat={}
+function worn(c,r=.4,metal=0){return kitMat[c]||=new T.MeshStandardMaterial({color:c,roughness:r,metalness:metal})}
+function accessories(body,list){
+ // Parts sharing a bone and material merge into one mesh: a figure's
+ // glasses, stethoscope or watch cost one or two draws, not seven.
+ const h=1.9076,{neck,spine}=body,batches=new Map()
+ const add=(bone,geo,m,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{
+  const o=new T.Object3D();o.position.set(x-bone.origin.x,y-bone.origin.y,z-bone.origin.z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);o.updateMatrix()
+  geo.applyMatrix4(o.matrix)
+  const key=bone.uuid+m.uuid;if(!batches.has(key))batches.set(key,{bone,m,list:[]});batches.get(key).list.push(geo.index?geo.toNonIndexed():geo)
+ }
+ for(const item of list){
+  if(item==='glasses'){
+   const frame=worn(0x1b1d1f,.35,.3),lens=worn(0x9fb7bf,.08,.6)
+   for(const i of [-1,1]){
+    add(neck,new T.TorusGeometry(.018,.0025,6,16),frame,i*.032,h*.928,.121)
+    add(neck,new T.CircleGeometry(.017,14),lens,i*.032,h*.928,.1215)
+    add(neck,new T.BoxGeometry(.003,.003,.1),frame,i*.084,h*.93,.075)
+   }
+   add(neck,new T.BoxGeometry(.03,.003,.003),frame,0,h*.931,.122)
+  }
+  if(item==='cap'){
+   const cloth=worn(0x2e7e88,.85)
+   add(neck,new T.SphereGeometry(.11,20,10,0,Math.PI*2,0,Math.PI/2),cloth,0,h*.945,-.008,0,0,0,1.02,1.17,1.24)
+   add(neck,new T.CylinderGeometry(.111,.111,.03,20),cloth,0,h*.945,-.008,0,0,0,1,1,1.22)
+  }
+  if(item==='stethoscope'){
+   const tube=worn(0x23272b,.45),steel=worn(0xc9cfd2,.25,.9)
+   const curve=new T.CatmullRomCurve3([[-.085,1.47,.02],[-.075,1.52,-.03],[0,1.555,-.05],[.075,1.52,-.03],[.085,1.47,.02],[.08,1.4,.11],[.05,1.3,.13]].map(a=>new T.Vector3(...a)))
+   add(spine,new T.TubeGeometry(curve,24,.006,6),tube,0,0,0)
+   const left=new T.CatmullRomCurve3([[-.085,1.47,.02],[-.08,1.4,.11],[-.04,1.29,.13]].map(a=>new T.Vector3(...a)))
+   add(spine,new T.TubeGeometry(left,12,.006,6),tube,0,0,0)
+   add(spine,new T.CylinderGeometry(.022,.022,.012,14),steel,.05,1.285,.137,Math.PI/2)
+  }
+  // The civ arms are weighted to the hips and spine, not the arm bones,
+  // and the left hand is in a pocket: the watch goes on the right wrist.
+  if(item==='watch'){
+   add(spine,new T.TorusGeometry(.036,.006,6,18),worn(0x1c1f22,.5),-.256,.985,.028,Math.PI/2,0,0,1,1.25,1)
+   add(spine,new T.CylinderGeometry(.015,.015,.008,14),worn(0xb8bec2,.2,.9),-.297,.985,.028,0,0,Math.PI/2)
+  }
+ }
+ for(const {bone,m,list} of batches.values())bone.add(new T.Mesh(list.length>1?mergeGeometries(list):list[0],m))
+}
 const heights={generaux:1.95,raven:1.886,sand:1.83,aircrew:1.81,jump:1.84,pilot:1.874,guard:1.811,civ:1.784,marshaller:1.8}
 let order=0
 export function member(parent,id,x,z,yaw=0,look){
@@ -179,14 +254,15 @@ export function member(parent,id,x,z,yaw=0,look){
  feet.material.visible=false
  placed(asset(id).then(src=>{
   if(disposed)return
-  body=rig(src,id,person.userData.staff,person.userData.dye);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
+  body=rig(src,id,person.userData.staff,person.userData.dye,person.userData);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
   // userData.plain leaves an operator model in its base uniform, with no
   // helmet or vest: working dress for roles like the clinic corpsman.
   body.kit=person.userData.plain?null:dress(body,id,look)
+  if(id==='civ'&&person.userData.wear)accessories(body,person.userData.wear)
   body.skin.position.y=officer?.021:0;person.add(body.skin)
   person.updateMatrixWorld(true)
   body.skin.layers.enable(21)
-  feet.material.visible=true
+  feet.material.visible=person.userData.pose!=='patient'
  }).catch(error=>console.error('Crew asset skipped:',id,error.message||error)))
  person.release=()=>{disposed=true;feet.geometry.dispose();feet.material.dispose();if(body){body.skin.material.dispose();body.skin.skeleton.dispose()}}
  person.animate=(t,dt,cam,follow=false)=>{
@@ -308,6 +384,18 @@ export function member(parent,id,x,z,yaw=0,look){
     leg.rotation.x=-1.248*squat;knee.rotation.x=2.047*squat;boot.rotation.x=-.799*squat
     arm.rotation.x=task==='mechanic'?-1.261+.146*sin(phase*3+dir):-1.65*squat
     elbow.rotation.x=task==='mechanic'?-.796+.233*sin(phase*3+dir):-.284
+   }
+  }
+  // A patient lies on a bed: the figure is laid back by its parent and
+  // userData.recline raises the torso to the backrest angle. Legs lie
+  // straight, arms rest at the sides, the head settles on the pillow.
+  if(task==='patient'){
+   hip.position.set(0,0,0);hip.rotation.z=0
+   spine.rotation.set(person.userData.recline||0,0,0);spine.scale.y=1+.006*sin(phase*1.4)
+   neck.rotation.set(.12+.02*sin(phase*.5),.18*sin(seed),0)
+   for(const {dir,leg,knee,boot,arm,elbow} of sides){
+    leg.rotation.x=0;knee.rotation.x=.04;boot.rotation.x=.35
+    arm.rotation.x=.05;arm.rotation.z=-dir*.09;elbow.rotation.x=-.18
    }
   }
  }

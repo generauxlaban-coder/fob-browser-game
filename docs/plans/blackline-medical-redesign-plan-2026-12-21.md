@@ -751,6 +751,10 @@ industrial_microscope, potted_plant_01,
 korean_fire_extinguisher_01 (by the stair door),
 vintage_crutches_01.
 
+Driver record: `dist/reflector.mjs` is the three.js r160 Reflector
+(MIT), taken from the `three` npm package with only its import path
+changed.
+
 ## 10. Doors schedule (validation checks every one)
 
 | ID | Where | Width | Treatment |

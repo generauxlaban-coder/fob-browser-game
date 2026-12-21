@@ -5,7 +5,7 @@ import {coast} from './coast.mjs'
 import {command} from './command.mjs'
 import * as T from './three.module.min.js'
 import {texture} from './weather.mjs'
-import {batch} from './material.mjs'
+import {batch,unite,sharedCaster} from './material.mjs'
 import {RoundedBoxGeometry} from './round.js'
 import {aviation} from './vehicles.mjs'
 import {buildCampus} from './campus.mjs'
@@ -117,7 +117,7 @@ function dish(x,y,z,size,ang){
  let ring=put(new T.TorusGeometry(size*.835,.032,5,40),steel,0,0,size*.217)
  for(let i=0;i<4;i++)rod(steel,[cos(i*p/2)*size*.8,sin(i*p/2)*size*.8,size*.22],[0,0,size*.68],.024)
  rod(steel,[0,0,size*.67],[0,0,size*.79],size*.081)
- parent=keep;rod(steel,[x,y-1.7*size,z],[x,y,z],size*.103)
+ batch(mast);parent=keep;rod(steel,[x,y-1.7*size,z],[x,y,z],size*.103)
 }
 // fractured rock ridgelines
 function fract(x){return x-Math.floor(x)}
@@ -428,10 +428,12 @@ prop(base,'worn_metal_rack',2,.03,-46.3,2.43)
 blocks.push({x:-16.94,z:-34,w:1.36,d:.81,c:cos(1.6),s:sin(1.6),o:base})
 prop(base,'metal_tool_chest',-16.94,.034,-34,1.36,1.6)
 for(let i=0;i<13;i++)B(yellow,fx-10.78+i*1.78,.031,-25.48,.13,.028,.91).rotation.y=p/4
-const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select:o=>parent=o})
+const campus=buildCampus({hq,s,T,base,cam,group,B,barrier,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,blocks,select:o=>parent=o})
 parent=set
 let avi=aviation({base,parent,truck,cam,B,rod,put,group,wire,flare,decal,mat,cool,hot,ruby,glass,dark,steel,white,yellow,red,barrier,blocks,setParent:o=>parent=o})
 batch(set,[flag,mountains])
+unite([set,...campus.outer])
+sharedCaster(base,[set,...campus.outer,...campus.interiors])
 const hangarLight=new T.PointLight(0xaacbff,384,19);hangarLight.position.set(-4.5,6.42,-41.3);base.add(hangarLight)
 let glint=new T.PointLight(0xaacbff,121,13);glint.position.set(-8.51,5.31,11.36);base.add(glint)
 let shafts=[]

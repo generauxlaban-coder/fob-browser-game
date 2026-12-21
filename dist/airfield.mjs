@@ -139,7 +139,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  // rebuilt clinic's check-in desk. She was an aircrew figure in a
  // flight suit until the December 21, 2026 rebuild (corrections 7).
  staff('civ',17.6,19.32,.12)
- Object.assign(crew.at(-1).o.userData,{role:'Reception',pose:'bench',dye:[.45,1.6,1.45]})
+ Object.assign(crew.at(-1).o.userData,{role:'Reception',pose:'bench',dye:[.45,1.6,1.45],skin:[.13,.11,.08],hair:[.58,.88,1.5],wear:['watch']})
  const dining=[crew[13].o,crew[14].o,crew[18].o]
  for(const [id,x,z,yaw] of [['aircrew',36.51,12.63,0],['pilot',43.53,12.63,0],['sand',43.04,18.384,0],['raven',44.04,20.136,pi],['jump',45.04,18.384,0],['aircrew',35.96,21.744,0],['sand',33.96,23.496,pi]]){
   staff(id,x,z,yaw)
@@ -160,8 +160,10 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  analyst('aircrew',-15.86,-4.04,1.76,'Intelligence','chart')
  analyst('civ',-16.57,-7.1,pi,'Linguist','bench')
  analyst('civ',24.16,14.02,pi,'Clinician','bench')
+ // Medical figures each get their own skin, hair and one worn item.
+ Object.assign(crew.at(-1).o.userData,{skin:[.5,.45,.36],hair:[1.35,2.06,3.5],wear:['glasses']})
  analyst('civ',23.67,17.88,1.58,'Triage','chart')
- crew.at(-1).o.userData.dye=[.45,1.6,1.45]
+ Object.assign(crew.at(-1).o.userData,{dye:[.45,1.6,1.45],skin:[1,1,1],hair:[.19,.18,.18],wear:['cap']})
  analyst('pilot',-9.02,-1.88,pi,'Signals','bench')
  crew[19].o.userData.pose='mechanic'
  analyst('civ',53.69,.61,pi,'Training','treadmill')

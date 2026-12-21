@@ -148,7 +148,8 @@ recolour('rubber',tone+15*pale-7*dark_+3.2*scuff+1.8*noise(3)-3.5*bevel)
 ROUGH=.8
 rough={
  'finishes':dict(cast=.24,rift=.34,ceramic=.62,whitetile=.62,rib=.30,rolled=.34,
-  rubber=.16,terrazzo=.42,largetile=.46,plaster=.20,oakveneer=.32),
+  rubber=.16,terrazzo=.42,largetile=.46,plaster=.20,oakveneer=.32,
+  clinictile=.46,curtainfabric=.14),
  'materials':dict(asphalt_03=.16,concrete_wall_007=.18,gravelly_sand=.10,
   corrugated_iron_02=.40,old_wood_floor=.34,green_metal_rust=.44,metal_plate=.44,
   denim_fabric=.12,grey_plaster=.22,painted_metal_shutter=.36,
