@@ -335,9 +335,16 @@ export function dressGenerated(site, P, api) {
   const out = horiz ? Math.sign(dr.z - centroid.z) || 1 : Math.sign(dr.x - centroid.x) || 1
   const s = hash(dr.x, dr.z) > .5 ? 1 : -1
   const f = dr.ext ? out : (hash(dr.x, dr.z, 2) > .5 ? 1 : -1)
-  const lx = horiz ? dr.x + s * (dr.w - .01) : dr.x + f * .145
-  const lz = horiz ? dr.z + f * .145 : dr.z + s * (dr.w - .01)
+  const lx = horiz ? dr.x + s * (dr.w + .03) : dr.x + f * .145
+  const lz = horiz ? dr.z + f * .145 : dr.z + s * (dr.w + .03)
   count(fbox(site, DOOR_LEAF(), lx, 1.04, lz, horiz ? dr.w - .03 : .045, 2.08, horiz ? .045 : dr.w - .03))
+  // Frame: dark-wood jambs and a lintel in the wall line, the trim
+  // vocabulary Cedar House uses. Jambs sit at the gap edges, so the
+  // opening itself stays exactly as wide as the plan cut it.
+  for (const e of [-1, 1])
+   apiC.box(DARKWOOD, horiz ? dr.x + e * (dr.w / 2 + .03) : dr.x, 1.05,
+    horiz ? dr.z : dr.z + e * (dr.w / 2 + .03), horiz ? .07 : .27, 2.1, horiz ? .27 : .07)
+  apiC.box(DARKWOOD, dr.x, 2.14, dr.z, horiz ? dr.w + .2 : .27, .09, horiz ? .27 : dr.w + .2)
   apiC.box(METAL, horiz ? lx + s * (dr.w / 2 - .13) : lx + f * .035, 1.02,
    horiz ? lz + f * .035 : lz + s * (dr.w / 2 - .13), .04, .13, .05)
   if (dr.ext && entryDoor && dr.x === entryDoor.x && dr.z === entryDoor.z && lights < 3) {
