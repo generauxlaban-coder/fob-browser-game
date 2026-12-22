@@ -15,7 +15,13 @@ import {nudge} from './placement.mjs'
 // on an engine floor-height system, as with every upper floor in the
 // game today. Staff are placed figures in medical dress: no flight
 // kits inside the hospital.
+// Placement audit for medical-test.mjs (plan section 12): semantic
+// entries (doors, desks, signs, beds, stair data) recorded as the
+// module builds, so the gate can check the plan's rules headlessly.
+export const medicalAudit=[]
 export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen}){
+ function note(kind,data){medicalAudit.push({kind,...data})}
+ const doorLeaves=[];let doorProgress=0,doorHold=0
  const wall=mat('painted_plaster_wall',0xf5f4eb),oak=mat('oak_veneer_01',0xe7bc87,.56)
  const accent=mat('@grey_plaster',0x287b7c),slabMat=mat('smooth_concrete_floor',0xd8d5c9,.8)
  const tile=mat('long_white_tiles',0xe5f6f2)
@@ -53,30 +59,64 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   B(dark,cx,y+.03,cz,.34,.05,.34)
  }
  function shell(){
-  // Ground floor: north wall, side walls with a high glass band, and a
-  // glazed south face either side of the entrance gap (x 18.9..21.1).
-  rb(wall,x,1.84,rear,w,3.68,.25)
-  for(const j of [-1,1]){
-   const u=x+j*w/2
-   rb(wall,u,1.2,z,.26,2.4,d)
-   glass(u,2.75,z,.02,.66,d)
-   B(steel,u,2.4,z,.33,.07,d)
-   B(wall,u,3.41,z,.26,.54,d)
-   for(let k=0;k<=6;k++)B(dark,u,2.74,rear+d*k/6,.14,.67,.056)
+  // Exterior shell per redesign plan section 3: every wall segment is
+  // built with rb() (mesh + barrier); glass sits only on lines a solid
+  // sibling already barriers; corners are solid piers, never glass.
+  // Corner piers, both floors, all four corners.
+  for(const px of [W+.35,E-.35])for(const pz of [rear+.35,face-.35]){
+   rb(wall,px,1.9,pz,.7,3.8,.7)
+   B(wall,px,FY+1.85,pz,.7,3.7,.7)
+   note('pier',{x:px,z:pz,floors:2})
   }
-  for(const j of [-1,1]){
-   const seg=(w/2-1.1)/2,mid=x+j*(1.1+seg/2)
-   rb(wall,mid,.39,face,seg,.78,.28)
-   B(steel,mid,.8,face,seg,.063,.38)
-   glass(mid,1.82,face,seg,2.02,.02)
-   for(let k=0;k<=4;k++)B(dark,x+j*(1.1+seg*k/4),1.81,face,.079,2.13,.14)
-   B(accent,mid,3.2,face,seg,.95,.29)
-   B(wall,x+j*1.4,1.84,face,.22,3.68,.4)
+  // North (z=11): solid bands with punched glass between piers at the
+  // room divisions, repeated upstairs.
+  rb(wall,x,.45,rear,18.6,.9,.25);rb(wall,x,3.25,rear,18.6,1.1,.25)
+  B(wall,x,FY+.45,rear,18.6,.9,.25);B(wall,x,FY+3.15,rear,18.6,1.1,.25)
+  for(const px of [16.7,21.45,26.05]){
+   rb(wall,px,1.8,rear,.6,1.8,.25);B(wall,px,FY+1.75,rear,.6,1.7,.25)
   }
-  B(accent,x,3.21,face,2.66,.96,.28)
-  // Medical cross on the accent band, east of the entrance sign.
-  B(white,27,3.21,face+.17,.2,.62,.05);B(white,27,3.21,face+.17,.62,.2,.05)
-  // Entrance canopy, posts and sign.
+  for(const [gx,gw] of [[13.55,5.7],[19.07,4.15],[23.75,4.0],[27.82,2.95]]){
+   glass(gx,1.8,rear,gw,1.8,.03);glass(gx,FY+1.75,rear,gw,1.7,.03)
+  }
+  note('wall',{line:'north',collider:true})
+  // West (x=10): solid to 2.5, clerestory glass, solid cap; upstairs
+  // the same rhythm shifted to FY.
+  rb(wall,W,1.25,z,.25,2.5,12.6)
+  glass(W,2.9,z,.03,.8,12.6);B(wall,W,3.55,z,.25,.5,12.6)
+  B(wall,W,FY+.4,z,.25,.8,12.6);glass(W,FY+1.7,z,.03,1.8,12.6);B(wall,W,FY+3.15,z,.25,1.1,12.6)
+  note('wall',{line:'west',collider:true})
+  // East (x=30): same rhythm, plus the stair slit window (glass
+  // z 20.5..23.5, y 1.0..6.8, mullions at thirds) on the core stretch.
+  rb(wall,E,1.25,16.1,.25,2.5,8.8);rb(wall,E,1.25,23.9,.25,2.5,.8)
+  glass(E,2.9,16.1,.03,.8,8.8);glass(E,2.9,23.9,.03,.8,.8)
+  B(wall,E,3.55,16.1,.25,.5,8.8);B(wall,E,3.55,23.9,.25,.5,.8)
+  rb(wall,E,.5,22,.25,1.0,3.0)
+  glass(E,3.9,22,.03,5.8,3.0)
+  B(wall,E,7.15,22,.25,.7,3.0)
+  B(steel,E,3.9,21.5,.3,5.8,.07);B(steel,E,3.9,22.5,.3,5.8,.07)
+  B(wall,E,FY+.4,16.1,.25,.8,8.8);B(wall,E,FY+.4,23.9,.25,.8,.8)
+  glass(E,FY+1.7,16.1,.03,1.8,8.8);glass(E,FY+1.7,23.9,.03,1.8,.8)
+  B(wall,E,FY+3.15,16.1,.25,1.1,8.8);B(wall,E,FY+3.15,23.9,.25,1.1,.8)
+  note('wall',{line:'east',collider:true})
+  // South (z=25): storefront glass either side of the entrance,
+  // solid bands below and above; the top band is the teal accent
+  // with the white cross at x 27.
+  rb(wall,14.8,.4,face,8.2,.8,.28);rb(wall,25.2,.4,face,8.2,.8,.28)
+  glass(14.8,1.95,face,8.2,2.3,.03);glass(25.2,1.95,face,8.2,2.3,.03)
+  for(const px of [12.85,14.9,16.95,23.15,25.2,27.25])B(dark,px,1.95,face,.08,2.3,.12)
+  rb(accent,x,3.45,face,18.6,.7,.28)
+  B(white,27,3.45,face+.16,.18,.6,.05);B(white,27,3.45,face+.16,.6,.18,.05)
+  // Upper south: gallery glass x 10.7..23 with mullions; solid over
+  // the east plate with two punched windows.
+  B(wall,16.85,FY+.4,face,12.3,.8,.28);glass(16.85,FY+1.8,face,12.3,2.0,.03)
+  for(const px of [12.64,14.61,16.58,18.55,20.52,22.49])B(dark,px,FY+1.8,face,.08,2.0,.12)
+  B(wall,16.85,FY+3.25,face,12.3,.9,.28)
+  B(wall,26.5,FY+.4,face,7,.8,.28);B(wall,26.5,FY+3.25,face,7,.9,.28)
+  B(wall,23.6,FY+1.8,face,1.2,2.0,.28);B(wall,26.6,FY+1.8,face,2.0,2.0,.28);B(wall,29.5,FY+1.8,face,1.0,2.0,.28)
+  glass(24.9,FY+1.8,face,1.4,2.0,.03);glass(28.3,FY+1.8,face,1.4,2.0,.03)
+  note('wall',{line:'south',collider:true})
+  buildEntrance()
+  // Entrance canopy, posts and sign (kept from the Shift 7 shell).
   B(accent,x,2.83,face+1.43,10,.17,2.86)
   B(hot,x,2.73,face+2.62,3.74,.04,.08)
   B(blue,x,3.29,face+2.77,5.04,.76,.16)
@@ -85,54 +125,73 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
    rb(wall,x+j*4.72,1.4,face+2.55,.31,2.8,.33)
    B(cool,x+j*4.72,1.85,face+2.73,.041,1.49,.035)
   }
-  // Upper floor slab: a north plate and an east plate, leaving a
-  // double-height atrium over reception and waiting (x 10..23,
-  // z 19.6..25). The gallery runs along the north plate's south edge.
-  B(slabMat,x,FY-.06,15.3,w,.12,8.6)
-  B(slabMat,26.5,FY-.06,22.3,7,.12,5.4)
-  B(steel,x-3.35,FY+.5,19.6,13.3,.07,.09)
-  glass(x-3.35,FY+.48,19.6,13.3,.92,.03)
+  // Upper slabs per plan section 8: north plate, gallery plate, and
+  // east plate pieces that leave the elevator shaft hole and the
+  // stair well open.
+  B(slabMat,x,FY-.06,13.2,w,.12,4.4)
+  B(slabMat,19.2,FY-.06,17.5,18.4,.12,4.2)
+  B(slabMat,26.5,FY-.06,20.02,7,.12,.85)
+  B(slabMat,23.875,FY-.06,22.65,1.75,.12,4.7)
+  B(slabMat,25.02,FY-.06,23.85,4.05,.12,2.3)
+  B(slabMat,26.9,FY-.06,21.5,.3,.12,2.4)
+  B(slabMat,28.375,FY-.06,24.8,3.25,.12,.4)
+  // Gallery railing along z 19.6, x 10..23, overlooking the atrium.
+  B(steel,16.5,FY+.5,19.6,13.3,.07,.09)
+  glass(16.5,FY+.48,19.6,13.3,.92,.03)
   for(let k=0;k<=6;k++)B(steel,10.4+k*2.1,FY+.45,19.6,.07,.9,.07)
-  // Upper walls. North: punched windows. South over the atrium: a
-  // continuous gallery window band; over the east plate, two windows.
-  B(wall,x,4.12,rear,w,.76,.25)
-  B(wall,x,6.72,rear,w,.84,.25)
-  for(let k=0;k<5;k++){
-   const wx=12.6+k*3.7
-   if(k<4)B(wall,wx+1.85,5.42,rear,.5,1.84,.25)
-   glass(wx,5.42,rear,3.2,1.84,.03)
-  }
-  for(const j of [-1,1]){
-   const u=x+j*w/2
-   B(wall,u,4.12,z,.26,.76,d);B(wall,u,6.72,z,.26,.84,d)
-   B(wall,u-.0,5.42,z-3.4,.26,1.84,3.4);B(wall,u,5.42,z+3.4,.26,1.84,3.4)
-   glass(u,5.42,z,.03,1.84,3.2)
-  }
-  B(wall,16.5,4.14,face,13,.8,.28)
-  B(wall,16.5,6.9,face,13,.5,.28)
-  glass(16.5,5.52,face,13,1.96,.03)
-  for(let k=0;k<=6;k++)B(dark,10.6+k*1.97,5.52,face,.08,2.76,.15)
-  B(wall,26.5,4.14,face,7,.8,.28)
-  B(wall,26.5,6.9,face,7,.5,.28)
-  B(wall,24.6,5.52,face,.5,1.96,.28);B(wall,28.4,5.52,face,.5,1.96,.28)
-  glass(23.95,5.52,face,2.2,1.96,.03);glass(29.05,5.52,face,2.2,1.96,.03)
-  B(accent,26.5,3.2,face,7,.95,.29)
-  // Glazed slit on the east face for the stair tower.
-  glass(E+.02,5.4,22.3,.03,3.1,1.1)
-  B(steel,E+.03,5.4,21.65,.04,3.2,.07);B(steel,E+.03,5.4,22.95,.04,3.2,.07)
-  // Roof slab, parapet cap and plant.
-  B(wall,x,7.26,z,w+.73,.25,d+.64)
-  B(dark,x,7.42,z,w+.76,.077,d+.67)
+  // Roof slab at FY+3.7, parapet cap and plant (section 3).
+  B(wall,x,7.56,z,w+.73,.12,d+.64)
+  B(dark,x,7.68,z,w+.76,.08,d+.67)
   for(const j of [-1,1]){
    const a=x+j*2.47
-   B(steel,a,7.95,rear+1.44,1.79,.71,1.68)
-   for(let i=0;i<6;i++)B(dark,a,7.69+i*.092,rear+.57,1.59,.044,.074)
-   B(steel,a,6.9,rear-.24,1.45,.94,.34)
+   B(steel,a,8.0,rear+1.44,1.79,.71,1.68)
+   for(let i=0;i<6;i++)B(dark,a,7.74+i*.092,rear+.57,1.59,.044,.074)
+   B(steel,a,7.0,rear-.24,1.45,.94,.34)
   }
-  // The upstairs room light: contained like the ground floor's (shift 6
-  // radii), fixture level only.
+  // The upstairs room light: contained like the ground floor's,
+  // fixture level only (plan section 11).
   const light=new T.PointLight(0xfff1dd,44,10.5,1.6)
   light.position.set(x,FY+2.6,z);base.add(light)
+ }
+ // D1: the automatic sliding entrance (plan sections 2, 5, 10),
+ // built locally on the entry.mjs pattern: framed glass leaves whose
+ // collision boxes move with them. The proximity test is world-space
+ // (entry.mjs's own is origin-local); the tick is driven from the
+ // interior update closure with the camera as the player proxy.
+ function buildEntrance(){
+  const leafGlass=pane.clone();leafGlass.side=T.DoubleSide
+  B(steel,x,2.52,face,2.6,.22,.34)
+  B(dark,x-.32,2.4,face+.12,.12,.05,.05);B(dark,x+.32,2.4,face+.12,.12,.05,.05)
+  for(const s of [-1,1]){
+   const g=new T.Group();base.add(g)
+   const cx=x+s*.55
+   const add=(m,px,py,pz,bw,bh,bd)=>{const o=B(m,px,py,pz,bw,bh,bd);o.castShadow=false;g.add(o);return o}
+   add(steel,cx-.52,1.19,face,.07,2.38,.09)
+   add(steel,cx+.52,1.19,face,.07,2.38,.09)
+   add(steel,cx,2.33,face,1.1,.1,.09)
+   add(steel,cx,.06,face,1.1,.12,.09)
+   add(steel,cx,1.19,face,1.1,.07,.09)
+   const panel=put(new T.PlaneGeometry(1.0,2.2),leafGlass,cx,1.19,face)
+   panel.castShadow=false;g.add(panel)
+   const box={x:cx,z:face,w:1.1,d:.14,automatic:true,o:base}
+   blocks.push(box)
+   doorLeaves.push({g,box,s,cx})
+  }
+  note('door',{id:'D1',x,z:face,w:2.2,automatic:true})
+ }
+ function tickDoors(dt,player,people){
+  if(!doorLeaves.length||!dt)return
+  const near=p=>p&&Math.abs(p.x-x)<2.3&&Math.abs(p.z-face)<3.0
+  const present=near(player)||people.some(near)
+  doorHold=present?1.25:Math.max(0,doorHold-dt)
+  const old=doorProgress
+  doorProgress=doorHold?Math.min(1,doorProgress+dt/.68):Math.max(0,doorProgress-dt/.98)
+  if(doorProgress===old)return
+  const open=doorProgress*doorProgress*(3-2*doorProgress)*1.08
+  for(const leaf of doorLeaves){
+   leaf.g.position.x=leaf.s*open
+   leaf.box.x=leaf.cx+leaf.s*open
+  }
  }
  function interior(room){
   const floor=mat('terrazzo_tiles',0xe1efea)
@@ -388,9 +447,11 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   B(scuff,11.35,.95,15.32,2.2,.5,.02)
   for(const bx of [12.3,15.1])B(scuff,bx,.95,11.16,1.5,.5,.02)
   B(dark,19.35,.45,24.9,.5,.9,.03);B(dark,20.65,.45,24.9,.5,.9,.03)
-  let shown=''
-  return t=>{
+  let shown='',lastT=null
+  return (t,cam)=>{
    if(!room.visible)return
+   const dt=lastT==null?0:Math.min(.05,Math.max(0,t-lastT));lastT=t
+   tickDoors(dt,cam?.position,staff.map(o=>o.position))
    const state=recovery(s),lines=['MEDICAL STATUS']
    if(state.patients.length)state.patients.forEach((p,i)=>lines.push(`${['BED 1','BED 2'][i]}  ${p.name.toUpperCase()}  ${state.percent}%`))
    else lines.push('RECOVERY CLEAR','NO INJURIES ON THE BOARD')
