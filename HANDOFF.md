@@ -654,3 +654,30 @@ changed file), per the shift 8 deploy rule.
   for 216bfa9 failed once and was recovered with an empty redeploy
   commit (964afd1); final HEAD verified deployed. Visual verdict
   is the owner's iPhone check, listed in the shift 10 log.
+
+## Medical redesign (plan Revision 1) — reported ready, awaiting device check
+
+- Branch `bob/overnight-medical` (not merged, not pushed): Medical
+  rebuilt to the redesign plan end to end. Shell per the section 3
+  wall schedule with corner piers, clerestory rhythm, stair slit
+  and storefront; D1 automatic sliding entrance with moving
+  colliders. Ground floor: reception (1.05 top, 0.90 lowered wing,
+  double-sided CHECK IN on the gallery slab edge, status board at
+  (18.3, 2.0, 19.64) clear of D6), waiting, nurses' station, two
+  triage bays head-to-east-wall, Recovery with its D11 door through
+  Treatment (was a solid wall), treatment, consult, pharmacy hatch,
+  WC with a real 512px Reflector, staff break room unsealed.
+  Core: D7 double door, 22-riser dog-leg stair with per-tread
+  colliders, elevator shaft with closed doors both floors. Upper:
+  Ward 2 (4 beds), cardiology, neurology, radiology with lightbox,
+  upper WC (second and last Reflector), laboratory. New hospital
+  bed builder throughout; twelve staff figures with individual
+  skin tones; no flight kits inside the hospital.
+- New gate: `node medical-test.mjs` runs the builder headlessly
+  and audits door gaps, clear zones, desk and stair rules. It
+  caught and fixed a pharmacy band blocking the D4 doorway.
+- All node suites pass after every commit; verify.py still stops
+  at the pre-existing HANDOFF.md manifest mismatch. Upper floor
+  remains built-not-walkable (no floor-height engine). Visual
+  verdict is the owner's iPhone check; the device-only list is in
+  the shift log at ~/workspace/proactivity/blackline-overnight-medical-log.md.
