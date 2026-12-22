@@ -188,8 +188,8 @@ function adapt(dt){
  else if(avgFps>=(s.quality?30:59))scaleLimit=Math.min(1,scaleLimit+.05)
  if(prev!==scaleLimit)renderScale()
 }
-function resize(){r.setSize(innerWidth,innerHeight,false);scaleLimit=1;renderScale();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();$('map').width=innerWidth*2;$('map').height=innerHeight*2}
-onresize=resize;resize()
+function resize(){let vw=$('view').clientWidth||innerWidth,vh=$('view').clientHeight||innerHeight;r.setSize(vw,vh,false);scaleLimit=1;renderScale();cam.aspect=vw/vh;cam.updateProjectionMatrix();$('map').width=innerWidth*2;$('map').height=innerHeight*2}
+onresize=resize;if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize()
 $('view').addEventListener('webglcontextlost',()=>{sync=null;toast('Graphics paused · waiting for recovery')})
 $('view').addEventListener('webglcontextrestored',()=>{resize();r.shadowMap.needsUpdate=true})
 
