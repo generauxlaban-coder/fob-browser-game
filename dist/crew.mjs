@@ -1,5 +1,5 @@
 import {footwear} from './footwear.mjs'
-import {plant} from './footing.mjs'
+import {plant,stanceHalfWidth} from './footing.mjs'
 import {placed,retryLoad} from './loading.mjs'
 import {gait,cycleLength,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
@@ -260,6 +260,9 @@ export function member(parent,id,x,z,yaw=0,look){
     if(walking&&!treadmill)plant(side,foot,person,hip,body.skin.scale.y,cycle)
     else side.anchor=null
     bend(side,foot,legs.drop,body.skin.scale.y,stride)
+    // A recovering foot tracks in toward the hip line instead of swinging
+    // at full sculpt width (see footing.stanceHalfWidth).
+    if(foot.lift>0)leg.position.x-=dir*(Math.abs(side.boot.origin.x)-stanceHalfWidth)*stride*.85
    }
    else{
     side.anchor=null

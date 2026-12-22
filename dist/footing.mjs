@@ -1,8 +1,13 @@
 // Keep a planted boot in world space through a turn, including hip sway.
 // The swing foot follows its own recovery arc, not the old contact point.
+// Plant under the hip line, not at the sculpt's ankle width: the bind pose
+// stands with ankles at ±0.17 while the hip joints sit at ±0.118, so a foot
+// anchored at boot.origin.x lands outside the body's centre and the legs
+// read as splayed. The gait stance line is ±0.132.
+export const stanceHalfWidth=.132
 export function plant(side,foot,o,hip,scale,phase){
  const yaw=o.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw)
- const x=(side.boot.origin.x+hip.position.x)*scale,z=foot.forward
+ const x=(Math.sign(side.boot.origin.x)*stanceHalfWidth+hip.position.x)*scale,z=foot.forward
  if(foot.lift>0){side.anchor=null;return}
  const p=o.position
  if(!side.anchor||side.phase>phase){
