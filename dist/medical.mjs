@@ -15,7 +15,7 @@ import {nudge} from './placement.mjs'
 // on an engine floor-height system, as with every upper floor in the
 // game today. Staff are placed figures in medical dress: no flight
 // kits inside the hospital.
-export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen}){
+export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen}){
  const wall=mat('painted_plaster_wall',0xf5f4eb),oak=mat('oak_veneer_01',0xe7bc87,.56)
  const accent=mat('@grey_plaster',0x287b7c),slabMat=mat('smooth_concrete_floor',0xd8d5c9,.8)
  const tile=mat('long_white_tiles',0xe5f6f2)
