@@ -131,25 +131,25 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   const texture=new T.CanvasTexture(chart())
   texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
   const display=new T.MeshBasicMaterial({map:texture})
-  table(-16.5,-2.9,2.95,1.84,dark,.92)
-  put(new T.PlaneGeometry(2.78,1.67),display,-16.5,.963,-2.9).rotation.x=-Math.PI/2
-  for(const j of [-1,1])B(steel,-16.5,.963,-2.9+j*.9,2.95,.033,.05)
+  table(-16.1,-2.9,2.95,1.84,dark,.92)
+  put(new T.PlaneGeometry(2.78,1.67),display,-16.1,.963,-2.9).rotation.x=-Math.PI/2
+  for(const j of [-1,1])B(steel,-16.1,.963,-2.9+j*.9,2.95,.033,.05)
   fixture(room,'clipboard',-15.6,.97,-3.3,.24,.2)
-  fixture(room,'plastic_thermos',-17.9,.97,-2.2,.085)
-  worker('sand',-16.5,-1.5,0,{plain:true,pose:'chart'})
+  fixture(room,'plastic_thermos',-17.3,.97,-2.2,.085)
+  worker('sand',-16.1,-1.5,Math.PI,{plain:true,pose:'chart'})
   // Analyst desks on the open floor: screens, paper, stationery.
   table(-12.6,-0.9,3.2,1.02,oak)
   screen(-13.2,-1.05,1.26);screen(-11.9,-1.05,.91)
   seat(-13.1,0.02);seat(-11.8,0.02)
   for(let j=0;j<5;j++)B(white,-11.35,.847+.006*j,-0.68,.3,.005,.24).rotation.y=.13*j
   fixture(room,'stationery_supplies',-13.85,.831,-0.82,.26)
-  worker('civ',-13.1,0.02,0,{pose:'bench'})
+  worker('civ',-13.1,0.02,Math.PI,{pose:'bench'})
   // Watch lead desk, east of the desks under the upper plate.
   table(-8.6,-3.3,2.2,.95,oak)
   screen(-8.75,-3.45,1.04)
   seat(-8.55,-2.42)
   fixture(room,'clipboard',-9.35,.83,-3.18,.4,.3)
-  worker('sand',-8.55,-2.42,0,{plain:true,pose:'bench'})
+  worker('sand',-8.55,-2.42,Math.PI,{plain:true,pose:'bench'})
   // Server / comms room, east against the rear wall: enclosed,
   // glazed front with an open return at its east end, three racks.
   rb(wall,-10.6,1.77,-7.9,.14,3.54,4.6)
@@ -167,7 +167,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
     B(k%5?cool:hot,a+.23,.22+k*.142,-8.98,.043,.027,.036)
    }
   }
-  worker('sand',-8.6,-8.3,0,{plain:true,pose:'chart'})
+  worker('sand',-8.6,-8.3,Math.PI,{plain:true,pose:'chart'})
   // Evidence room, north-west: the existing investigation board on
   // its rear wall, a cabinet and a working table inside. The board
   // content is unchanged; only the wall moved with the building.
@@ -189,7 +189,7 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   for(const a of [-19.62,-17.78])B(steel,a,1.8,-1.42,.055,3.53,.06)
   B(blue,-18.7,1.56,-1.42,1.9,.36,.05)
   mark('LINGUIST',-18.7,1.56,-1.385,1.15,.147)
-  worker('civ',-18.65,-1.82,0,{pose:'bench'})
+  worker('civ',-18.65,-1.82,Math.PI,{pose:'bench'})
   // WC, south-east corner: stall, sink, mirror, tile underfoot.
   rb(wall,-8.2,1.77,-0.2,.14,3.54,.6)
   rb(wall,-8.2,1.77,1.15,.14,3.54,.5)
@@ -233,9 +233,9 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   }
   for(const cx of [-20.3,-16.9,-13.5,-10.1]){
    deskUp(cx,-9.25)
-   chair(cx,-8.4,Math.PI,FY,false)
+   chair(cx,-8.4,0,FY,false)
   }
-  workerUp('civ',-13.5,-8.4,0,{pose:'bench'})
+  workerUp('civ',-13.5,-8.4,Math.PI,{pose:'bench'})
   workerUp('sand',-16.9,-6.35,Math.PI,{plain:true,pose:'chart'})
   // Watch office, glazed, at the north end of the east plate.
   barrier(-8.9,-3.4,4.6,.1)
@@ -243,8 +243,8 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   for(const px of [-11.15,-6.65])B(dark,px,FY+1.8,-3.4,.085,3.59,.085)
   mark('WATCH OFFICER',-8.9,FY+2.62,-3.31,2.2,.26,'#183639','#fbfaf3')
   deskUp(-9.0,-4.7)
-  chair(-9.0,-3.95,Math.PI,FY,false)
-  workerUp('sand',-9.0,-3.95,0,{plain:true,pose:'bench'})
+  chair(-9.0,-3.95,0,FY,false)
+  workerUp('sand',-9.0,-3.95,Math.PI,{plain:true,pose:'bench'})
   // Meeting corner at the south end of the east plate.
   B(oak,-8.9,FY+.74,-0.2,2.6,.06,1.2)
   for(const j of [-1,1])for(const k of [-1,1])B(dark,-8.9+j*1.1,FY+.37,-0.2+k*.45,.08,.74,.08)

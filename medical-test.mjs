@@ -38,7 +38,7 @@ const helpers = {
 }
 const { shell, interior } = medical(helpers)
 shell()
-interior(root)
+const update = interior(root)
 
 let failed = 0
 const check = (ok, msg) => { if (!ok) { failed++; console.error('FAIL:', msg) } }
@@ -122,5 +122,75 @@ check(audit('pier').reduce((s, p) => s + (p.floors || 1), 0) >= 8, 'corner piers
 const wallLines = audit('wall')
 check(wallLines.length >= 4 && wallLines.every(wl => wl.collider), 'a perimeter wall line has no collider')
 
+// 11. D1 entrance lane (walk defect, Dec 22 2026: floating slats
+// blocked the entry on device). Static: nothing but the two
+// automatic door blocks may cross the lane through the face plane,
+// and no barrier or structural wall box may cross it at body height.
+const lane = { x0: 19.1, x1: 20.9, z0: 24.3, z1: 25.7 }
+check(!barriers.some(b => overlap(rect(b), lane)), 'a barrier crosses the D1 entrance lane')
+const laneBlocks = blocks.filter(b => overlap(rect(b), lane))
+check(laneBlocks.length === 2 && laneBlocks.every(b => b.automatic), 'a non-automatic block crosses the D1 entrance lane')
+const laneWall = [...boxes, ...rbs].find(b => b.n === 'painted_plaster_wall' && b.y - b.h / 2 < 2.0 && b.y + b.h / 2 > .1 && overlap(rect(b), lane))
+check(!laneWall, `a wall box crosses the D1 entrance lane at ${laneWall ? `${laneWall.x},${laneWall.z}` : ''}`)
+// Dynamic: drive the real interior update closure with a camera
+// approaching at sprint speed on a coarse 0.5 s tick cadence (the
+// GPU-fence stall case from game.mjs canDraw). The player is
+// clamped at the leaf plane while the lane is shut, exactly as the
+// colliders clamp him in game. He must be inside within 1.6 s of
+// wall-clock; the old fixed-step tick needed ~2.5 s at this cadence.
+{
+  const cam = { position: new THREE.Vector3(20, 1.7, 29.5) }
+  const laneClear = () => blocks.every(b => !overlap(rect(b), { x0: 19.72, x1: 20.28, z0: 24.6, z1: 25.4 }))
+  let t = 0, insideAt = null
+  update(0, cam)
+  for (let step = 1; step <= 12 && insideAt === null; step++) {
+    t = step * 500
+    update(t, cam)
+    cam.position.z -= Math.min(5.4 * .5, cam.position.z - (laneClear() ? 24.2 : 25.42))
+    if (cam.position.z < 24.4) insideAt = t / 1000
+  }
+  check(insideAt !== null && insideAt <= 1.6, `D1 did not admit a sprinting player on a stalled tick cadence (inside at ${insideAt} s)`)
+  check(laneClear(), 'D1 leaves did not clear the lane once open')
+}
+
+// 12. Wall continuity (walk defect, Dec 22 2026: interior walls did
+// not connect). Interior wall segments systematically stopped
+// ~0.175 short of the shell faces and left slits at partition
+// T-joins. Probe each wall line at 5 cm steps: every probe outside
+// a designed door opening must land inside a wall box whose height
+// band contains the probe height.
+{
+  const wallRects = [...boxes, ...rbs].filter(b => b.n === 'painted_plaster_wall')
+  const covered = (x, z, y) => wallRects.some(b => b.y - b.h / 2 < y && b.y + b.h / 2 > y &&
+    x > b.x - b.w / 2 - .01 && x < b.x + b.w / 2 + .01 && z > b.z - b.d / 2 - .01 && z < b.z + b.d / 2 + .01)
+  const inOpen = (v, opens) => opens.some(([a, b]) => v > a && v < b)
+  const lineX = (z, y, from, to, opens, label) => {
+    for (let x = from; x <= to; x += .05) {
+      if (inOpen(x, opens)) continue
+      check(covered(x, z, y), `${label}: gap at x ${x.toFixed(2)}`)
+    }
+  }
+  const lineZ = (x, y, from, to, opens, label) => {
+    for (let z = from; z <= to; z += .05) {
+      if (inOpen(z, opens)) continue
+      check(covered(x, z, y), `${label}: gap at z ${z.toFixed(2)}`)
+    }
+  }
+  // Ground lines (probe height 1.77, mid wall).
+  lineX(15.4, 1.77, 10.2, 29.8, [[17.7, 18.7], [24.1, 25.1], [26.17, 28.47], [28.45, 29.35]], 'ground z=15.4 wall')
+  lineX(15.5, 1.77, 10.2, 16.85, [], 'ground z=15.5 wall')
+  lineX(19.6, 1.77, 10.2, 16.85, [[10.85, 11.75], [15.45, 16.35]], 'ground z=19.6 wall')
+  lineZ(16.75, 1.77, 11.2, 15.35, [[13.9, 14.9]], 'ground x=16.75 partition (D11)')
+  lineZ(21.45, 1.77, 11.2, 15.35, [], 'ground x=21.45 partition')
+  lineZ(26.05, 1.77, 11.2, 15.35, [], 'ground x=26.05 partition')
+  // Upper lines (probe height FY+1.77 = 5.57).
+  lineX(15.4, 5.57, 10.2, 29.8, [[17.3, 18.3], [19.5, 20.48], [23.93, 24.93], [27.48, 28.5]], 'upper z=15.4 wall')
+  lineZ(18.75, 5.57, 11.2, 15.35, [], 'upper x=18.75 partition')
+  lineZ(22.55, 5.57, 11.2, 15.35, [], 'upper x=22.55 partition')
+  lineZ(26.15, 5.57, 11.2, 15.35, [], 'upper x=26.15 partition')
+  lineX(15.5, 5.57, 10.2, 13.25, [], 'upper z=15.5 wall')
+  lineX(18.3, 5.57, 10.2, 13.25, [[11.3, 12.2]], 'upper z=18.3 wall')
+}
+
 if (failed) { console.error(`medical-test: ${failed} check(s) failed`); process.exit(1) }
-console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors')
+console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors, D1 lane proven passable on a stalled tick, wall lines continuous')
