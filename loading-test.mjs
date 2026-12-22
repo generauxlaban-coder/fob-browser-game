@@ -40,3 +40,31 @@ manager.itemError('wall')
 manager.itemEnd('wall')
 await assert.rejects(failure.loaded(),/Asset failed: wall/)
 console.log('Failed placements and textures kept the gate closed')
+
+// Boot overlay geometry (device defect, Dec 22 2026: the boot screen
+// and game frame sat low on iPhone Safari, bottom cut off). The
+// full-screen fixed layers were anchored with inset:0 and sized with
+// height:100%/100dvh, which resolve against the LAYOUT viewport;
+// iOS Safari's layout viewport is taller than and offset from the
+// visible screen under browser chrome, so grid-centered boot content
+// landed below the visible center. The canvas already sized from
+// window.visualViewport (game.mjs resize); the DOM layers must take
+// the same box: index.html publishes --vvl/--vvt/--vvw/--vvh from
+// visualViewport (offsets included) and every full-screen layer
+// anchors and sizes from those variables, with 100dvh as the
+// no-visualViewport fallback.
+const {readFileSync}=await import('node:fs')
+const html=readFileSync(new URL('./dist/index.html',import.meta.url),'utf8')
+const opsCss=readFileSync(new URL('./dist/ops.css',import.meta.url),'utf8')
+assert.match(html,/visualViewport[\s\S]*?--vvt/,'index.html must publish visualViewport geometry as CSS variables')
+const layerRule=html.match(/#view,#map,#shade,#turn\{[^}]*\}/)[0]
+assert.match(layerRule,/top:var\(--vvt/,'fixed frame layers must anchor to the visual viewport top')
+assert.match(layerRule,/height:var\(--vvh/,'fixed frame layers must take the visual viewport height')
+assert.doesNotMatch(layerRule,/inset:0/,'fixed frame layers must not anchor to the layout viewport')
+const panelRule=html.match(/#panel\{[^}]*\}/)[0]
+assert.match(panelRule,/height:var\(--vvh/,'#panel must take the visual viewport height')
+const bootRule=opsCss.match(/#boot\{[^}]*\}/)[0]
+assert.match(bootRule,/top:var\(--vvt/,'#boot must anchor to the visual viewport top')
+assert.match(bootRule,/height:var\(--vvh/,'#boot must take the visual viewport height')
+assert.doesNotMatch(bootRule,/inset:0/,'#boot must not anchor to the layout viewport')
+console.log('Boot and frame layers track the visual viewport')

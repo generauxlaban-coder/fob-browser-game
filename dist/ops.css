@@ -30,7 +30,7 @@ article{background:linear-gradient(102deg,#0b141cef,#1c2834f2);border:1px solid 
 h2{text-transform:uppercase;font-style:italic}
 #clean{position:fixed;right:max(18px,env(safe-area-inset-right));top:14px;opacity:.52;display:none}
 body.clean #hud{visibility:hidden}body.clean #clean{display:block}
-#boot{position:fixed;inset:0;height:100%;height:100dvh;background:radial-gradient(ellipse at 50% 120%,#263439,#070d12 75%);display:grid;place-content:center;z-index:4;text-align:center;pointer-events:none;transition:opacity .7s}
+#boot{position:fixed;left:var(--vvl,0);top:var(--vvt,0);width:var(--vvw,100%);height:var(--vvh,100dvh);background:radial-gradient(ellipse at 50% 120%,#263439,#070d12 75%);display:grid;place-content:center;z-index:4;text-align:center;pointer-events:none;transition:opacity .7s}
 #boot b{font:1000 italic 5vw Arial;letter-spacing:.14em;padding:18px 0}
 #boot span{font:bold 11px monospace;color:#ffd38b;letter-spacing:4px}
 #boot progress{height:3px;width:100%;accent-color:#f2cb89;border:0}
