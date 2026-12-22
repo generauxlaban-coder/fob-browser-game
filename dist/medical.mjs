@@ -276,7 +276,7 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   leaf(23.6,15.3,1.0)
   note('door',{id:'D3',x:24.6,z:15.4,w:1.0})
   rb(wall,26.05,1.77,13.35,.14,3.54,4.1)
-  rb(wall,27.98,.5,15.4,3.55,1.0,.15)
+  rb(wall,27.32,.5,15.4,2.25,1.0,.15);rb(wall,29.55,.5,15.4,.4,1.0,.15)
   B(wall,27.32,2.82,15.4,2.3,1.44,.15);B(wall,29.55,2.27,15.4,.4,2.54,.15)
   leaf(28.9,15.55,.9)
   note('door',{id:'D4',x:28.9,z:15.4,w:.9})
