@@ -43,14 +43,50 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   let [bx,bz]=at(0,.21);B(blue,bx,y+.753,bz,.46,.54,.058).rotation.y=yaw
   for(const i of [-1,1])for(const j of [-1,1]){const [lx,lz]=at(i*.18,j*.172);B(dark,lx,y+.208,lz,.04,.42,.04)}
  }
- // A dressed hospital bed: frame, mattress, blanket, pillow, side rail.
- function bed(cx,cz,y=0){
-  for(const j of [-1,1])for(const k of [-1,1])B(steel,cx+.51*j,y+.41,cz+.96*k,.07,.67,.07)
-  B(steel,cx,y+.66,cz,1.16,.13,2.36)
-  B(linen,cx,y+.81,cz,1.11,.19,2.27,.049)
-  B(accent,cx,y+.925,cz+.35,1.13,.105,1.57,.039)
-  B(white,cx,y+.97,cz-.79,.87,.19,.44,.06)
-  B(steel,cx+.62,y+1.35,cz,.05,1.5,.05)
+ // The hospital bed (plan section 6): one builder for the live
+ // recovery pair, treatment, the triage stretchers and the ward.
+ // Dimensions from plan section 1: frame 1.02 x 2.2, mattress
+ // 0.91 x 2.03 x 0.15 with its top at ~0.72, casters, head/foot
+ // boards, a hinged backrest and half-length rails. Local frame:
+ // head at -z, length along z; yaw rotates the whole bed.
+ function bed(cx,cz,{y=0,raise=0,stretcher=false,rails='half',yaw=0}={}){
+  const c=Math.cos(yaw),sn=Math.sin(yaw)
+  const at=(lx,lz)=>[cx+lx*c+lz*sn,cz-lx*sn+lz*c]
+  const bx=(m,lx,ly,lz,w,h,d,bevel=0)=>{const [px,pz]=at(lx,lz);const o=B(m,px,y+ly,pz,w,h,d,bevel);o.rotation.y=yaw;return o}
+  const fabric=mat('curtain_fabric',0xe9ede8),blanketM=mat('curtain_fabric',0x3d8a84)
+  for(const j of [-1,1])for(const k of [-1,1]){
+   const [px,pz]=at(.42*j,.95*k)
+   const wheel=put(new T.CylinderGeometry(.0625,.0625,.05,12),dark,px,y+.0625,pz)
+   wheel.rotation.set(0,yaw,Math.PI/2)
+  }
+  bx(steel,0,.26,0,.7,.2,1.6)
+  bx(steel,0,.42,-.6,.5,.28,.5);bx(steel,0,.42,.6,.5,.28,.5)
+  bx(steel,0,.53,0,1.02,.09,2.2)
+  if(!stretcher){
+   bx(white,0,.74,-1.14,1.02,.52,.06);bx(accent,0,.76,-1.18,.7,.3,.03)
+   bx(white,0,.68,1.14,1.02,.38,.06);bx(accent,0,.69,1.18,.7,.2,.03)
+  }
+  bx(fabric,0,.65,.40,.91,.15,1.23)
+  const hingeZ=-.215
+  const restGeo=new T.BoxGeometry(.91,.15,.8);restGeo.translate(0,0,-.4)
+  const [hx,hz]=at(0,hingeZ)
+  const rest=put(restGeo,fabric,hx,y+.65,hz)
+  rest.rotation.order='YXZ';rest.rotation.y=yaw;rest.rotation.x=raise
+  bx(blanketM,0,.745,.42,.93,.05,1.16)
+  bx(blanketM,0,.76,-.14,.93,.07,.1)
+  const [ppx,ppz]=at(0,hingeZ-Math.cos(raise)*.55)
+  const pillow=put(new T.BoxGeometry(.6,.12,.4),white,ppx,y+.65+Math.sin(raise)*.55+.09,ppz)
+  pillow.rotation.order='YXZ';pillow.rotation.y=yaw;pillow.rotation.x=raise
+  if(rails!=='none')for(const j of [-1,1]){
+   bx(steel,.53*j,rails==='down'?.62:.9,-.5,.04,.05,.8)
+   if(rails!=='down'){
+    bx(steel,.53*j,.77,-.5,.04,.05,.8)
+    bx(steel,.53*j,.72,-.85,.04,.36,.04);bx(steel,.53*j,.72,-.15,.04,.36,.04)
+   }
+  }
+  const [sx,sz]=at(-.45,-1.0)
+  put(new T.CylinderGeometry(.03,.03,.18,8),steel,sx,y+.62,sz)
+  note('bed',{x:cx,z:cz,y,raise,stretcher})
  }
  function ivStand(cx,cz,y=0){
   rod(steel,[cx,y,cz],[cx,y+1.85,cz],.021)
