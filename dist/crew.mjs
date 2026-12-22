@@ -1,7 +1,7 @@
 import {footwear} from './footwear.mjs'
-import {plant} from './footing.mjs'
+import {plant,stanceHalfWidth} from './footing.mjs'
 import {placed,retryLoad} from './loading.mjs'
-import {gait,cycleLength,bend} from './gait.mjs'
+import {gaitPace,cycleLengthAt,bend} from './gait.mjs'
 import {uniform,dress} from './outfit.mjs'
 import * as T from './three.module.min.js'
 import {GLTFLoader} from './gltf.js'
@@ -174,7 +174,7 @@ export function member(parent,id,x,z,yaw=0,look){
  const person=new T.Group();person.position.set(x,0,z);person.rotation.y=yaw;parent.add(person)
  person.userData.human=true
  const officer=id==='generaux',seed=order++*2.399
- let prevYaw=yaw,body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0
+ let prevYaw=yaw,body=null,disposed=false,prevX=x,prevZ=z,step=seed,stride=0,pace=0
  const feet=contact(person,0,.015,.97,.76,.73,officer?.023:.014)
  feet.material.visible=false
  placed(asset(id).then(src=>{
@@ -193,7 +193,7 @@ export function member(parent,id,x,z,yaw=0,look){
   if(!body)return
   const dx=person.position.x-prevX,dz=person.position.z-prevZ,length=Math.hypot(dx,dz)
   prevX=person.position.x;prevZ=person.position.z
-  const treadmill=person.userData.pose==='treadmill',jog=treadmill||person.userData.jog
+  const treadmill=person.userData.pose==='treadmill'
   const turn=Math.abs(person.rotation.y-prevYaw)
   prevYaw=person.rotation.y
   const travel=length<1.2?length:0
@@ -201,18 +201,25 @@ export function member(parent,id,x,z,yaw=0,look){
   const walking=travel>.0001||pivot
   const {spine,neck,hip,sides}=body,phase=t*.001+seed
   if(treadmill){
-   step=phase*8.9;stride=1
+   step=phase*8.9;stride=1;pace=2.95
   }else if(dt>0){
-   stride=walking?1:Math.max(0,stride-dt*6)
-   if(walking)step+=(pivot?turn*.47:travel)*2*Math.PI/cycleLength(jog)
+   // Blend the gait envelope both ways (it snapped on in one frame) and
+   // track a smoothed pace. The pose is interpolated across the gait
+   // ladder at this pace, so speeding up or slowing down crossfades
+   // between layers instead of switching cycles at a threshold.
+   const target=walking?1:0,rate=target>stride?3.2:5
+   stride=Math.abs(target-stride)<=rate*dt?target:stride+Math.sign(target-stride)*rate*dt
+   pace+=((pivot?.9:Math.min(travel/dt,7))-pace)*(1-Math.exp(-dt*6))
+   if(walking)step+=(pivot?turn*.47:travel)*2*Math.PI/cycleLengthAt(pace)
   }
   const cycle=step/(2*Math.PI)%1
-  const legs=stride?gait(cycle,jog,heights[id]):null
+  const legs=stride>.003?gaitPace(cycle,pace,heights[id]):null
   if(pivot&&legs){
    for(const foot of legs.feet){foot.forward*=.13;foot.lift*=.75}
    legs.drop=.018
   }
-  const swingPhase=Math.cos(step-(jog?-.42:.12))
+  const pose=legs?legs.pose:null
+  const swingPhase=Math.cos(step-(pose?pose.lag:.12))
   const {partner,speaking}=person.userData
   const look=partner?.position||cam.position
   const angle=Math.atan2(look.x-person.position.x,look.z-person.position.z)-person.rotation.y
@@ -222,7 +229,7 @@ export function member(parent,id,x,z,yaw=0,look){
   neck.rotation.x=(watch?clamp((heights[id]-.185-cam.position.y)*.48,-.18,.24):.032)+.023*sin(phase*1.67)
   neck.rotation.z=.023*cos(phase*.813)
   spine.rotation.y=.037*sin(phase*.76)+.12*stride*swingPhase+(watch?clamp(bearing,-.85,.85)*.14:0)
-  spine.rotation.x=.022*sin(seed)+.016*sin(phase*2.11)+.066*stride
+  spine.rotation.x=.022*sin(seed)+.016*sin(phase*2.11)+(pose?pose.lean:.066)*stride
   spine.scale.y=1+.008*sin(phase*2.14)
   hip.position.y=legs?-legs.drop*stride/body.skin.scale.y:0
   hip.rotation.z=.012*sin(phase*1.02)*(1-stride)
@@ -260,6 +267,9 @@ export function member(parent,id,x,z,yaw=0,look){
     if(walking&&!treadmill)plant(side,foot,person,hip,body.skin.scale.y,cycle)
     else side.anchor=null
     bend(side,foot,legs.drop,body.skin.scale.y,stride)
+    // A recovering foot tracks in toward the hip line instead of swinging
+    // at full sculpt width (see footing.stanceHalfWidth).
+    if(foot.lift>0)leg.position.x-=dir*(Math.abs(side.boot.origin.x)-stanceHalfWidth)*stride*.85
    }
    else{
     side.anchor=null
@@ -267,13 +277,8 @@ export function member(parent,id,x,z,yaw=0,look){
     knee.rotation.x=.025;boot.rotation.x=-.025
    }
    arm.rotation.z=-dir*(id==='jump'?.195:.145)+.021*sin(phase*1.3)
-   arm.rotation.x=.102+.367*swing+.043*dir*cos(phase*.75)
-   elbow.rotation.x=-.29-.18*stride-.079*sin(phase*.94+dir)
-   if(jog){
-    spine.rotation.x=.17
-    arm.rotation.x=.38+.48*swing
-    elbow.rotation.x=-1.23
-   }
+   arm.rotation.x=(pose?pose.armBase:.102)+(pose?pose.armSwing:.367)*swing+.043*dir*cos(phase*.75)
+   elbow.rotation.x=(pose?pose.elbowBase:-.29)+(pose?pose.elbowStride:-.18)*stride-.079*sin(phase*.94+dir)
    if(task==='chart'){
     arm.rotation.x=dir===1?-.75+.12*sin(phase):.12
     elbow.rotation.x=dir===1?-.6+.09*cos(phase):-.25
