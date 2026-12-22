@@ -6,10 +6,10 @@ const {PI,sin,cos}=Math,batches={}
 function finish(name,rough,metal){
  return batches[name]={rough,metal,positions:[],normals:[],colors:[],ids:[]}
 }
-const enamel=finish('Marine blue',.255,.59),trim=finish('Polymer',.78,.02),
+const enamel=finish('Marine blue',.21,.68),trim=finish('Polymer',.78,.02),
  glass=finish('Solar glass',.14,.38),alloy=finish('Satin aluminium',.188,.88),
  tire=finish('Rubber',.92,0)
-const blue=[enamel,0x064359],lip=[enamel,0x13607a],black=[trim,0x191e23],
+const blue=[enamel,0x07455e],lip=[enamel,0x13607a],black=[trim,0x191e23],
  grey=[trim,0x333941],dark=[trim,0x090d11],rubber=[tire,0x202328],
  rim=[alloy,0xdce1e6],brushed=[alloy,0x59626c],pane=[glass,0x132233],
  red=[glass,0xc61c27],white=[glass,0xe5eff7],amber=[glass,0xef8d17]

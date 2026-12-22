@@ -61,7 +61,7 @@ export function truckFinish(T,panel){
  const original=panel.material
  const blue=original.name==='Marine blue'
  const m=blue?T.MeshStandardMaterial.prototype.copy.call(new T.MeshPhysicalMaterial(),original):original.clone()
- if(blue){m.clearcoat=.52;m.clearcoatRoughness=.19}
+ if(blue){m.clearcoat=.65;m.clearcoatRoughness=.15}
  const fragment=blue?paint:['Rubber','Polymer'].includes(m.name)?sidewall:m.name==='Solar glass'?optics:dust+`
   // Brushed highlights on the lip and chromium bars, dark anodized spokes.
   if(body.y<.9 && radiusTyre<.342){
