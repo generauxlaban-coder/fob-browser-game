@@ -19,6 +19,11 @@ import {fins} from './slats.mjs'
 export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,screen,seat}){
  const wall=mat('painted_plaster_wall',0xf5f4eb),oak=mat('oak_veneer_01',0xe7bc87,.56)
  const slabMat=mat('smooth_concrete_floor',0xd8d5c9,.8)
+ // Exterior plinth course (FOB exteriors pass): a darker cast band at
+ // the foot of the side and rear walls, the base course Medical and
+ // the mission finish set carry. The face already has its stone base
+ // segments either side of the entrance.
+ const plinth=mat('smooth_concrete_floor',0x8e8a7d,.85)
  const tile=mat('long_white_tiles',0xe5f6f2)
  const stone=mat('smooth_concrete_floor',0xf5f3ef,.73)
  stone.color.multiplyScalar(1.75)
@@ -41,8 +46,10 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   // Ground floor: rear wall, side walls with a high glass band, and
   // the glazed admin face either side of the entrance gap.
   rb(wall,x,1.84,rear,w,3.68,.25)
+  B(plinth,x,.21,rear,w+.12,.42,.36)
   for(const j of [-1,1]){
    const u=x+j*w/2
+   B(plinth,u,.21,z,.36,.42,d+.12)
    rb(wall,u,1.2,z,.26,2.4,d)
    glass(u,2.75,z,.02,.66,d)
    B(steel,u,2.4,z,.33,.07,d)
