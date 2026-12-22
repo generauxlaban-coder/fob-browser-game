@@ -182,6 +182,20 @@ body:not(.field) #use:before{display:none}
 .fieldMenu #opts button:last-child.focus{outline:2px solid #ffcb82;outline-offset:-2px}
 @media(max-height:355px){.fieldMenu article{padding:7px}.fieldMenu p{margin-bottom:5px}.fieldMenu #opts{gap:3px}}
 
+/* Plan-mode chrome (Dec 22 top-down rebuild): mission timer top
+   centre, operator panel bottom left, in the reference layout. The
+   plan map itself is the rendered 3D site on #view; #map carries
+   only routes and tags, so it stays transparent. */
+#ptimer{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#0a141cf2;border:1px solid #54717d;border-bottom:3px solid #f4bd60;color:#fff;font:700 19px BarlowCond,'Courier New',monospace;letter-spacing:3px;padding:5px 20px 4px;pointer-events:none;white-space:nowrap}
+#pop{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:54px;min-width:176px;background:#0a141cd9;border:1px solid #54717d;border-left:3px solid #f4bd60;padding:8px 11px;pointer-events:none;color:#dfe9ec;font:600 11px Barlow,Arial,sans-serif}
+#pop .pophead{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+#pop .pophead b{font:700 17px BarlowCond,Arial;color:#ffc362;letter-spacing:1px}
+#pop .pophead span{font:600 10px Barlow,Arial;letter-spacing:1.4px;color:#a9c3cc}
+#pop .bar{height:5px;background:#ffffff22;margin:3px 0}
+#pop .bar i{display:block;height:100%}
+#pop .popfoot{margin-top:5px;font:600 10px 'Courier New',monospace;letter-spacing:1px;color:#e8f1f3}
+#pop .pophint{margin-top:3px;font-size:10px;color:#8fa9b3;letter-spacing:.4px}
+
 /* The boot surface owns input until a complete spawn frame is available. */
 #boot{pointer-events:auto;z-index:100}
 #boot[hidden]{display:none}
