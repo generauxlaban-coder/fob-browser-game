@@ -654,3 +654,21 @@ changed file), per the shift 8 deploy rule.
   for 216bfa9 failed once and was recovered with an empty redeploy
   commit (964afd1); final HEAD verified deployed. Visual verdict
   is the owner's iPhone check, listed in the shift 10 log.
+
+## Hero truck correction — branch bob/overnight-truck, awaiting Bob review and owner device check
+
+- Round-3 grade FAIL addressed on branch `bob/overnight-truck` (5 commits,
+  not merged): front clip rebuilt to the 2016-18 Silverado generation
+  (1.34 m two-opening grille, chrome centre bar and bowtie, body-colour
+  surround, single wide headlight housings with LED daytime strip,
+  colour-matched bumper, hood power bulge); track widened to 1.05 m with
+  24 thin turbine spokes and denser tread, lift raised to 8.5 in; chrome
+  package completed (mirror caps, handles, side trim, tube running boards
+  with step plate, SILVERADO door lettering, grille Z71); enamel metalness
+  and clearcoat raised so the blue reads metallic. Bounds widened only at
+  the wheel blocks (2.50) to match the new projection; failed-placement
+  gate behaviour unchanged. Full gate suite passes after every commit;
+  verify.py still stops at the pre-existing HANDOFF.md mismatch.
+  Regenerate with `node bake-pickup.mjs`. Log:
+  ~/workspace/proactivity/blackline-overnight-truck-log.md. Visual verdict
+  is the owner's iPhone walk; no screenshot pass was run from the VM.
