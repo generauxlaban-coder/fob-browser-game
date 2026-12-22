@@ -63,7 +63,7 @@ export function hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,
   ])
  }
  spot(17.52,20.32,'CHECK IN',clinic,2.18)
- spot(16.38,15.87,'RECOVERY',clinic,2.18)
+ spot(13.7,13.4,'RECOVERY',clinic,2.18)
  spot(23.41,18.02,'TRIAGE',clinic,1.71)
  spot(23.42,14.77,'CONSULT',clinic,1.64)
  spot(37.6,.84,'DAYROOM',()=>sheet('Dayroom','The evening card game starts at 19:00. Practice any time.',[['PLAY CARDS',cards],['QUARTERS',bunks]]),2.46)
