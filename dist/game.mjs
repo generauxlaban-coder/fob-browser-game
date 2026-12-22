@@ -111,14 +111,14 @@ function commendations(){
 }
 function duty(){
  sheet('Duty desk','Open 24 hours · '+serviceSummary(s),[
-  ...commendations(),['BRIEFING',brief],['TEAM ROSTER',()=>baseOps.roster()],['LAST REPORT',historyPage],['SERVICE RECORD',records]
+  ...commendations(),['BRIEFING',deploy],['TEAM ROSTER',()=>baseOps.roster()],['LAST REPORT',historyPage],['SERVICE RECORD',records]
  ])
 }
 function office(){
  if(!captain.visible){
   award(2)
   sheet('Out of office','Captain Generaux returns at '+(hr>=12&&hr<13?'13:00':'07:00')+'. The duty desk can issue commendations and authorize deployment.',[
-   ['DUTY DESK',duty],['BRIEFING',brief],[hr>=12&&hr<13?'WAIT UNTIL 13:00':'WAIT UNTIL 07:00',()=>until(hr>=12&&hr<13?13:7)]
+   ['DUTY DESK',duty],['BRIEFING',deploy],[hr>=12&&hr<13?'WAIT UNTIL 13:00':'WAIT UNTIL 07:00',()=>until(hr>=12&&hr<13?13:7)]
   ])
   return
  }
@@ -128,7 +128,7 @@ function office(){
   last?.win?'“The civilian is safe. Let’s go over the report.”':
   last?'“Let’s review what happened before we send anyone back.”':
   '“We have one civilian missing at Cedar House. Bring them back.”'
- sheet('Captain Generaux',message,[...pending,['BRIEFING',brief],['RECORD',records],['LAST REPORT',historyPage]])
+ sheet('Captain Generaux',message,[...pending,['BRIEFING',deploy],['RECORD',records],['LAST REPORT',historyPage]])
  focus=true;document.body.classList.add('conversation')
 }
 function until(h){s.sec+=((Math.round(h*3600)-s.sec%86400+86400)%86400)||86400;clock();save();close()}
@@ -160,7 +160,7 @@ function graphics(){sheet('Graphics', (avgFps?avgFps+' FPS  ·  ':'')+r.domEleme
  [s.lite?'REFLECTIONS  LOW':'REFLECTIONS  FULL',()=>toggle('lite',graphics)],
  [s.dry?'DRY APRON':'WET APRON',()=>toggle('dry',graphics)],
  ['BACK',settings]])}
-function settings(){document.body.classList.remove("clean");sheet('Field menu',mission?'Cedar House · '+(s.hard?'Hardcore · clock running':'Mission paused'):zone(me.x,me.z)+'   /   DAY '+pad(1+s.sec/86400),[...(!mission?[['DEPLOY',brief],['BASE MAP',views],[droneReturn?'LAND':'FLY DRONE',drone],['WAIT',waitMenu],['HIDE HUD',()=>{close();document.body.classList.add('clean')}],['HQ PLAZA',home]]:[['ABORT',()=>finish(false,'Withdrawn')]]),['FOV '+s.fov,()=>{s.fov=s.fov>=120?80:Math.min(120,s.fov+5);save();settings()}],['GRAPHICS',graphics],[s.motion?'TACTICAL':'DYNAMIC',()=>toggle('motion',settings)],['CONTROLS',bindPage],['SUBTITLES '+(s.subtitles?'ON':'OFF'),()=>toggle('subtitles',settings)],[voiceCatalog.recorded.length?'VOICES '+(s.voices?'ON':'OFF'):'VOICES  ·  CAPTIONS ONLY',()=>toggle('voices',settings)],['AWARDS',records]]);document.body.classList.add('fieldMenu')}
+function settings(){document.body.classList.remove("clean");sheet('Field menu',mission?'Cedar House · '+(s.hard?'Hardcore · clock running':'Mission paused'):zone(me.x,me.z)+'   /   DAY '+pad(1+s.sec/86400),[...(!mission?[['DEPLOY',deploy],['BASE MAP',views],[droneReturn?'LAND':'FLY DRONE',drone],['WAIT',waitMenu],['HIDE HUD',()=>{close();document.body.classList.add('clean')}],['HQ PLAZA',home]]:[['ABORT',()=>finish(false,'Withdrawn')]]),['FOV '+s.fov,()=>{s.fov=s.fov>=120?80:Math.min(120,s.fov+5);save();settings()}],['GRAPHICS',graphics],[s.motion?'TACTICAL':'DYNAMIC',()=>toggle('motion',settings)],['CONTROLS',bindPage],['SUBTITLES '+(s.subtitles?'ON':'OFF'),()=>toggle('subtitles',settings)],[voiceCatalog.recorded.length?'VOICES '+(s.voices?'ON':'OFF'):'VOICES  ·  CAPTIONS ONLY',()=>toggle('voices',settings)],['AWARDS',records]]);document.body.classList.add('fieldMenu')}
 let labels=['Jump','Crouch','Interact / reload','Switch operator','Nonlethal','Fire','Menu','Map','Sprint','Aim toggle','Watch','Night vision','Previous','Next','Hold aim','Trigger fire']
 function bindPage(){sheet('Xbox controls','Move with LS, look with RS. Hold '+(xbox[s.bind[14]]||'Guide')+' to aim. Press '+(xbox[s.bind[15]]||'Guide')+' to fire. Select an action, then press a controller button to reassign. In command view use '+xbox[s.bind[0]]+' to place a waypoint, '+xbox[s.bind[2]]+' to start, '+xbox[s.bind[1]]+' to take control and '+xbox[s.bind[4]]+'/'+xbox[s.bind[5]]+' to cycle operators.',[...labels.map((a,i)=>[a+' · '+(xbox[s.bind[i]]||'Guide'),()=>{remap=i;$('sheet').querySelector('p').textContent='Press a button for '+a}]),['RESET',()=>{s.bind=bindings();save();bindPage()}]])}
 function brief(place=0,photo=false){
@@ -169,6 +169,40 @@ function brief(place=0,photo=false){
   options[idx].classList.remove('focus')
   idx=n;options[idx].classList.add('focus')
  }},place,photo)
+}
+// Mission select: the deploy front door. Cedar House keeps its own
+// authored briefing; generated operations come from the catalog
+// (missions.mjs), which only ever lists layouts that passed POST
+// inside the generator. Fresh seeds every visit, so hostile
+// placement, objective and intel are re-rolled per the vision's
+// never-set rule. The playable filter keeps single-floor missions
+// with a hostage to rescue: the V4 simulation is single-plane, and
+// a multi-floor dataset cannot be built truthfully yet (scaffold
+// log). Choosing an operation opens its briefing; PLAN MISSION
+// builds the site and lands on the top-down plan (map-first).
+function deploy(){
+ const tiers=['tiny','small','small','medium','medium','large','largest']
+ const diffs=['easy','standard','hard','standard','hardcore','standard','hard']
+ const reqs=tiers.map((tier,i)=>({tier,difficulty:diffs[i],seed:1+Math.floor(Math.random()*9999)}))
+ const cat=missionCatalog(reqs).filter(d=>d.floors===1&&d.hostages>=1&&d.hostiles>=1)
+ const edit=n=>{s.team=Math.max(1,Math.min(12,s.team+n));save();deploy()}
+ sheet('Mission select','One authored operation, or a generated one. A generated layout is POST-checked before it can be listed here. Intel reports what the briefing believes, which is not always what is true.',[
+  ['01 · CEDAR HOUSE',()=>brief()],
+  ...cat.map(d=>[d.tier.toUpperCase()+' · '+d.difficulty.toUpperCase()+' · '+d.rooms+' ROOMS',()=>genBrief(d)]),
+  ['TEAM '+s.team+' −',()=>edit(-1)],['TEAM +',()=>edit(1)]
+ ])
+}
+function genBrief(d){
+ const intel=d.layout.intel,roomName=id=>d.layout.rooms.find(r=>r.id===id)?.name||'unknown'
+ const edit=n=>{s.team=Math.max(1,Math.min(12,s.team+n));save();genBrief(d)}
+ sheet('Generated operation',
+  d.tier.toUpperCase()+' property · '+d.rooms+' rooms · single floor<br>'+
+  'Intel confidence '+(intel?(intel.confidence==='unknown'?'UNKNOWN':intel.confidence+'%'):'—')+
+  ' · Hostiles reported: '+(intel&&intel.reportedHostiles!=null?intel.reportedHostiles:'unknown')+
+  '<br>Objective reported in: '+roomName(intel?.reportedObjectiveRoom)+
+  '<br>Hostages: '+d.hostages+' · Find the hostage, escort them back to the extraction point at the entry.',
+  [['PLAN MISSION',()=>begin(d)],['−',()=>edit(-1)],['TEAM '+s.team,()=>edit(0)],['+',()=>edit(1)],
+   [s.hard?'HARDCORE':'STANDARD',()=>{s.hard=!s.hard;save();genBrief(d)}],['ALL OPERATIONS',deploy]])
 }
 $('time').onclick=waitMenu;$('menu').onclick=settings;$('record').onclick=records;$('watch').onclick=()=>$('watch').classList.toggle('big')
 let scaleLimit=1, scaleFloor=.84, sampleTime=0,samples=0,avgFps=0,updateDraw=true
@@ -232,7 +266,7 @@ r.shadowMap.needsUpdate=true
 }).catch(error=>{models.delete(n);console.error('Prop skipped:',n,error.message||error)}))}
 const fly=station({s,base,scene,r,blocks,prop,group,skyTime,truck,cam,captain,coins})
 skyTime.prepare()
-const crewTick=airfield({base,blocks,cam,captain,r,truck,spot,brief,records,waitMenu,drone,group,s})
+const crewTick=airfield({base,blocks,cam,captain,r,truck,spot,brief:deploy,records,waitMenu,drone,group,s})
 const residents=life({base,blocks,cam,s,report:rangeReport})
 const chatter=dialogue({s,people:residents.people,crew:crewTick.staff,cam,blocks,getAudio:()=>audio})
 const fitting=studio(r,s)
@@ -243,7 +277,7 @@ function focusUniform(id,slot,selected){
  for(const b of options)b.classList.toggle('picked',b.textContent.includes('✓'))
  fitting.open(id,slot,$('turntable'))
 }
-baseOps=hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief,records,historyPage,roles,drone,travel,focusUniform,shooting(){
+baseOps=hub({s,sheet,save,clock,close,toast,spot,waitMenu,brief:deploy,records,historyPage,roles,drone,travel,focusUniform,shooting(){
  travel('RANGE');base.userData.plates.reset();drill={shots:0,hits:new Set()};gun.visible=true;actions()
 }})
 function steelPing(){
@@ -343,7 +377,7 @@ function cycle(delta){if(!mission)return;let i=me.i;do{i=(i+delta+squad.length)%
 function home(){drill=null;base.userData?.range?.(-1);droneReturn=null;$('time').hidden=false;mission=plan=live=nvg=aim=run=crouch=false;jump=vel=0;pitch=.079;genDesc=genPlan=routeNodes=mBox=exitPoint=null;bystanders=[];seenRooms=new Set();tdView=null;root=base;base.visible=true;site.visible=gun.visible=false;me=spawn();$('map').hidden=$('plan').hidden=true;$('hud').hidden=false;close();actions();lastSec=-1;clock()}
 function finish(win,why){baseOps?.log(squad);let before=s.earned.length,report=(win?'RESCUED':why)+' · '+fmt(elapsed)+' · '+squad.filter(a=>a.hp>0).length+'/'+squad.length+' returned · '+(halt||'No alert')
 s.runs.push({win,report,lost:squad.some(a=>a.hp<=0),quiet:!alarm});if(win)[true,squad.length===1,!alarm,!enemies.some(e=>e.dead)&&squad.every(a=>a.hp>0),!usedFPS,!usedMap,squad.length===6&&squad.every(a=>a.hp>0),!hurt,night,s.hard,s.runs.filter(a=>a.win).length>=5,elapsed<60,squad.length===12].forEach((v,i)=>v&&award(i+3))
-save();home();toast('');sheet('After action',report+'<br>'+s.earned.slice(before).map(i=>'◆ '+awards[i][0]).join('<br>'),[['REDEPLOY',brief],['SERVICE RECORD',records]])}
+save();home();toast('');sheet('After action',report+'<br>'+s.earned.slice(before).map(i=>'◆ '+awards[i][0]).join('<br>'),[['REDEPLOY',deploy],['SERVICE RECORD',records]])}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 // Sweep a padded footprint through each obstacle's local frame. Rendering
 // distance never changes static geometry. Staff and the captain's truck leave.
