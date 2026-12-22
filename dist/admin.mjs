@@ -7,14 +7,20 @@ export function adminWing({T,s,x,z,w,d,face,rear,name,id,B,put,barrier,mark,mat,
  const ops=name==='Operations',side=ops?-1:1
  const stone=mat('smooth_concrete_floor',0xf5f3ef,.73)
  stone.color.multiplyScalar(1.75)
+ // Exterior plinth course (FOB exteriors pass): darker cast band at
+ // the foot of the side and rear walls, as on Operations/Barracks.
+ // The face keeps its stone base segments.
+ const plinth=mat('smooth_concrete_floor',0x8e8a7d,.85)
  const oak=mat('oak_veneer_01',0xeac596,.56)
  const slat=fins(T,B,oak)
  const pane=new T.MeshStandardMaterial({transparent:true,depthWrite:false,opacity:.27,color:0x77a6b7,roughness:.18,metalness:.45})
  const glaze=(...args)=>{B(pane,...args).castShadow=false}
  function shell(){
   rb(stone,x,2.3,rear,w,4.6,.26)
+  B(plinth,x,.21,rear,w+.12,.42,.36)
   for(const j of [-1,1]){
    const mid=x+j*3.95
+   B(plinth,x+j*w/2,.21,z,.36,.42,d+.12)
    rb(stone,x+j*w/2,2.3,z,.26,4.6,d)
    rb(stone,mid,.35,face,5.6,.7,.28)
    B(blue,mid,3.72,face,5.6,1.13,.24)

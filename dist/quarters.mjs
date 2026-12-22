@@ -17,6 +17,10 @@ import {member} from './crew.mjs'
 // movement system, as with Medical and Operations.
 export function quarters({T,s,x,z,w,d,name,face,rear,base,mat,rb,B,barrier,put,rod,mark,steel,dark,blue,white,hot,cool,linen,green,canvas,table,seat,screen}){
  const wall=mat('painted_plaster_wall',0xf5f4eb),oak=mat('oak_veneer_01',0xe7bc87,.56)
+ // Exterior plinth course (FOB exteriors pass): darker cast band at
+ // the foot of the side and rear walls, matching Operations. The face
+ // already carries its .78 m base band under the glass.
+ const plinth=mat('smooth_concrete_floor',0x8e8a7d,.85)
  const accent=mat('@grey_plaster',0x475a65)
  const slabMat=mat('smooth_concrete_floor',0xd8d5c9,.8)
  const pane=new T.MeshStandardMaterial({color:0x80bac5,metalness:.5,roughness:.12,opacity:.28,transparent:true,depthWrite:false})
@@ -35,8 +39,10 @@ export function quarters({T,s,x,z,w,d,name,face,rear,base,mat,rb,B,barrier,put,r
  }
  function shell(){
   rb(wall,x,1.84,rear,w,3.68,.25)
+  B(plinth,x,.21,rear,w+.12,.42,.36)
   for(const j of [-1,1]){
    const u=x+j*w/2,span=w/2-1.32,mid=x+j*(1.32+span/2)
+   B(plinth,u,.21,z,.36,.42,d+.12)
    rb(wall,u,1.24,z,.26,2.48,d)
    glass(u,2.81,z,.02,.66,d)
    B(steel,u,2.47,z,.33,.07,d)

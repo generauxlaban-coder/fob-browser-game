@@ -23,6 +23,13 @@ export const rooms=[
 ]
 export function buildCampus({hq,s,T,base,cam,group,B,barrier,blocks,rod,decal,put,flare,prop,mat,glass,wood,oak,concrete,cement,soot,steel,dark,hot,cool,yellow,blue,white,red,clad,roof,canvas,brick,block,plaster,deck,batch,select}){
  const pi=Math.PI,posts=[],shell=group(0,0,0,base),always=group(0,0,0,base)
+ // Soft radial falloff for the lamp ground pools below, the same
+ // halo falloff station.mjs builds for its floodlight pools.
+ const poolCv=document.createElement('canvas');poolCv.width=poolCv.height=128
+ const poolCtx=poolCv.getContext('2d'),poolGrad=poolCtx.createRadialGradient(64,64,0,64,64,64)
+ for(const [k,v] of [[0,1],[.053,.74],[.18,.32],[.43,.097],[1,0]])poolGrad.addColorStop(k,'rgba(255,255,255,'+v+')')
+ poolCtx.fillStyle=poolGrad;poolCtx.fillRect(0,0,128,128)
+ const poolTex=new T.CanvasTexture(poolCv)
  const rug=mat('painted_plaster_wall',0x545d5b),linen=mat('painted_plaster_wall',0xdad6ba),green=mat('@grey_plaster',0x556449),rust=mat('@green_metal_rust',0xc6bba6)
  const rb=(m,x,y,z,w,h,d)=>{barrier(x,z,w,d);return B(m,x,y,z,w,h,d)}
  function mark(text,x,y,z,width,height,bg='#19292c',fg='#f8d795',ang=0){
@@ -146,9 +153,12 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,blocks,rod,decal,pu
  // every path. New lawn panels between buildings wait for a device
  // pass: placing them blind risks covering a road, the failure the
  // owner flagged three times in the Dec 21 walk-around.
- for(const [lx,lz,s,a] of [[-19,12.3,.8,.4],[-7,20.8,.7,2.2],[-18.5,20.5,.9,1.1],[39,8.9,.75,.9],[46,5.2,.85,2.6],[53,9.1,.7,.2],[60,5.4,.9,1.7]])
+ // Second planting pass (FOB exteriors): the two panels read as
+ // bare tinted slabs from any distance. More tufts and shrubs on
+ // the same panels, same margins; still no new panels blind.
+ for(const [lx,lz,s,a] of [[-19,12.3,.8,.4],[-7,20.8,.7,2.2],[-18.5,20.5,.9,1.1],[39,8.9,.75,.9],[46,5.2,.85,2.6],[53,9.1,.7,.2],[60,5.4,.9,1.7],[-13,14,.85,1.5],[-10,19,.75,.8],[-16,17.5,.8,2.9],[-8.5,13.2,.7,1.9],[41.5,6,.8,2.4],[49,8.6,.75,1.2],[56,6.2,.85,.5],[62,8.8,.7,2.0]])
   prop(base,'grass_medium_01',lx,0,lz,s,a)
- for(const [lx,lz,s,a] of [[-6.3,12.2,1.2,.5],[-19.8,16.8,1.35,2.8],[43,8.8,1.1,1.9],[57,8.9,1.25,.7],[61.5,5.1,1.05,2.4]])
+ for(const [lx,lz,s,a] of [[-6.3,12.2,1.2,.5],[-19.8,16.8,1.35,2.8],[43,8.8,1.1,1.9],[57,8.9,1.25,.7],[61.5,5.1,1.05,2.4],[-13.5,21,1.15,1.3],[50.5,5.3,1.2,2.2]])
   prop(base,'shrub_03',lx,-.25,lz,s,a)
  // Staff parking, memorial garden, sheltered firing line and walkway.
  for(let i=0;i<3;i++){B(cement,25+3.5*i,.12,-7.51,2.36,.24,.29);B(yellow,25+3.5*i,.248,-7.51,2.36,.027,.29)}
@@ -251,6 +261,12 @@ export function buildCampus({hq,s,T,base,cam,group,B,barrier,blocks,rod,decal,pu
  for(let [x,z]of [[-7,9.5],[7,9.5],[-7,23],[7,23],[-28,31],[12,32],[30,6],[30,34.8],[48,34.8],[32,-17],[-23,-15],[17,-13]]){
   B(soot,x,.29,z,.411,.58,.41);rod(dark,[x,0,z],[x,4.1,z],.081,.054);B(dark,x,4,z,.87,.12,.27)
   lamp(x,3.94,z);barrier(x,z,.33,.33)
+  // The lamp lit nothing below it: a soft warm pool now lands on
+  // the ground under each post, the treatment the station yard
+  // floodlights got in the correction 8 pass. Additive falloff
+  // plane only; no new light, so nothing bleeds through walls.
+  const pool=put(new T.PlaneGeometry(7.6,7.6),new T.MeshBasicMaterial({map:poolTex,color:0xffbe78,transparent:true,opacity:.12,blending:T.AdditiveBlending,depthWrite:false}),x,.028,z)
+  pool.rotation.x=-pi/2
  }
  for(let [x,z,label,sub] of [[5.12,13.51,'HEADQUARTERS','← AIRFIELD     /     LIVING →'],[-19.8,12.8,'AIR OPERATIONS','← LIFT     /     CARGO ↑'],[29,8.32,'EAST CAMPUS','↑ TRAINING    /    MESS →'],[12,30.55,'MEDICAL','↑ CLINIC    /    MESS →']]){
   B(dark,x,1,z,.13,2,.12);B(blue,x,1.72,z,3.44,.889,.114)

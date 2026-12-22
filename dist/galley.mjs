@@ -7,6 +7,11 @@ import {nudge} from './placement.mjs'
 export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,blue,white,roof,soot}){
  const pale=mat('smooth_concrete_floor',0xf9f9f5)
  pale.color.multiplyScalar(1.73)
+ // Exterior plinth course (FOB exteriors pass): the sides already
+ // carry their .98 m base band; the rear wall ran bare to the
+ // ground. Darker cast band along the rear, split around the
+ // receiving bay so freight still reaches the shutter at grade.
+ const plinth=mat('smooth_concrete_floor',0x8e8a7d,.85)
  const timber=mat('oak_veneer_01',0xffdbac,.59)
  const glazing=new T.MeshStandardMaterial({color:0x76abc6,metalness:.5,roughness:.12,transparent:true,opacity:.28,depthWrite:false})
  const pane=(...args)=>{const mesh=B(glazing,...args);mesh.castShadow=false;return mesh}
@@ -69,6 +74,8 @@ export function galley({batch,s,T,B,put,rod,barrier,rb,mark,mat,steel,dark,hot,b
   }
   B(dark,40,7.51,18,.26,.15,15.32)
   rb(pale,40,2,11,18,4,.28)
+  B(plinth,32.05,.21,11,2.1,.42,.36)
+  B(plinth,42.95,.21,11,12.1,.42,.36)
   B(blue,40,3.41,25,3,1.2,.3)
   B(steel,40,2.88,25.85,5.76,.15,2.23)
   B(hot,40,2.79,26.52,3.41,.028,.076)
