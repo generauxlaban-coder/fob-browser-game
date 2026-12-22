@@ -11,12 +11,19 @@ export function motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,c
  const glass=new T.MeshStandardMaterial({transparent:true,opacity:.28,depthWrite:false,color:0x81b3c4,metalness:.5,roughness:.12})
  const pale=mat('smooth_concrete_floor',0xe8e8df)
  pale.color.multiplyScalar(1.61)
+ // Exterior plinth course (FOB exteriors pass): darker cast band
+ // under the side walls and the face piers; the vehicle throat
+ // between the piers stays at grade. The rear already carries its
+ // blue base band.
+ const plinth=mat('smooth_concrete_floor',0x8e8a7d,.85)
  const zinc=mat('@painted_metal_shutter',0x8e9ca1,.54,.36)
  function shell(){
   rb(clad,-42,2.73,13,19,5.46,.29)
   B(blue,-42,.65,12.8,19,1.29,.19)
   for(const j of [-1,1]){
    const x=-42+j*9.5
+   B(plinth,x,.21,19,.36,.42,12.1)
+   B(plinth,-42+j*6.95,.21,25,5.1,.42,.36)
    rb(pale,x,1.53,19,.28,3.06,12)
    B(glass,x,3.74,19,.018,1.36,12).castShadow=false
    B(clad,x,4.94,19,.28,1.06,12)
@@ -37,6 +44,11 @@ export function motorPool({T,s,B,rb,rod,mark,mat,steel,dark,blue,hot,cool,deck,c
    for(let k=0;k<8;k++)B(dark,-42+j*4.62,5.56+k*.105,18.16,2.62,.053,.046)
   }
   B(roof,-42,5.54,19,19.88,.21,13.16)
+  // Parapet cap (FOB exteriors pass): the dark cap strip every other
+  // flat-roofed building carries, run around the roof slab edge.
+  B(dark,-42,5.68,25.45,19.95,.07,.3)
+  B(dark,-42,5.68,12.55,19.95,.07,.3)
+  for(const j of [-1,1])B(dark,-42+j*9.85,5.68,19,.3,.07,13.2)
   B(pale,-42,4.95,25,9.04,1.01,.32)
   B(blue,-42,4.99,25.24,19.65,.9,.28)
   B(blue,-42,4.87,26.67,8.4,.83,.17)
