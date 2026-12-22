@@ -9,7 +9,6 @@ import {unclaimed,collect,serviceSummary} from './service.mjs'
 import {briefing} from './dossier.mjs'
 import {buildPlan,liveRooms} from './mission-build.mjs'
 import {renderTopDown} from './topdown.mjs'
-import {PlanView,visionPolygon,pointInPolygon,fitView} from './planview.mjs'
 import {missionCatalog} from './missions.mjs'
 import {life} from './life.mjs'
 import {dialogue} from './dialogue.mjs'
@@ -374,11 +373,11 @@ furnish()
 }
 batch(site);for(let a of [...squad,...enemies])batch(a.obj);batch(host);for(let b of bystanders)batch(b.obj);me=squad[0];lastSec=-1;clock();showPlan()
 }
-function showPlan(){plan=true;gun.visible=false;if(!live&&$('map').hidden)planFogFresh=true;$('map').hidden=false;$('hud').hidden=true;$('plan').hidden=false;$('ptimer').hidden=$('pop').hidden=false;let p=$('plan');p.innerHTML='';if(!live)btn(p,'LAUNCH',launch);else if(!s.hard)btn(p,paused?'RESUME':'PAUSE',()=>{paused=!paused;showPlan()});btn(p,'◀',()=>cycle(-1));btn(p,'OP '+(me.i+1),()=>cycle(1));if(!live||!s.hard)btn(p,'CLEAR',()=>me.path=[]);btn(p,'FIRST PERSON',fps);btn(p,'MENU',settings)}
+function showPlan(){plan=true;gun.visible=false;$('map').hidden=false;$('hud').hidden=true;$('plan').hidden=false;let p=$('plan');p.innerHTML='';if(!live)btn(p,'LAUNCH',launch);else if(!s.hard)btn(p,paused?'RESUME':'PAUSE',()=>{paused=!paused;showPlan()});btn(p,'◀',()=>cycle(-1));btn(p,'OP '+(me.i+1),()=>cycle(1));if(!live||!s.hard)btn(p,'CLEAR',()=>me.path=[]);btn(p,'FIRST PERSON',fps);btn(p,'MENU',settings)}
 function launch(){live=true;paused=false;showPlan()}
-function fps(){if(!mission)return;live=usedFPS=true;plan=paused=false;pitch=0;$('map').hidden=true;$('hud').hidden=false;$('plan').hidden=true;$('ptimer').hidden=$('pop').hidden=true;gun.visible=true;actions()}
+function fps(){if(!mission)return;live=usedFPS=true;plan=paused=false;pitch=0;$('map').hidden=true;$('hud').hidden=false;$('plan').hidden=true;gun.visible=true;actions()}
 function cycle(delta){if(!mission)return;let i=me.i;do{i=(i+delta+squad.length)%squad.length}while(squad[i].hp<=0&&i!==me.i);me=squad[i];reload=0;if(plan)showPlan()}
-function home(){drill=null;base.userData?.range?.(-1);droneReturn=null;$('time').hidden=false;mission=plan=live=nvg=aim=run=crouch=false;jump=vel=0;pitch=.079;genDesc=genPlan=routeNodes=mBox=exitPoint=null;bystanders=[];seenRooms=new Set();tdView=null;root=base;base.visible=true;site.visible=gun.visible=false;me=spawn();$('map').hidden=$('plan').hidden=$('ptimer').hidden=$('pop').hidden=true;$('hud').hidden=false;close();actions();lastSec=-1;clock()}
+function home(){drill=null;base.userData?.range?.(-1);droneReturn=null;$('time').hidden=false;mission=plan=live=nvg=aim=run=crouch=false;jump=vel=0;pitch=.079;genDesc=genPlan=routeNodes=mBox=exitPoint=null;bystanders=[];seenRooms=new Set();tdView=null;root=base;base.visible=true;site.visible=gun.visible=false;me=spawn();$('map').hidden=$('plan').hidden=true;$('hud').hidden=false;close();actions();lastSec=-1;clock()}
 function finish(win,why){baseOps?.log(squad);let before=s.earned.length,report=(win?'RESCUED':why)+' · '+fmt(elapsed)+' · '+squad.filter(a=>a.hp>0).length+'/'+squad.length+' returned · '+(halt||'No alert')
 s.runs.push({win,report,lost:squad.some(a=>a.hp<=0),quiet:!alarm});if(win)[true,squad.length===1,!alarm,!enemies.some(e=>e.dead)&&squad.every(a=>a.hp>0),!usedFPS,!usedMap,squad.length===6&&squad.every(a=>a.hp>0),!hurt,night,s.hard,s.runs.filter(a=>a.win).length>=5,elapsed<60,squad.length===12].forEach((v,i)=>v&&award(i+3))
 save();home();toast('');sheet('After action',report+'<br>'+s.earned.slice(before).map(i=>'◆ '+awards[i][0]).join('<br>'),[['REDEPLOY',deploy],['SERVICE RECORD',records]])}
@@ -492,130 +491,8 @@ function rangeReport(a){
 function tone(a,f){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain(),p=audio.createStereoPanner();p.pan.value=clamp(((a.x-me.x)*Math.cos(me.yaw)+(a.z-me.z)*Math.sin(me.yaw))/(dist(a,me)||1),-1,1);o.frequency.value=f;g.gain.value=.1;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.24);o.connect(g).connect(p).connect(audio.destination);o.start();o.stop(audio.currentTime+.25)}
 function scale(){return Math.min((innerHeight-58)/23,innerWidth/34)}
 let cursor={x:0,z:0},drawing=false,lastTap=0
-// Top-down planning view, rebuilt Dec 22, 2026: the plan is the
-// actual built 3D site rendered from above (planview.mjs), not a 2D
-// schematic. Visibility follows the Dec 21 three-level spec: in view
-// full colour, previously seen desaturated grey, never seen near-black
-// with the layout readable through it. Vision cones are raycast
-// against the real wall boxes; people render only while observed.
-// The previous 2D schematic survives below as drawPlan2D /
-// drawGenPlan2D, used only if the GPU path ever throws.
-let planView=null,planViewBroken=false,planFogFresh=false,planPolys=[]
-const planSight=11
-function planOccluders(){return walls.filter(b=>b.h>=1.8).map(b=>({x:b.x,z:b.z,w:b.w,d:b.d}))}
-function planBounds(){
- let b={minX:1e9,minZ:1e9,maxX:-1e9,maxZ:-1e9}
- const eat=(x,z)=>{b.minX=Math.min(b.minX,x);b.minZ=Math.min(b.minZ,z);b.maxX=Math.max(b.maxX,x);b.maxZ=Math.max(b.maxZ,z)}
- for(const w of walls){eat(w.x-w.w/2,w.z-w.d/2);eat(w.x+w.w/2,w.z+w.d/2)}
- for(const a of squad)eat(a.x,a.z)
- if(exitPoint)eat(exitPoint.x,exitPoint.z)
- if(host?.userData)eat(host.userData.x,host.userData.z)
- b.minX-=1.6;b.minZ-=1.6;b.maxX+=1.6;b.maxZ+=1.6
- return b
-}
 function drawPlan(){
- if(planViewBroken){if(!genPlan)tdView=null;return genPlan?drawGenPlan2D():drawPlan2D()}
- try{drawPlanScene()}catch(e){planViewBroken=true;console.warn('plan view: GPU path failed, 2D fallback',e);if(genPlan)drawGenPlan2D();else drawPlan2D()}
-}
-function drawGenPlan(){drawPlan()}
-function drawPlanScene(){
- const w=innerWidth,h=innerHeight
- if(!planView)planView=new PlanView(T,r,scene)
- const buf=new T.Vector2();r.getDrawingBufferSize(buf)
- planView.ensureSize(w,h,buf.x,buf.y)
- if(planFogFresh){planView.reset();planFogFresh=false}
- const occ=planOccluders(),alive=squad.filter(a=>a.hp>0)
- planPolys=alive.map(a=>{
-  let dx,dz
-  if(a.path.length){dx=a.path[0].x-a.x;dz=a.path[0].z-a.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
-  else{dx=Math.sin(a.yaw);dz=-Math.cos(a.yaw)}
-  return {op:a,poly:visionPolygon(a.x,a.z,dx,dz,planSight,1.134,occ)}
- })
- const observed=p=>planPolys.some(v=>pointInPolygon(p.x,p.z,v.poly))
- let memoryRects=[]
- if(genPlan){
-  const liveNow=liveRooms(genDesc.layout,alive,(a,b)=>visible(a,b))
-  for(const id of liveNow)seenRooms.add(id)
-  const byId=new Map(genDesc.layout.rooms.map(rm=>[rm.id,rm]))
-  memoryRects=[...liveNow].map(id=>byId.get(id)).filter(Boolean).map(rm=>({minX:rm.rect[0]-rm.rect[2]/2,minZ:rm.rect[1]-rm.rect[3]/2,maxX:rm.rect[0]+rm.rect[2]/2,maxZ:rm.rect[1]+rm.rect[3]/2}))
- }
- const hidden=[]
- for(const e of enemies)if(!observed(e))hidden.push(e.obj)
- if(!observed(host.userData))hidden.push(host)
- for(const b of bystanders)if(!observed(b))hidden.push(b.obj)
- tdView=fitView(genPlan?genPlan.bounds:planBounds(),w,h)
- planView.render(tdView,{polys:planPolys.map(v=>v.poly),memoryRects,hidden})
- planOverlay(w,h,observed)
- planChrome()
-}
-function planOverlay(w,h,observed){
- const ctx=$('map').getContext('2d');ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,w,h)
- const {scale:ts,ox,oy,minX,minZ}=tdView,X=x=>ox+(x-minX)*ts,Y=z=>oy+(z-minZ)*ts
- // Warm light falloff inside each live cone, clipped to the cone.
- ctx.save()
- for(const v of planPolys){
-  ctx.beginPath();v.poly.forEach(([x,z],i)=>i?ctx.lineTo(X(x),Y(z)):ctx.moveTo(X(x),Y(z)));ctx.closePath();ctx.clip()
-  const g=ctx.createRadialGradient(X(v.op.x),Y(v.op.z),ts*.5,X(v.op.x),Y(v.op.z),ts*planSight)
-  g.addColorStop(0,'rgba(255,178,92,.16)');g.addColorStop(1,'rgba(255,178,92,0)')
-  ctx.fillStyle=g;ctx.fillRect(X(v.op.x)-ts*planSight,Y(v.op.z)-ts*planSight,ts*planSight*2,ts*planSight*2)
-  ctx.restore();ctx.save()
- }
- ctx.restore()
- // Routes: line, node dots, and a direction tick at every node
- // showing the way the operator will be moving (and facing) there.
- for(const a of squad){
-  if(a.hp<=0||!a.path.length)continue
-  ctx.beginPath();ctx.moveTo(X(a.x),Y(a.z));for(const b of a.path)ctx.lineTo(X(b.x),Y(b.z))
-  ctx.strokeStyle=a===me?'#ffbe4c':'#71a4b7';ctx.lineWidth=2.2;ctx.stroke()
-  let px=a.x,pz=a.z
-  for(const b of a.path){
-   const dx=b.x-px,dz=b.z-pz,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l
-   ctx.beginPath();ctx.moveTo(X(b.x)-ux*3,Y(b.z)-uz*3);ctx.lineTo(X(b.x)+ux*10,Y(b.z)+uz*10)
-   ctx.strokeStyle='rgba(6,12,16,.85)';ctx.lineWidth=4;ctx.stroke()
-   ctx.beginPath();ctx.moveTo(X(b.x)-ux*3,Y(b.z)-uz*3);ctx.lineTo(X(b.x)+ux*10,Y(b.z)+uz*10)
-   ctx.strokeStyle=a===me?'#ffd88e':'#a8c8d8';ctx.lineWidth=2;ctx.stroke()
-   ctx.beginPath();ctx.arc(X(b.x),Y(b.z),3,0,7);ctx.fillStyle=a===me?'#ffbe4c':'#71a4b7';ctx.fill()
-   px=b.x;pz=b.z
-  }
- }
- // Extraction is own-side intel: always marked.
- const ex=genPlan?exitPoint:{x:0,z:9}
- ctx.strokeStyle='#e8c33d';ctx.lineWidth=2;ctx.strokeRect(X(ex.x)-7,Y(ex.z)-7,14,14)
- ctx.fillStyle='#e8c33d';ctx.font='700 8px Barlow,Arial';ctx.textAlign='center';ctx.fillText('EXIT',X(ex.x),Y(ex.z)+17)
- // Small tags for observed people; the figures themselves are the
- // real 3D models in the render underneath.
- const tag=(p,c,t)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(p.x),Y(p.z),7,0,7);ctx.fill();ctx.fillStyle='#0b141c';ctx.font='900 9px Arial';ctx.textAlign='center';ctx.fillText(t,X(p.x),Y(p.z)+3)}
- for(const e of enemies)if(!e.down&&observed(e))tag(e,'#ff8461','!')
- if(observed(host.userData))tag(host.userData,'#58e0a6','H')
- for(const b of bystanders)if(observed(b))tag(b,'#58e0a6',b.kind==='hostage'?'H':'C')
- // Squad: gold ring on the selected operator, small number chip
- // above every operator's figure.
- for(const a of squad){
-  if(a.hp<=0)continue
-  if(a===me){ctx.beginPath();ctx.arc(X(a.x),Y(a.z),Math.max(9,ts*.42),0,7);ctx.strokeStyle='#ffc362';ctx.lineWidth=2.4;ctx.stroke()}
-  const cy=Y(a.z)-Math.max(12,ts*.55)
-  ctx.fillStyle=a===me?'#ffc362':'#8ec6df';ctx.beginPath();ctx.arc(X(a.x),cy,6.5,0,7);ctx.fill()
-  ctx.fillStyle='#0b141c';ctx.font='900 8px Arial';ctx.textAlign='center';ctx.fillText(a.i+1,X(a.x),cy+2.5)
- }
- if(padMode){ctx.fillStyle='white';ctx.fillRect(X(cursor.x)-1,Y(cursor.z)-7,2,14);ctx.fillRect(X(cursor.x)-7,Y(cursor.z)-1,14,2)}
-}
-let planTimerTxt='',planOpTxt=''
-function planChrome(){
- const t=!live?'PREPLAN':(paused?'PAUSED  ':'')+pad(Math.floor(elapsed/60))+':'+pad(Math.floor(elapsed%60))
- if(t!==planTimerTxt){planTimerTxt=t;$('ptimer').textContent=t}
- const key=[me.i,me.hp,me.armor,me.ammo,live?1:0,paused?1:0,esc?1:0,alarm?1:0,s.hard?1:0].join('|')
- if(key!==planOpTxt){
-  planOpTxt=key
-  const st=!live?'AWAITING ORDERS':paused?'PAUSED':esc?'ESCORTING CIVILIAN':alarm?'DETECTED':'LIVE'
-  const hint=live&&s.hard?'Orders locked · real time':'Drag to draw a route · tap an operator to select'
-  $('pop').innerHTML='<div class=pophead><b>OP '+(me.i+1)+'</b><span>'+roles[me.i%6].toUpperCase()+' · '+st+'</span></div>'
-  +'<div class=bar><i style="width:'+clamp(me.hp,0,100)+'%;background:#7dd87d"></i></div>'
-  +'<div class=bar><i style="width:'+clamp(me.armor/40*100,0,100)+'%;background:#8ec6df"></i></div>'
-  +'<div class=popfoot>HP '+me.hp+' · ARM '+me.armor+(live?' · AMMO '+me.ammo+' / 24':'')+'</div><div class=pophint>'+hint+'</div>'
- }
-}
-function drawPlan2D(){
-if(genPlan)return drawGenPlan2D()
+if(genPlan)return drawGenPlan()
 let ctx=$('map').getContext('2d'),k=scale(),w=innerWidth,h=innerHeight;ctx.setTransform(2,0,0,2,0,0);ctx.fillStyle='#101c20';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,(h-48)/2);ctx.scale(k,k)
 function rect(x,z,w,d,c){ctx.fillStyle=c;ctx.fillRect(x-w/2,z-d/2,w,d)}
 for(let i=-11;i<=11;i++){rect(0,i,22,.027,'#354447');rect(i,0,.027,22,'#354447')}
@@ -633,7 +510,7 @@ ctx.fillStyle='#bfd5d3';let right=w/2+11*k;ctx.font='11px monospace';[live&&s.ha
 // per the Dec 21 spec: never-seen is BLACK with furniture showing
 // through, previously-seen is memory gray, in-view is full colour.
 // People are drawn only while an operator can actually see them.
-function drawGenPlan2D(){
+function drawGenPlan(){
 let ctx=$('map').getContext('2d'),w=innerWidth,h=innerHeight;ctx.setTransform(2,0,0,2,0,0)
 let observers=squad.filter(a=>a.hp>0)
 let liveNow=liveRooms(genDesc.layout,observers,(a,b)=>visible(a,b))
@@ -653,8 +530,8 @@ ctx.fillStyle='#bfd5d3';ctx.font='11px monospace';[live&&s.hard?'Orders locked':
 }
 function tdPoint(e){if(!tdView)return{x:0,z:0};return{x:(e.clientX-tdView.ox)/tdView.scale+tdView.minX,z:(e.clientY-tdView.oy)/tdView.scale+tdView.minZ}}
 function point(e){let k=scale();return{x:(e.clientX-innerWidth/2)/k,z:(e.clientY-(innerHeight-48)/2)/k}}
-$('map').onpointerdown=e=>{let p=tdView?tdPoint(e):point(e),a=squad.find(a=>a.hp>0&&dist(a,p)<.8);if(a){if(a===me&&performance.now()-lastTap<310)return fps();lastTap=performance.now();me=a;showPlan()}if(live&&s.hard)return;drawing=true;if(!a)addPoint(p)}
-$('map').onpointermove=e=>{let p=tdView?tdPoint(e):point(e);if(drawing&&plan&&!(live&&s.hard)&&dist(me.path.at(-1)||me,p)>.35)addPoint(p)}
+$('map').onpointerdown=e=>{let p=genPlan?tdPoint(e):point(e),a=squad.find(a=>a.hp>0&&dist(a,p)<.8);if(a){if(a===me&&performance.now()-lastTap<310)return fps();lastTap=performance.now();me=a;showPlan()}if(live&&s.hard)return;drawing=true;if(!a)addPoint(p)}
+$('map').onpointermove=e=>{let p=genPlan?tdPoint(e):point(e);if(drawing&&plan&&!(live&&s.hard)&&dist(me.path.at(-1)||me,p)>.35)addPoint(p)}
 let lookId,stickId,sx,sy
 function inputMode(val){padMode=val;document.body.classList.toggle('pad',val)}
 function unlockAudio(){
