@@ -697,3 +697,9 @@ changed file), per the shift 8 deploy rule.
   remains built-not-walkable (no floor-height engine). Visual
   verdict is the owner's iPhone check; the device-only list is in
   the shift log at ~/workspace/proactivity/blackline-overnight-medical-log.md.
+
+## Top-down planning view rebuilt (after be7e7be)
+
+- The plan view is no longer a 2D schematic. `dist/planview.mjs` renders the built 3D mission site with an orthographic top-down camera into a target and composites the Dec 21 three-tier visibility treatment in a shader pass: in view full colour, previously seen desaturated grey, never seen near-black monochrome with the layout readable. Vision cones are raycast per operator against the real wall boxes (130 degrees, 11 m, plus a 1.15 m near disc); door gaps spill sight exactly like the sim's walls do. People are the real crew figures, rendered only while an operator's polygon covers them. Generated missions remember whole rooms once seen (liveRooms); Cedar House accumulates swept polygons (it has no room dataset).
+- `dist/game.mjs`: drawPlan/drawGenPlan run the new scene path; the old 2D drawing survives as drawPlan2D/drawGenPlan2D and engages only if the GPU path throws. Canvas debug text columns are gone (including the wall-clock readout). New DOM chrome: #ptimer (mission timer top centre, PREPLAN or elapsed mm:ss) and #pop (operator panel bottom left). Cedar framing is computed from wall extents, spawns and extraction, so operators no longer pile off-map.
+- verify.py still stops at the pre-existing HANDOFF.md manifest mismatch. All node gates pass, including new planview assertions in topdown-test.mjs. NOT yet verified: the visual result and frame cost on the owner's iPhone (no screenshot pass is possible on this VM); the deciding check is his walk. If the pass costs too much on device, drop the colour target's MSAA samples first.
