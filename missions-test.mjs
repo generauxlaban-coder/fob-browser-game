@@ -127,4 +127,46 @@ console.log('Build plan maps layouts faithfully, doors stay open')
 }
 console.log('Room visibility follows observers and sight lines')
 
+// (9) Presentation data for the site renderer: every room carries a
+// floor kind, every wall knows whether it is exterior and which way
+// is out, every furniture block carries a facing yaw, and the plan
+// lists the floor's doors (the entry door among them, exterior).
+{
+ const FLOORS = new Set(['wood', 'tile', 'bath', 'stone', 'concrete', 'carpet', 'asphalt'])
+ for (const req of [{tier: 'tiny', seed: 5}, {tier: 'small', seed: 3}, {tier: 'medium', seed: 2}, {tier: 'large', seed: 4}]) {
+  const m = missionDescriptor(req)
+  const plan = buildPlan(m.layout)
+  for (const r of plan.rooms) assert(FLOORS.has(r.floor), `room ${r.id} floor kind is known`)
+  assert(plan.walls.some(w => w.ext), 'a building has exterior walls')
+  assert(plan.walls.some(w => !w.ext) || plan.rooms.length === 1, 'multi-room plans have interior walls')
+  for (const w of plan.walls) {
+   assert.equal(typeof w.ext, 'boolean', 'wall exterior flag is boolean')
+   assert(Math.abs(w.nx) + Math.abs(w.nz) === 1, 'wall outward normal is a unit axis')
+   if (w.ext) {
+    // The outward side of an exterior wall is not inside any room.
+    const ox = w.x + w.nx * .3, oz = w.z + w.nz * .3
+    assert(!plan.rooms.some(r => Math.abs(ox - r.rect[0]) < r.rect[2] / 2 - .01 &&
+     Math.abs(oz - r.rect[1]) < r.rect[3] / 2 - .01), 'exterior normal points out of the building')
+   }
+  }
+  for (const b of plan.blocks) {
+   assert(Number.isFinite(b.yaw) && Math.abs(b.yaw) <= Math.PI, 'block carries a facing yaw')
+   // Facing points into the block's own room, away from its nearest edge.
+   const room = plan.rooms.find(r => r.id === b.room)
+   if (room) {
+    const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw)
+    assert(Math.abs(b.x + fx * .3 - room.rect[0]) <= room.rect[2] / 2 &&
+     Math.abs(b.z + fz * .3 - room.rect[1]) <= room.rect[3] / 2, 'block faces into its room')
+   }
+  }
+  const floorRooms = new Set(m.layout.floors[0].rooms)
+  const datasetDoors = m.layout.doors.filter(dr => dr.between.some(id => floorRooms.has(id)))
+  assert.equal(plan.doors.length, datasetDoors.length, 'plan lists every door on the floor')
+  assert(plan.doors.some(dr => dr.ext), 'the entry door is listed as exterior')
+  for (const dr of plan.doors) assert(dr.w > 0 && (dr.wall === 'N' || dr.wall === 'S' || dr.wall === 'E' || dr.wall === 'W'),
+   'door entries carry width and wall side')
+ }
+}
+console.log('Plan carries floor kinds, wall faces, furniture yaw and doors')
+
 console.log('Mission-select hook checks passed')

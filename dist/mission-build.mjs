@@ -30,6 +30,14 @@ const q = n => Math.round(n * 100) / 100
 const WALL_T = .22, WALL_H = 3
 const COVER_H = {low: .55, chest: 1.05, full: 2.4}
 
+// Presentation data for the site builder (mission-style.mjs): which
+// floor kind each room type wears. The mapping is data, not geometry;
+// the renderer turns the kind into a finish from the FOB set.
+const FLOOR_KIND = {living: 'wood', dining: 'wood', bedroom: 'wood', closet: 'wood',
+ kitchen: 'tile', bathroom: 'bath', hall: 'stone', stairs: 'concrete',
+ office: 'carpet', storage: 'concrete', garage: 'concrete', utility: 'concrete',
+ street: 'asphalt'}
+
 // Generated rects carry float dust: the two sides of one shared wall
 // can be recorded a few millimetres apart (57.6275 vs 57.62), and a
 // door on that wall carries a third nearby value. Wall lines are
@@ -120,10 +128,47 @@ export function buildPlan(layout, floor = 0) {
   for (const [a, b] of subtractGaps(mergeIntervals(spans), mergeIntervals(vGaps.get(line) || [])))
    walls.push({x: line, z: q((a + b) / 2), w: WALL_T, d: q(b - a), h: WALL_H})
 
+ // Exterior annotation: a wall segment is exterior when exactly one
+ // side of it is inside a room of this floor; the outward normal
+ // points to the side that is not. Both sides inside = interior.
+ // Neither side inside (a freestanding edge, e.g. a street frontage)
+ // counts as exterior, normal pointing away from the rooms' centroid.
+ const inRoom = (x, z) => rooms.some(r =>
+  Math.abs(x - r.rect[0]) < r.rect[2] / 2 - .01 && Math.abs(z - r.rect[1]) < r.rect[3] / 2 - .01)
+ const centroid = rooms.length
+  ? {x: q(rooms.reduce((s, r) => s + r.rect[0], 0) / rooms.length),
+     z: q(rooms.reduce((s, r) => s + r.rect[1], 0) / rooms.length)} : {x: 0, z: 0}
+ for (const w of walls) {
+  const horiz = w.w >= w.d, off = WALL_T / 2 + .08
+  const aIn = horiz ? inRoom(w.x, w.z + off) : inRoom(w.x + off, w.z)
+  const bIn = horiz ? inRoom(w.x, w.z - off) : inRoom(w.x - off, w.z)
+  let nx = 0, nz = 0
+  if (aIn !== bIn) { const s = aIn ? -1 : 1; if (horiz) nz = s; else nx = s }
+  else if (aIn) { if (horiz) nz = 1; else nx = 1 }
+  else { const dx = w.x - centroid.x, dz = w.z - centroid.z
+   if (Math.abs(dx) > Math.abs(dz)) nx = Math.sign(dx) || 1; else nz = Math.sign(dz) || 1 }
+  w.ext = aIn !== bIn || !aIn
+  w.nx = nx; w.nz = nz
+ }
+
+ // Furniture facing: the generator places every piece against a
+ // wall, so the piece faces away from the nearest room edge, into
+ // the room. yaw uses the game's convention (facing = (sin, cos)).
  const blocks = layout.furniture
   .filter(f => floorRooms.has(f.room))
-  .map(f => ({x: f.at[0], z: f.at[1], w: f.size[0], d: f.size[1],
-   h: COVER_H[f.cover] ?? COVER_H.chest, kind: f.kind, room: f.room}))
+  .map(f => {
+   const room = byId.get(f.room)
+   let yaw = 0
+   if (room) {
+    const [cx, cz, rw, rd] = room.rect
+    const dw = f.at[0] - (cx - rw / 2), de = (cx + rw / 2) - f.at[0]
+    const dn = f.at[1] - (cz - rd / 2), ds = (cz + rd / 2) - f.at[1]
+    const m = Math.min(dw, de, dn, ds)
+    yaw = Math.atan2(m === dw ? 1 : m === de ? -1 : 0, m === dn ? 1 : m === ds ? -1 : 0)
+   }
+   return {x: f.at[0], z: f.at[1], w: f.size[0], d: f.size[1],
+    h: COVER_H[f.cover] ?? COVER_H.chest, kind: f.kind, room: f.room, yaw: q(yaw)}
+  })
 
  const rawEntry = layout.spawns.entries[0] || [0, 0]
  const rawExtraction = layout.spawns.extraction || rawEntry
@@ -226,10 +271,19 @@ export function buildPlan(layout, floor = 0) {
   for (const [dx, dz] of [[.9, 0], [-.9, 0], [0, .9], [0, -.9]]) addNode(p.x + dx, p.z + dz, false)
  addNode(entry.x, entry.z); addNode(extraction.x, extraction.z)
 
+ // Doors on this floor, for the renderer's leaves and porch detail.
+ // The wall segments above already have the gaps cut; this is the
+ // same door set, carried as plain data.
+ const doors = (layout.doors || [])
+  .filter(dr => dr.between.some(id => floorRooms.has(id)))
+  .map(dr => ({x: q(dr.at[0]), z: q(dr.at[1]), w: dr.width, wall: dr.wall,
+   ext: dr.between.includes('exterior')}))
+
  return {walls, blocks, entry, extraction, spawns, entryDir: {x: q(outX), z: q(outZ)},
   objective: objective ? {x: objective.at[0], z: objective.at[1], room: objective.room} : null,
-  enemies, host, bystanders, nodes, bounds, ground,
-  rooms: rooms.map(r => ({id: r.id, name: r.name, type: r.type, rect: r.rect}))}
+  enemies, host, bystanders, nodes, bounds, ground, doors,
+  rooms: rooms.map(r => ({id: r.id, name: r.name, type: r.type, rect: r.rect,
+   floor: FLOOR_KIND[r.type] || 'concrete'}))}
 }
 
 // Which rooms are in view right now: a room is live when an observer
