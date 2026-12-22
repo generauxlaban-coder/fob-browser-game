@@ -76,6 +76,37 @@ export function finish(m,type,name){
    `)
   }
  }
+ if(type!=='cast'&&name!=='@old_wood_floor'){
+  // Every other finish tiles at its physical repeat with a constant sheen,
+  // so large areas read flat, clean and printed at distance. Give them the
+  // cast treatment in world space: a broad tonal drift and matching sheen
+  // variation sampled from the material's own sheet, a mid-frequency mottle
+  // that fades before it can shimmer, and a faint grime line at the foot of
+  // vertical faces. No new textures; the sheet is already loaded.
+  m.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 macroW;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    macroW=(modelMatrix*vec4(position,1.)).xyz;
+   `)
+   shader.fragmentShader=('varying vec3 macroW;\n'+shader.fragmentShader)
+   .replace('#include <map_fragment>',`
+    #include <map_fragment>
+    vec3 mAxis=abs((vec4(normalize(vNormal),0.)*viewMatrix).xyz);
+    vec2 mPlane=vec2(mAxis.x>mAxis.z?macroW.z:macroW.x,macroW.y);
+    vec2 mWP=mAxis.y>.7?macroW.xz:mPlane;
+    float mLow=texture2D(map,mat2(.8,.6,-.6,.8)*mWP*.021).g;
+    float mFoot=max(fwidth(mWP.x),fwidth(mWP.y));
+    float mMid=texture2D(map,mWP*.23).r;
+    diffuseColor.rgb*=clamp(.88+.24*mLow,.9,1.1)*(1.+(mMid-.5)*.07*min(1.,.05/max(mFoot,.001)));
+    float mSkirt=(1.-smoothstep(.02,.5,macroW.y))*(1.-mAxis.y);
+    diffuseColor.rgb*=1.-mSkirt*.13*(.4+.6*mMid);
+   `)
+   .replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor*=clamp(.9+.2*mLow,.88,1.12);
+   `)
+  }
+ }
  if(name==='@old_wood_floor'){
   m.color.set(0xbfa995)
   m.onBeforeCompile=shader=>{
