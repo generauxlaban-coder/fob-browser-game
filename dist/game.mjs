@@ -151,7 +151,7 @@ function views(){
  }
  options[0].onfocus?.()
 }
-function graphics(){sheet('Graphics', (avgFps?avgFps+' FPS  ·  ':'')+r.domElement.width+' × '+r.domElement.height+'  ·  '+(s.quality?'Quality, 30 FPS target':'Performance, 60 FPS target')+'<br>Resolution adjusts with frame rate. Reflections follow movement. Low uses a smaller mirror pass. Dry pavement skips it.',[
+function graphics(){sheet('Graphics', (avgFps?avgFps+' FPS  ·  ':'')+r.domElement.width+' × '+r.domElement.height+'  ·  '+(s.quality?'Quality, 60 FPS target':'Performance, 60 FPS target')+'<br>Resolution adjusts with frame rate. Reflections follow movement. Low uses a smaller mirror pass. Dry pavement skips it.',[
  [s.quality?'QUALITY  ✓':'QUALITY',()=>{s.quality=true;save();resize();graphics()}],
  [!s.quality?'PERFORMANCE  ✓':'PERFORMANCE',()=>{s.quality=false;save();resize();graphics()}],
  [s.lite?'REFLECTIONS  LOW':'REFLECTIONS  FULL',()=>toggle('lite',graphics)],
@@ -538,7 +538,7 @@ function updateHUD(){
   hud('use','RELOAD')
  }
 }
-function frame(t){if(ready){requestAnimationFrame(frame);if(document.hidden||t-prev<(s.quality?31:15))return;}let realDt=Math.min(.32,(t-prev)/1e3),dt=Math.min(.08,realDt);prev=t;let axes=ready?controller(dt):[0,0,0,0],open=!$('panel').hidden,active=ready&&(!open||mission&&s.hard)&&(!mission||live&&!paused)
+function frame(t){if(ready){requestAnimationFrame(frame);if(document.hidden||t-prev<(s.quality?16:15))return;}let realDt=Math.min(.32,(t-prev)/1e3),dt=Math.min(.08,realDt);prev=t;let axes=ready?controller(dt):[0,0,0,0],open=!$('panel').hidden,active=ready&&(!open||mission&&s.hard)&&(!mission||live&&!paused)
 if(active){const wasRecovering=s.sec<s.readyAt;s.sec+=(mission?dt:realDt*s.rate);if(wasRecovering&&s.sec>=s.readyAt)updateDraw=true;clock();if(mission)sim(dt);if(reload>0&&(reload-=dt)<=0){reload=0;me.ammo=24}}
 $('cross').hidden=!(gun.visible&&!open&&!plan&&!droneReturn&&(drill||mission&&live&&!paused))
 if(plan)return drawPlan()
