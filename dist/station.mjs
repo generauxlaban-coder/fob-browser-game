@@ -39,6 +39,11 @@ for(const m of [brick,block,plaster]){
   float vertical=1.-abs((vec4(normalize(vNormal),0.)*viewMatrix).y);
   float runoff=smoothstep(3.03,3.61,masonry.y)*(1.-smoothstep(3.62,4.18,masonry.y));
   diffuseColor.rgb*=mix(vec3(1.),vec3(.88+.65*dirt)*(1.-runoff*.21)*mix(vec3(1.),vec3(.676,.64,.574),low),vertical);
+  `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  // The patina was diffuse-only: the wall's sheen stayed constant, so long
+  // walls still answered light uniformly. Let the same dirt field drive
+  // roughness, rougher where grime and runoff sit, cleaner between.
+  roughnessFactor*=.86+.28*dirt;
   `)
  }
 }
