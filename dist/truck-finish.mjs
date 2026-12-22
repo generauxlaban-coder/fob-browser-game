@@ -47,8 +47,8 @@ const optics=`
   roughnessFactor=.095;
  }
 
- if(body.z>2.875 && abs(abs(body.x)-.788)<.16 && abs(abs(body.y-1.1513)-.102)<.065){
-  vec2 lens=vec2((abs(body.x)-.788)/.15,(abs(body.y-1.1513)-.102)/.066);
+ if(body.z>2.86 && abs(abs(body.x)-.850)<.15 && abs(body.y-1.2813)<.095){
+  vec2 lens=vec2((abs(body.x)-.850)/.14,(body.y-1.2813)/.088);
   float r2=dot(lens,lens);
   float facets=.62+.22*cos(29.*lens.x)+.16*cos(26.*lens.y);
   float reflector=(.31+.22*lens.y+.19*facets)*(1.-smoothstep(.68,1.45,r2)*.77);

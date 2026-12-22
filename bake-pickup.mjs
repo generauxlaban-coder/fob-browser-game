@@ -54,6 +54,7 @@ outline.closePath()
 add(blue,new T.ExtrudeGeometry(outline,{depth:1.91,bevelThickness:.03,bevelSize:.025,bevelSegments:2,curveSegments:14}),.955,0,0,0,-PI/2)
 box(black,0,.385,0,1.64,.19,2.45,.04)
 box(blue,0,1.19,1.89,1.86,.117,1.48,.05,.044)
+box(blue,0,1.262,1.86,1.04,.072,1.52,.032,.044)
 box(blue,0,1.846,-.245,1.69,.104,1.46,.05)
 box(black,0,1.803,-.25,1.59,.052,1.33)
 quad(pane,[-.914,1.209,1.23],[.914,1.209,1.23],[.805,1.83,.469],[-.805,1.83,.469])
@@ -127,45 +128,49 @@ box(black,0,1.105,-2.719,.293,.078,.041,.013)
 box(rim,0,.789,-2.714,1.44,.028,.019,.008)
 box(black,0,.449,-2.697,2,.174,.186,.042)
 box(brushed,0,.421,-2.771,1.94,.091,.064,.027)
-box(blue,0,.566,2.687,1.963,.257,.16,.055)
+box(blue,0,.598,2.768,1.97,.315,.088,.05)
 box(black,0,.415,2.698,1.926,.083,.133,.031)
-box(black,0,.556,2.761,1.15,.142,.042,.021)
+box(black,0,.452,2.730,1.15,.10,.05,.021)
 box(black,0,.918,2.711,1.959,.443,.098,.048)
-// Split grille with two banks of inset cells, chrome bridge and stamped bowtie.
+// 2016-18 LTZ fascia (reference photos 03/07): a 1.34 m grille between the
+// lamps, black openings with two chrome bars each, split by a wide chrome
+// centre bar carrying the bowtie, inside a body-colour surround. The old
+// full-width vertical-slat grille read as a square-body C10.
 for(const j of [-1,1]){
- for(let k=-9;k<=9;k++)box(grey,.059*k,.913+.119*j,2.765,.012,.113,.021)
- for(const h of [.069,.167])box(rim,0,.913+h*j,2.778,1.173,.023,.029,.006)
- box(blue,0,.916+j*.224,2.748,1.85,.052,.062,.012)
- box(rim,j*.572,.916,2.777,.032,.355,.025,.006)
+ box(dark,0,.913+.119*j,2.756,1.30,.196,.026)
+ for(const h of [-.052,.052])box(rim,0,.913+.119*j+h,2.772,1.28,.030,.020,.006)
+ for(let k=-4;k<=4;k++)box(grey,.144*k,.913+.119*j,2.766,.014,.170,.014)
  box(lip,j*.56,1.25,1.91,.112,.019,1.14,.008,.044)
 }
-box(rim,0,.913,2.776,1.915,.052,.037,.009)
+for(const j of [-1,1])box(blue,0,.913+j*.250,2.744,1.44,.066,.055,.012)
+for(const s of [-1,1])box(blue,s*.688,.913,2.744,.075,.566,.055,.012)
+box(rim,0,.913,2.774,1.36,.088,.034,.009)
 for(const [m,z,k] of [[rim,2.798,1],[ [alloy,0xf3ac31],2.808,.8]]){
  box(m,0,.914,z,.277*k,.047*k,.012)
  box(m,0,.914,z,.127*k,.106*k,.013,0,0,-.19)
 }
 for(const s of [-1,1]){
- for(const j of [-1,1]){
-  const y=.915+j*.102
-  box(brushed,s*.765,y,2.767,.321,.143,.028,.018)
-  box(pane,s*.765,y,2.787,.294,.106,.015,.013)
-  box(white,s*.764,y+j*.056,2.799,.294,.012,.01)
- }
- box(amber,s*.931,.918,2.789,.026,.343,.018)
- box(dark,s*.788,.55,2.759,.16,.187,.043,.018)
- box(white,s*.788,.55,2.782,.064,.13,.014,.005)
+ // One wide housing per side, projector lens with the LED daytime strip
+ // along its lower edge and amber at the top-outer corner (photos 03/07).
+ // The stacked pair it replaces read as sealed beams.
+ box(brushed,s*.825,1.045,2.760,.30,.21,.040,.016,0,s*-.10)
+ box(pane,s*.825,1.045,2.783,.268,.172,.012,.008,0,s*-.10)
+ box(white,s*.825,.958,2.790,.268,.017,.008,0,0,s*-.10)
+ box(amber,s*.952,1.098,2.742,.055,.062,.030,.010,0,s*-.35)
+ box(dark,s*.80,.60,2.778,.15,.175,.048,.016)
+ box(white,s*.80,.60,2.806,.062,.125,.012,.005)
  box(red,s*.913,.936,-2.674,.159,.466,.132,.027)
  for(const y of [.766,1.039,1.126])box(red,s*.913,y,-2.747,.128,.053,.012,.005)
  box(black,s*.867,.5,-2.741,.22,.091,.112,.02)
  box(white,s*.913,.858,-2.742,.125,.062,.01)
  box(red,s*.781,.421,-2.804,.195,.028,.012)
- const z=s*2.804
- box(rim,0,.526,z,.324,.163,.016,.007)
+ const z=s<0?-2.804:2.806,py=s<0?.526:.60
+ box(rim,0,py,z,.324,.163,.016,.007)
  // Stamped fleet number 040-217 on the plate, readable from both ends.
  ;[63,102,63,91,6,7].forEach((bits,i)=>{
   for(let j=0;j<7;j++)if(bits&(1<<j)){
    const u=[0,1,1,0,-1,-1,0][j],v=[2,1,-1,-2,-1,1,0][j]
-   box(dark,s*((i-2.5)*.046+u*.014),.526+v*.019,z+s*.009,u?.007:.032,u?.039:.007,.005)
+   box(dark,s*((i-2.5)*.046+u*.014),py+v*.019,z+(s<0?-.009:.007),u?.007:.032,u?.039:.007,.005)
   }
  })
 }
