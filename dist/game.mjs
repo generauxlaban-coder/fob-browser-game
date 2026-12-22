@@ -8,6 +8,7 @@ import {xbox,bindings,assignButton,connected} from './pad.mjs'
 import {unclaimed,collect,serviceSummary} from './service.mjs'
 import {briefing} from './dossier.mjs'
 import {buildPlan,liveRooms} from './mission-build.mjs'
+import {dressGenerated} from './mission-style.mjs'
 import {renderTopDown} from './topdown.mjs'
 import {missionCatalog} from './missions.mjs'
 import {life} from './life.mjs'
@@ -347,8 +348,12 @@ if(genPlan){
  // blocks, occupants at their dataset points, squad at the entry.
  const P=genPlan
  box(0x605f50,P.ground.x,-.12,P.ground.z,P.ground.w,.22,P.ground.d)
- for(const w of P.walls)wall(w.x,w.z,w.w,w.d)
- for(const b of P.blocks)walls.push({x:b.x,z:b.z,w:b.w,d:b.d,h:b.h,o:box(b.h>2?0x6b5a44:oak,b.x,b.h/2,b.z,b.w,b.h,b.d)})
+ // Collision registration is unchanged; the rendering is dressed
+ // from the same plan by mission-style.mjs (FOB finish set, per-kind
+ // furniture), so a generated site wears what the FOB wears.
+ for(const w of P.walls)walls.push({x:w.x,z:w.z,w:w.w,d:w.d,h:w.h,o:site})
+ for(const b of P.blocks)walls.push({x:b.x,z:b.z,w:b.w,d:b.d,h:b.h,o:site})
+ dressGenerated(site,P,{box,round,glow,glass})
  host=person(P.host.x,P.host.z,0x30b78c);host.userData={x:P.host.x,z:P.host.z}
  enemies=P.enemies.map(e=>({x:e.x,z:e.z,obj:person(e.x,e.z,0xc25a32),dead:false,down:false,notice:0,cd:1.4}))
  bystanders=P.bystanders.map(b=>({x:b.x,z:b.z,yaw:0,kind:b.kind,obj:person(b.x,b.z,0x30b78c)}))
