@@ -493,7 +493,7 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   // ---- 4.6 WC -------------------------------------------------------
   B(clinicTile,11.85,.032,17.55,3.1,.015,4.1)
   B(clinicTile,11.85,.7,15.57,3.1,1.4,.03)
-  B(clinicTile,10.37,.7,17.55,.03,1.4,4.1)
+  B(clinicTile,10.125,.7,17.55,.03,1.4,4.1)
   B(clinicTile,13.43,.7,17.55,.03,1.4,4.1)
   B(clinicTile,10.57,.7,19.53,.55,1.4,.03);B(clinicTile,12.57,.7,19.53,1.65,1.4,.03)
   rb(wall,11.45,1.05,16.25,.06,2.1,1.5)
@@ -539,7 +539,11 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   // collision are correct; traversal waits on the floor-height
   // engine, like every upper floor in the game.
   rb(wall,24.6,1.77,21.15,.14,3.54,2.9);rb(wall,24.6,1.77,24.55,.14,3.54,.7)
-  B(wall,24.72,1.05,22.2,.06,2.1,.8);barrier(24.72,22.2,.12,.8)
+  // D7's north leaf sits closed in the opening plane: swung open it
+  // would lie inside the elevator shaft's west wall (x 24.69..24.81
+  // covers the fold-back line), and the old panel there was buried
+  // in that wall with its face coplanar with the wall's face.
+  B(wall,24.6,1.05,23.0,.06,2.1,.8);barrier(24.6,23.0,.12,.8)
   B(wall,25.02,1.05,24.28,.84,2.1,.06);barrier(25.02,24.28,.84,.12)
   B(dark,24.6,2.62,23.4,.06,.4,1.7)
   mark('STAIRS',24.56,2.62,23.4,1.5,.3,'#183639','#fbfaf3',-Math.PI/2)
@@ -579,7 +583,7 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   // face both floors, cab dressed behind them.
   rb(wall,24.75,3.8,21.5,.12,7.6,2.4)
   rb(wall,26.75,3.8,21.5,.12,7.6,2.4)
-  rb(wall,25.75,3.8,20.3,2.12,7.6,.12)
+  rb(wall,25.75,3.8,20.3,1.88,7.6,.12)
   rb(wall,24.95,3.8,22.7,.4,7.6,.12);rb(wall,26.55,3.8,22.7,.4,7.6,.12)
   B(wall,25.75,2.97,22.7,1.2,1.66,.12);B(wall,25.75,6.77,22.7,1.2,1.66,.12)
   B(steel,25.45,1.05,22.7,.6,2.1,.06);B(steel,26.05,1.05,22.7,.6,2.1,.06)
@@ -719,10 +723,10 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   const scuff=mat('@grey_plaster',0x5d7370)
   B(scuff,18.2,.95,15.32,2.3,.5,.02)
   B(scuff,24.75,.95,15.32,1.6,.5,.02)
-  B(scuff,13.25,.95,19.44,5.9,.5,.02)
-  B(scuff,26.9,.95,17.6,.02,.5,3.2)
+  B(scuff,13.25,.95,19.515,5.9,.5,.02)
+  B(scuff,26.13,.95,17.6,.02,.5,3.2)
   B(scuff,11.35,.95,15.32,2.2,.5,.02)
-  for(const bx of [12.3,15.1])B(scuff,bx,.95,11.16,1.5,.5,.02)
+  for(const bx of [12.3,15.1])B(scuff,bx,.95,11.135,1.5,.5,.02)
   B(dark,19.35,.45,24.9,.5,.9,.03);B(dark,20.65,.45,24.9,.5,.9,.03)
 
   let shown='',lastDoorT=null
