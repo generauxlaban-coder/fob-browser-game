@@ -742,7 +742,7 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
    const doorDt=lastDoorT==null?0:Math.min(.5,Math.max(0,(t-lastDoorT)/1000));lastDoorT=t
    tickDoors(doorDt,cam?.position,staff.map(o=>o.position))
    const state=recovery(s),lines=['MEDICAL STATUS']
-   if(state.patients.length)state.patients.forEach((p,i)=>lines.push(`${['BED 1','BED 2'][i]}  ${p.name.toUpperCase()}  ${state.percent}%`))
+   if(state.patients.length)state.patients.forEach((p,i)=>lines.push(`${['BED 1','BED 2'][i]}  ${p.toUpperCase()}  ${state.percent}%`))
    else lines.push('RECOVERY CLEAR','NO INJURIES ON THE BOARD')
    lines.push(state.minutes?`NEXT OPERATOR READY ${state.minutes} MIN`:'ALL OPERATORS READY','RECEPTION OPEN 24 HOURS')
    const key=lines.join('|')
@@ -758,12 +758,12 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
      const p=state.patients[i],cc=b.scr.ctx
      cc.fillStyle='#0d1f24';cc.fillRect(0,0,256,160)
      cc.fillStyle=p?'#ffd166':'#8fe3b0';cc.font='700 25px system-ui'
-     cc.fillText(p?p.name.toUpperCase():'VACANT',14,38)
+     cc.fillText(p?p.toUpperCase():'VACANT',14,38)
      cc.fillStyle='#d7e8e2';cc.font='600 22px system-ui'
      cc.fillText(p?`RECOVERY ${state.percent}%`:'READY',14,76)
      cc.fillText(p?'REST · FLUIDS · OBSERVE':'',14,112)
      b.scr.tex.needsUpdate=true
-     b.patient.userData.id=p?.id||'sand'
+     b.patient.userData.id=p||'sand'
      b.patient.userData.status=p?'patient':null
      b.patient.visible=!!p
     }

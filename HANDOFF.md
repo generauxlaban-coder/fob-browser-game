@@ -697,3 +697,28 @@ changed file), per the shift 8 deploy rule.
   remains built-not-walkable (no floor-height engine). Visual
   verdict is the owner's iPhone check; the device-only list is in
   the shift log at ~/workspace/proactivity/blackline-overnight-medical-log.md.
+
+## Dec 22 2026 evening: boot failure root-caused and fixed
+
+- The ~95% boot failure on the owner's iPhone was the Medical status
+  board: `recovery()` returns the save's injury list as `patients`,
+  and that list is operator name STRINGS everywhere else in the game
+  (hub writes it, joins it, life .includes() it). medical.mjs treated
+  the entries as {name,id} objects, so `p.name.toUpperCase()` threw
+  inside startWorld's first frame on any save with active injuries.
+  Fresh profiles booted; the owner's save could not. Fixed at the
+  data's own contract: board and bed screens render the name string,
+  bed figure id falls back to 'sand'. Regression: medical-test.mjs
+  section 13 builds Medical against an injured save and drives the
+  interior update; it fails on the old code with the device error.
+- The low game frame on iPhone Safari was the DOM layers, not the
+  canvas: #boot/#view/#map/#shade/#turn/#panel were anchored with
+  inset:0 and sized in %/dvh, which resolve against the layout
+  viewport (taller than and offset from the visible screen under
+  Safari chrome). index.html now publishes visualViewport geometry
+  (--vvl/--vvt/--vvw/--vvh, offsets included) and every full-screen
+  layer anchors and sizes from it, 100dvh as fallback. Static gate:
+  loading-test.mjs asserts the layer rules and the variables.
+- Still open: device confirmation on the owner's iPhone (boot with
+  his save, frame fit in both Safari chrome states). Log:
+  ~/workspace/proactivity/blackline-boot-fix-dec22.md.

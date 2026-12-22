@@ -192,5 +192,53 @@ check(!laneWall, `a wall box crosses the D1 entrance lane at ${laneWall ? `${lan
   lineX(18.3, 5.57, 10.2, 13.25, [[11.3, 12.2]], 'upper z=18.3 wall')
 }
 
+// 13. Live-patient board (boot defect, Dec 22 2026: the game failed
+// to boot at ~95% on a save with active injuries). The save's injury
+// list is an array of operator NAME STRINGS: hub.mjs writes it with
+// .map(a => names[a.i]), hub's medical sheet joins it, life.mjs
+// .includes() it, and roster.recovery() hands it back as `patients`.
+// The status board and bed screens must render those strings. The
+// first build above runs with s:1 (no injuries, patients always []),
+// which is why the gates never saw this; here the real builder runs
+// against a save mid-recovery and the interior update is driven the
+// way startWorld's first frame drives it.
+{
+  const drawn = []
+  globalThis.document = {
+    createElement: () => ({
+      width: 0, height: 0, style: {},
+      getContext: () => new Proxy({}, { get: (t, p) => {
+        if (p === 'fillText') return (txt) => drawn.push(String(txt))
+        if (p === 'createLinearGradient' || p === 'createRadialGradient') return () => ({ addColorStop: () => {} })
+        if (p === 'measureText') return () => ({ width: 0 })
+        if (p === 'getImageData') return () => ({ data: new Uint8ClampedArray(4) })
+        return typeof p === 'string' ? (() => {}) : undefined
+      }, set: () => true }),
+    }),
+    createElementNS: () => ({ style: {} }),
+  }
+  const boxes2 = [], rbs2 = [], barriers2 = [], blocks2 = []
+  const root2 = new THREE.Group()
+  const helpers2 = {
+    ...helpers,
+    s: { sec: 7200, readyAt: 7200 + 1800, injuries: ['Kestrel', 'Doc'] },
+    base: root2, blocks: blocks2,
+    rb: (m, x, y, z, w, h, d) => { rbs2.push({ n: m.userData.finishName, x, y, z, w, h, d }) },
+    B: (m, x, y, z, w, h, d) => { boxes2.push({ n: m.userData.finishName, x, y, z, w, h, d }); const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); root2.add(o); return o },
+    barrier: (x, z, w, d) => { barriers2.push({ x, z, w, d }) },
+    put: (g, m, x = 0, y = 0, z = 0, p) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); (p || root2).add(o); return o },
+  }
+  const built = medical(helpers2)
+  built.shell()
+  const update2 = built.interior(root2)
+  const cam2 = { position: new THREE.Vector3(20, 1.7, 22) }
+  let bootError = null
+  try { update2(0, cam2); update2(500, cam2) } catch (e) { bootError = e }
+  check(!bootError, `interior update threw on a save with active injuries: ${bootError && bootError.message}`)
+  check(drawn.some(t => t.includes('KESTREL')), 'status board did not list patient KESTREL')
+  check(drawn.some(t => t === 'KESTREL'), 'bed screen did not show patient KESTREL')
+  check(drawn.some(t => t === 'DOC'), 'bed screen did not show patient DOC')
+}
+
 if (failed) { console.error(`medical-test: ${failed} check(s) failed`); process.exit(1) }
 console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors, D1 lane proven passable on a stalled tick, wall lines continuous')
