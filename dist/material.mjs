@@ -3,7 +3,7 @@ import * as T from './three.module.min.js'
 import {RoundedBoxGeometry} from './round.js'
 import {roughMean} from './finishes.mjs'
 const loader=new T.TextureLoader(),cache={},geom={},paint={},layer={}
-function image(n,linear=false){if(cache[n])return cache[n];const t=loader.load('materials/'+n+'.jpg');if(!linear)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return cache[n]=t}
+function image(n,linear=false){if(cache[n])return cache[n];const t=loader.load('materials/'+n+'.jpg');if(!linear)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return cache[n]=t}
 const sources=['asphalt_03','concrete_wall_007','gravelly_sand','corrugated_iron_02','old_wood_floor','green_metal_rust','metal_plate','denim_fabric','grey_plaster','painted_metal_shutter','fabric_leather_01','wood_table_worn']
 function surface(i,c){
 let key=i+'_'+c;if(paint[key])return paint[key]
@@ -167,7 +167,7 @@ function detail(style){
  d.data[k]=d.data[k+1]=d.data[k+2]=f;d.data[k+3]=255}
  ctx.putImageData(d,0,0)
  for(let j=0;j<(style==='steel'?300:95);j++){let x=rand()*512,y=rand()*512;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*26,y+rand()*(style==='lens'?58:3));ctx.strokeStyle='rgba(45,34,26,0.13)';ctx.lineWidth=rand()*1.45;ctx.stroke()}
- let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return layer[style]=t
+ let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return layer[style]=t
 }
 function finishMat(style,tint){
  let key=style+tint;if(paint[key])return paint[key]
