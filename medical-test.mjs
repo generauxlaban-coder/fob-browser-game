@@ -38,7 +38,7 @@ const helpers = {
 }
 const { shell, interior } = medical(helpers)
 shell()
-interior(root)
+const update = interior(root)
 
 let failed = 0
 const check = (ok, msg) => { if (!ok) { failed++; console.error('FAIL:', msg) } }
@@ -122,5 +122,36 @@ check(audit('pier').reduce((s, p) => s + (p.floors || 1), 0) >= 8, 'corner piers
 const wallLines = audit('wall')
 check(wallLines.length >= 4 && wallLines.every(wl => wl.collider), 'a perimeter wall line has no collider')
 
+// 11. D1 entrance lane (walk defect, Dec 22 2026: floating slats
+// blocked the entry on device). Static: nothing but the two
+// automatic door blocks may cross the lane through the face plane,
+// and no barrier or structural wall box may cross it at body height.
+const lane = { x0: 19.1, x1: 20.9, z0: 24.3, z1: 25.7 }
+check(!barriers.some(b => overlap(rect(b), lane)), 'a barrier crosses the D1 entrance lane')
+const laneBlocks = blocks.filter(b => overlap(rect(b), lane))
+check(laneBlocks.length === 2 && laneBlocks.every(b => b.automatic), 'a non-automatic block crosses the D1 entrance lane')
+const laneWall = [...boxes, ...rbs].find(b => b.n === 'painted_plaster_wall' && b.y - b.h / 2 < 2.0 && b.y + b.h / 2 > .1 && overlap(rect(b), lane))
+check(!laneWall, `a wall box crosses the D1 entrance lane at ${laneWall ? `${laneWall.x},${laneWall.z}` : ''}`)
+// Dynamic: drive the real interior update closure with a camera
+// approaching at sprint speed on a coarse 0.5 s tick cadence (the
+// GPU-fence stall case from game.mjs canDraw). The player is
+// clamped at the leaf plane while the lane is shut, exactly as the
+// colliders clamp him in game. He must be inside within 1.6 s of
+// wall-clock; the old fixed-step tick needed ~2.5 s at this cadence.
+{
+  const cam = { position: new THREE.Vector3(20, 1.7, 29.5) }
+  const laneClear = () => blocks.every(b => !overlap(rect(b), { x0: 19.72, x1: 20.28, z0: 24.6, z1: 25.4 }))
+  let t = 0, insideAt = null
+  update(0, cam)
+  for (let step = 1; step <= 12 && insideAt === null; step++) {
+    t = step * 500
+    update(t, cam)
+    cam.position.z -= Math.min(5.4 * .5, cam.position.z - (laneClear() ? 24.2 : 25.42))
+    if (cam.position.z < 24.4) insideAt = t / 1000
+  }
+  check(insideAt !== null && insideAt <= 1.6, `D1 did not admit a sprinting player on a stalled tick cadence (inside at ${insideAt} s)`)
+  check(laneClear(), 'D1 leaves did not clear the lane once open')
+}
+
 if (failed) { console.error(`medical-test: ${failed} check(s) failed`); process.exit(1) }
-console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors')
+console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors, D1 lane proven passable on a stalled tick')

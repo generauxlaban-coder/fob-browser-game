@@ -219,11 +219,11 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
  }
  function tickDoors(dt,player,people){
   if(!doorLeaves.length||!dt)return
-  const near=p=>p&&Math.abs(p.x-x)<2.3&&Math.abs(p.z-face)<3.0
+  const near=p=>p&&Math.abs(p.x-x)<3.4&&Math.abs(p.z-face)<4.6
   const present=near(player)||people.some(near)
   doorHold=present?1.25:Math.max(0,doorHold-dt)
   const old=doorProgress
-  doorProgress=doorHold?Math.min(1,doorProgress+dt/.68):Math.max(0,doorProgress-dt/.98)
+  doorProgress=doorHold?Math.min(1,doorProgress+dt/.55):Math.max(0,doorProgress-dt/.8)
   if(doorProgress===old)return
   const open=doorProgress*doorProgress*(3-2*doorProgress)*1.08
   for(const leaf of doorLeaves){
@@ -725,11 +725,18 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   for(const bx of [12.3,15.1])B(scuff,bx,.95,11.16,1.5,.5,.02)
   B(dark,19.35,.45,24.9,.5,.9,.03);B(dark,20.65,.45,24.9,.5,.9,.03)
 
-  let shown='',lastT=null
+  let shown='',lastDoorT=null
   return (t,cam)=>{
    if(!room.visible)return
-   const dt=lastT==null?0:Math.min(.05,Math.max(0,t-lastT));lastT=t
-   tickDoors(dt,cam?.position,staff.map(o=>o.position))
+   // D1 runs on wall-clock time, not submitted frames: the render
+   // loop can skip seconds of frames while a GPU fence is pending
+   // (game.mjs canDraw), and the old fixed per-call step (dt clamped
+   // to .05 against a millisecond timestamp) left the leaves shut in
+   // the player's face on device. t is a RAF millisecond timestamp;
+   // the doors get the real elapsed seconds, capped so a long stall
+   // opens them in one step instead of never.
+   const doorDt=lastDoorT==null?0:Math.min(.5,Math.max(0,(t-lastDoorT)/1000));lastDoorT=t
+   tickDoors(doorDt,cam?.position,staff.map(o=>o.position))
    const state=recovery(s),lines=['MEDICAL STATUS']
    if(state.patients.length)state.patients.forEach((p,i)=>lines.push(`${['BED 1','BED 2'][i]}  ${p.name.toUpperCase()}  ${state.percent}%`))
    else lines.push('RECOVERY CLEAR','NO INJURIES ON THE BOARD')
