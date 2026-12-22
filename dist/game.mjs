@@ -8,6 +8,7 @@ import {xbox,bindings,assignButton,connected} from './pad.mjs'
 import {unclaimed,collect,serviceSummary} from './service.mjs'
 import {briefing} from './dossier.mjs'
 import {buildPlan,liveRooms} from './mission-build.mjs'
+import {renderTopDown} from './topdown.mjs'
 import {missionCatalog} from './missions.mjs'
 import {life} from './life.mjs'
 import {dialogue} from './dialogue.mjs'
@@ -454,6 +455,7 @@ function tone(a,f){if(!audio)return;let o=audio.createOscillator(),g=audio.creat
 function scale(){return Math.min((innerHeight-58)/23,innerWidth/34)}
 let cursor={x:0,z:0},drawing=false,lastTap=0
 function drawPlan(){
+if(genPlan)return drawGenPlan()
 let ctx=$('map').getContext('2d'),k=scale(),w=innerWidth,h=innerHeight;ctx.setTransform(2,0,0,2,0,0);ctx.fillStyle='#101c20';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,(h-48)/2);ctx.scale(k,k)
 function rect(x,z,w,d,c){ctx.fillStyle=c;ctx.fillRect(x-w/2,z-d/2,w,d)}
 for(let i=-11;i<=11;i++){rect(0,i,22,.027,'#354447');rect(i,0,.027,22,'#354447')}
@@ -465,9 +467,34 @@ dot(host.userData,'#58e0a6','H');if(padMode){rect(cursor.x,cursor.z,.1,1.3,'whit
 ctx.restore();ctx.font='bold 12px monospace';ctx.fillStyle='#ffcc78';let x=Math.max(10,(w-22*k)/4-53);[live?(paused?'PAUSED':'LIVE  '+fmt(elapsed)):'PREPLAN',roles[me.i%6].toUpperCase()+' / '+(me.i+1),'HP '+me.hp+'   ARM '+me.armor,esc?'ESCORT OP '+(esc.i+1):'H   CIVILIAN','■   EXTRACTION',alarm?'DETECTED':'UNDETECTED'].forEach((t,i)=>ctx.fillText(t,x,28+i*21))
 ctx.fillStyle='#bfd5d3';let right=w/2+11*k;ctx.font='11px monospace';[live&&s.hard?'Orders locked':'Select operator',live&&s.hard?'Real time':'Draw a path','Reach green H','Return to gold','',clockTxt].forEach((t,i)=>ctx.fillText(t,right,28+i*18))
 }
+// Generated-mission planning view: the canonical top-down renderer
+// (topdown.mjs) over the mission's own layout dataset, so the plan
+// map and the 3D site are the same building by construction. Fog rule
+// per the Dec 21 spec: never-seen is BLACK with furniture showing
+// through, previously-seen is memory gray, in-view is full colour.
+// People are drawn only while an operator can actually see them.
+function drawGenPlan(){
+let ctx=$('map').getContext('2d'),w=innerWidth,h=innerHeight;ctx.setTransform(2,0,0,2,0,0)
+let observers=squad.filter(a=>a.hp>0)
+let liveNow=liveRooms(genDesc.layout,observers,(a,b)=>visible(a,b))
+for(let id of liveNow)seenRooms.add(id)
+tdView=renderTopDown(ctx,genDesc.layout,{width:w,height:h,seen:seenRooms,live:liveNow})
+const {scale:ts,ox,oy,minX,minZ}=tdView,X=x=>ox+(x-minX)*ts,Y=z=>oy+(z-minZ)*ts
+ctx.strokeStyle='#e8c33d';ctx.lineWidth=2;ctx.strokeRect(X(exitPoint.x)-6,Y(exitPoint.z)-6,12,12)
+function dot(a,c,t){ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(a.x),Y(a.z),Math.max(3,ts*.5),0,7);ctx.fill();ctx.fillStyle='#101c20';ctx.textAlign='center';ctx.font='bold '+Math.max(8,ts*.62)+'px monospace';ctx.fillText(t,X(a.x),Y(a.z)+Math.max(3,ts*.22))}
+const seenBy=a=>squad.some(o=>o.hp>0&&dist(o,a)<9&&visible(o,a))
+for(let a of squad){if(a.hp<=0)continue;ctx.beginPath();ctx.moveTo(X(a.x),Y(a.z));for(let b of a.path)ctx.lineTo(X(b.x),Y(b.z));ctx.strokeStyle=a===me?'#ffbe4c':'#71a4b7';ctx.lineWidth=Math.max(1,ts*.12);ctx.stroke();dot(a,a===me?'#ffc362':'#8ec6df',a.i+1)}
+for(let e of enemies)if(!e.down&&seenBy(e))dot(e,'#ff8461','!')
+if(seenBy(host.userData))dot(host.userData,'#58e0a6','H')
+for(let b of bystanders)if(seenBy(b))dot(b,'#58e0a6',b.kind==='hostage'?'H':'C')
+if(padMode){ctx.fillStyle='white';ctx.fillRect(X(cursor.x)-1,Y(cursor.z)-7,2,14);ctx.fillRect(X(cursor.x)-7,Y(cursor.z)-1,14,2)}
+ctx.font='bold 12px monospace';ctx.fillStyle='#ffcc78';[live?(paused?'PAUSED':'LIVE  '+fmt(elapsed)):'PREPLAN',roles[me.i%6].toUpperCase()+' / '+(me.i+1),'HP '+me.hp+'   ARM '+me.armor,esc?'ESCORT OP '+(esc.i+1):'H   HOSTAGE','■   EXTRACTION',alarm?'DETECTED':'UNDETECTED'].forEach((t,i)=>ctx.fillText(t,10,28+i*21))
+ctx.fillStyle='#bfd5d3';ctx.font='11px monospace';[live&&s.hard?'Orders locked':'Select operator',live&&s.hard?'Real time':'Draw a path','Reach green H','Return to extraction','',clockTxt].forEach((t,i)=>ctx.fillText(t,w-118,28+i*18))
+}
+function tdPoint(e){if(!tdView)return{x:0,z:0};return{x:(e.clientX-tdView.ox)/tdView.scale+tdView.minX,z:(e.clientY-tdView.oy)/tdView.scale+tdView.minZ}}
 function point(e){let k=scale();return{x:(e.clientX-innerWidth/2)/k,z:(e.clientY-(innerHeight-48)/2)/k}}
-$('map').onpointerdown=e=>{let a=squad.find(a=>a.hp>0&&dist(a,point(e))<.8);if(a){if(a===me&&performance.now()-lastTap<310)return fps();lastTap=performance.now();me=a;showPlan()}if(live&&s.hard)return;drawing=true;if(!a)addPoint(point(e))}
-$('map').onpointermove=e=>{if(drawing&&plan&&!(live&&s.hard)&&dist(me.path.at(-1)||me,point(e))>.35)addPoint(point(e))}
+$('map').onpointerdown=e=>{let p=genPlan?tdPoint(e):point(e),a=squad.find(a=>a.hp>0&&dist(a,p)<.8);if(a){if(a===me&&performance.now()-lastTap<310)return fps();lastTap=performance.now();me=a;showPlan()}if(live&&s.hard)return;drawing=true;if(!a)addPoint(p)}
+$('map').onpointermove=e=>{let p=genPlan?tdPoint(e):point(e);if(drawing&&plan&&!(live&&s.hard)&&dist(me.path.at(-1)||me,p)>.35)addPoint(p)}
 let lookId,stickId,sx,sy
 function inputMode(val){padMode=val;document.body.classList.toggle('pad',val)}
 function unlockAudio(){
@@ -530,7 +557,7 @@ function controller(dt){
   }
   gp[i]=b.pressed
  })
- if(plan){cursor.x=clamp(cursor.x+axes[0]*dt*11,-10,10);cursor.z=clamp(cursor.z+axes[1]*dt*11,-10,10)}return axes}
+ if(plan){cursor.x=clamp(cursor.x+axes[0]*dt*11,mBox?mBox.minX:-10,mBox?mBox.maxX:10);cursor.z=clamp(cursor.z+axes[1]*dt*11,mBox?mBox.minZ:-10,mBox?mBox.maxZ:10)}return axes}
 const drawPos=new T.Vector3(),drawDir=new T.Quaternion()
 let shoulder=0,prev=0,firstRender=true,drawFov=0
 function hud(id,value){const node=$(id);if(node&&node.textContent!==value)node.textContent=value}
