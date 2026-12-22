@@ -81,16 +81,19 @@ for(const s of [-1,1]){
  strip(brushed,[s*.07,1.26,1.186],[s*.78,1.26,1.186],.012)
  box(black,s*1.015,1.29,.896,.27,.058,.082,.023)
  box(black,s*1.103,1.36,.917,.224,.153,.154,.045)
- box(rim,s*1.103,1.39,.957,.222,.093,.1,.034)
+ box(rim,s*1.103,1.385,.925,.226,.115,.165,.034)
  box(rim,s*1.103,1.36,.841,.19,.111,.013,.006)
  for(const z of [-1,-.112,1.132])box(black,s*.986,.817,z,.006,.784,.012)
  for(const z of [-.743,.087]){
   box(black,s*.99,1.075,z,.02,.059,.204,.01)
-  box(rim,s*1.011,1.082,z,.046,.031,.172,.014)
+  box(rim,s*1.016,1.082,z,.052,.036,.19,.016)
  }
  box(black,s*.993,.393,0,.171,.075,2.46,.026)
- box(rim,s*1.08,.398,0,.006,.018,2.357)
- box(rim,s*.987,.62,.063,.019,.028,2.09,.008)
+ box(rim,s*.995,.62,.063,.024,.042,2.09,.008)
+ // Chrome tube running board with a flat step plate and pads (photo 01);
+ // the old .033 tube at the rocker line did not read at all.
+ box(rim,s*1.05,.433,0,.11,.014,2.30,.006)
+ for(const z of [-.65,.59])box(grey,s*1.05,.444,z,.11,.012,.62,.006)
  // Pressed shoulder and rocker relief terminate at the bed joint.
  box(blue,s*.983,1.119,.064,.026,.054,2.095,.012)
  box(lip,s*.984,.51,.064,.017,.027,2.095,.008)
@@ -108,8 +111,16 @@ for(const s of [-1,1]){
   add(blue,new T.TorusGeometry(.438,.036,6,28,PI),s*.976,.42,z,0,PI/2)
   add(black,new T.TorusGeometry(.413,.015,5,28,PI),s*.98,.42,z,0,PI/2)
  }
- for(const z of [-.65,.59])box(grey,s*1.03,.439,z,.133,.014,.66,.006)
- strip(rim,[s*1.074,.386,-1.19],[s*1.074,.386,1.19],.033)
+ strip(rim,[s*1.066,.386,-1.19],[s*1.066,.386,1.19],.040)
+ // SILVERADO block lettering low on the front door (photos 01/02/03),
+ // spelled in a 3x5 pixel font, S toward the nose on both sides.
+ const FONT={S:[7,4,7,1,7],I:[7,2,2,2,7],L:[4,4,4,4,7],V:[5,5,5,5,2],E:[7,4,7,4,7],R:[6,5,6,5,5],A:[2,5,7,5,5],D:[6,5,5,5,6],O:[7,5,5,5,7]}
+ ;[...'SILVERADO'].forEach((ch,li)=>FONT[ch].forEach((row,ri)=>{
+  for(let ci=0;ci<3;ci++)if(row&(4>>ci)){
+   const t=li*.074+ci*.018
+   box(rim,s*.966,.885-ri*.021,s>0?.763-t:.117+t,.008,.019,.016,.002)
+  }
+ }))
  // Slanted Z71 on the rear of each bed side, inlaid red Z and silver numerals.
  const badge=(a,b,m)=>strip(m,[s*.99,1.116+a[1],-2.28+s*a[0]],[s*.99,1.116+b[1],-2.28+s*b[0]],.011)
  const ink=[trim,0xe9231c]
@@ -149,6 +160,13 @@ for(const [m,z,k] of [[rim,2.798,1],[ [alloy,0xf3ac31],2.808,.8]]){
  box(m,0,.914,z,.277*k,.047*k,.012)
  box(m,0,.914,z,.127*k,.106*k,.013,0,0,-.19)
 }
+// Small Z71 low in the grille on the driver side (photo 07): red Z,
+// silver numerals, same 3x5 pixel font as the door lettering.
+const INK=[trim,0xe9231c],BADGE={Z:[7,1,2,4,7],'7':[7,1,1,2,2],'1':[2,2,2,2,7]}
+;[...'Z71'].forEach((ch,li)=>BADGE[ch].forEach((row,ri)=>{
+ for(let ci=0;ci<3;ci++)if(row&(4>>ci))
+  box(li?rim:INK,.44+li*.052+ci*.0135,.8225-ri*.0105,2.786,.0115,.0095,.006,.001)
+}))
 for(const s of [-1,1]){
  // One wide housing per side, projector lens with the LED daytime strip
  // along its lower edge and amber at the top-outer corner (photos 03/07).
