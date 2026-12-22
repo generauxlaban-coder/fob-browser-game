@@ -534,14 +534,66 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   for(const [py,pz] of [[1.85,17.15],[1.85,17.85],[1.4,17.5],[1.35,17.9]])B(white,13.61,py,pz,.02,.2,.16)
   mark('STAFF',15.9,2.35,19.69,.95,.3,'#183639','#fbfaf3')
 
-  // Stair tower, ground level: a closed door and a flight rising
-  // inside. The tower is scenery until an engine floor system exists.
-  rb(wall,27.5,1.77,20.72,.14,3.54,2.14)
-  rb(wall,27.5,1.77,23.88,.14,3.54,2.14)
-  B(dark,27.5,1.05,22.3,.08,2.1,.95)
-  barrier(27.5,22.3,.2,1.0)
-  mark('STAIRS',27.42,2.45,22.3,.95,.3,'#183639','#fbfaf3',-Math.PI/2)
-  for(let k=0;k<9;k++)B(slabMat,29.25,.2+k*.4,24.4-k*.52,1.15,.16,.55)
+  // ---- Section 5: the core. D7 double door, a real dog-leg stair
+  // and the elevator shaft, south-east corner. Geometry and
+  // collision are correct; traversal waits on the floor-height
+  // engine, like every upper floor in the game.
+  rb(wall,24.6,1.77,21.15,.14,3.54,2.9);rb(wall,24.6,1.77,24.55,.14,3.54,.7)
+  B(wall,24.72,1.05,22.2,.06,2.1,.8);barrier(24.72,22.2,.12,.8)
+  B(wall,25.02,1.05,24.28,.84,2.1,.06);barrier(25.02,24.28,.84,.12)
+  B(dark,24.6,2.62,23.4,.06,.4,1.7)
+  mark('STAIRS',24.56,2.62,23.4,1.5,.3,'#183639','#fbfaf3',-Math.PI/2)
+  mark('STAIRS',24.64,2.62,23.4,1.5,.3,'#183639','#fbfaf3',Math.PI/2)
+  note('door',{id:'D7',x:24.6,z:23.4,w:1.6})
+  note('sign',{id:'STAIRS',faces:2})
+  {const ext=put(new T.CylinderGeometry(.07,.07,.5,10),redM,24.42,.8,23.4)
+   B(dark,24.42,1.1,23.4,.05,.1,.05)}
+  // Dog-leg stair: flight A up the east side going north, landing,
+  // flight B back south to FY. Solid tread boxes, a barrier strip
+  // per tread, handrails both sides of both flights.
+  for(let k=0;k<10;k++){
+   const top=(k+1)*.1727,cz=24.55-(k+.5)*.28
+   B(slabMat,29.22,top/2,cz,1.25,top,.28);barrier(29.22,cz,1.25,.28)
+  }
+  B(slabMat,28.5,1.81,21.1,2.8,.18,1.3);barrier(28.5,21.1,2.8,1.3)
+  rb(wall,28.5,.86,20.42,2.8,1.72,.08)
+  B(slabMat,29.9,.86,21.1,.08,1.72,1.3)
+  rb(wall,27.08,.86,20.52,.1,1.72,.15);rb(wall,27.08,.86,21.57,.1,1.72,.35)
+  B(wall,27.08,1.0,21.0,.06,1.68,.8);barrier(27.08,21.0,.12,.8)
+  B(dark,27.03,1.0,20.72,.03,.05,.12)
+  note('door',{id:'D10',x:27.08,z:21.0,w:.8})
+  rb(wall,27.08,1.9,23.17,.12,3.8,2.86)
+  for(let k=0;k<10;k++){
+   const top=1.9+(k+1)*.1727,cz=21.75+(k+.5)*.28
+   B(slabMat,27.82,top/2,cz,1.25,top,.28);barrier(27.82,cz,1.25,.28)
+  }
+  B(slabMat,27.82,3.71,24.69,1.25,.18,.28);barrier(27.82,24.69,1.25,.28)
+  rod(steel,[28.58,1.07,24.55],[28.58,2.8,21.75],.025)
+  rod(steel,[29.83,1.07,24.55],[29.83,2.8,21.75],.025)
+  rod(steel,[27.18,2.8,21.75],[27.18,4.5,24.55],.025)
+  rod(steel,[28.47,2.8,21.75],[28.47,4.5,24.55],.025)
+  rod(steel,[27.12,2.8,20.5],[27.12,2.8,21.7],.025)
+  note('stair',{flights:2,risers:22,tread:.28,landing:1.3,rails:5})
+  ground.under(28.47,22.5,2.85,4.15)
+  // Elevator: shaft walls full height, doors closed on the south
+  // face both floors, cab dressed behind them.
+  rb(wall,24.75,3.8,21.5,.12,7.6,2.4)
+  rb(wall,26.75,3.8,21.5,.12,7.6,2.4)
+  rb(wall,25.75,3.8,20.3,2.12,7.6,.12)
+  rb(wall,24.95,3.8,22.7,.4,7.6,.12);rb(wall,26.55,3.8,22.7,.4,7.6,.12)
+  B(wall,25.75,2.97,22.7,1.2,1.66,.12);B(wall,25.75,6.77,22.7,1.2,1.66,.12)
+  B(steel,25.45,1.05,22.7,.6,2.1,.06);B(steel,26.05,1.05,22.7,.6,2.1,.06)
+  B(steel,25.45,FY+1.05,22.7,.6,2.1,.06);B(steel,26.05,FY+1.05,22.7,.6,2.1,.06)
+  barrier(25.75,22.7,1.2,.12)
+  B(clinicTile,25.75,.03,21.5,1.88,.02,2.28)
+  B(cool,25.75,2.3,21.5,1.2,.04,.8)
+  rod(steel,[24.85,.9,20.45],[24.85,.9,22.55],.02)
+  B(dark,26.5,1.1,22.78,.08,.14,.03);B(dark,26.5,FY+1.1,22.78,.08,.14,.03)
+  mark('ELEVATOR',25.75,2.35,22.78,1.1,.26,'#183639','#fbfaf3')
+  mark('ELEVATOR',25.75,FY+2.35,22.78,1.1,.26,'#183639','#fbfaf3')
+  note('door',{id:'D8',x:25.75,z:22.7,w:1.2})
+  note('sign',{id:'ELEVATOR',faces:2})
+
   // ---- Upper floor (y = FY): recovery ward, consult rooms, offices.
   // Dressed and lit, read from the atrium gallery; not yet walkable.
   B(floor,20,FY+.005,15.3,19.6,.02,8.2)
