@@ -118,7 +118,7 @@ for(const s of [-1,1]){
  ;[...'SILVERADO'].forEach((ch,li)=>FONT[ch].forEach((row,ri)=>{
   for(let ci=0;ci<3;ci++)if(row&(4>>ci)){
    const t=li*.074+ci*.018
-   box(rim,s*.966,.885-ri*.021,s>0?.763-t:.117+t,.008,.019,.016,.002)
+   box(rim,s*.966,.885-ri*.021,s>0?.763-t:.117+t,.008,.019,.016)
   }
  }))
  // Slanted Z71 on the rear of each bed side, inlaid red Z and silver numerals.
@@ -165,7 +165,7 @@ for(const [m,z,k] of [[rim,2.798,1],[ [alloy,0xf3ac31],2.808,.8]]){
 const INK=[trim,0xe9231c],BADGE={Z:[7,1,2,4,7],'7':[7,1,1,2,2],'1':[2,2,2,2,7]}
 ;[...'Z71'].forEach((ch,li)=>BADGE[ch].forEach((row,ri)=>{
  for(let ci=0;ci<3;ci++)if(row&(4>>ci))
-  box(li?rim:INK,.44+li*.052+ci*.0135,.8225-ri*.0105,2.786,.0115,.0095,.006,.001)
+  box(li?rim:INK,.44+li*.052+ci*.0135,.8225-ri*.0105,2.786,.0115,.0095,.006)
 }))
 for(const s of [-1,1]){
  // One wide housing per side, projector lens with the LED daytime strip
