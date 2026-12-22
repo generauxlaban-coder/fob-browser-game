@@ -19,11 +19,16 @@ export function trainingWing(api){
  const gym=name==='Gym',issue=name==='Armory',lock=name==='Lockers',h=gym?5.1:lock?4.4:3.69
  const panel=mat('smooth_concrete_floor',0xf4f3ed)
  panel.color.multiplyScalar(1.78)
+ // Exterior plinth course (FOB exteriors pass): darker cast band at
+ // the foot of the rear and side walls, as on the other buildings.
+ // The face keeps its sill band under the glass.
+ const plinth=mat('smooth_concrete_floor',0x8e8a7d,.85)
  const glass=new T.MeshStandardMaterial({transparent:true,opacity:.28,color:0x7799ab,depthWrite:false,metalness:.5,roughness:.12})
  const pane=(...args)=>{B(glass,...args).castShadow=false}
  const oak=mat('oak_veneer_01',0xebc39a)
  function shell(){
   rb(panel,x,h/2,rear,w,h,.29)
+  B(plinth,x,.21,rear,w+.12,.42,.36)
   for(const j of [-1,1]){
    const a=x+j*w/2,b=x+j*(w/4+.65),span=w/2-1.3
    const sill=gym?.48:issue?2.16:1.46
@@ -38,6 +43,10 @@ export function trainingWing(api){
    if(issue&&j===1){
     // East wall carries the range door: two solid segments, a header,
     // dark frame posts and the opened leaf flat on the inner wall.
+    // The plinth follows the same two segments so the door span
+    // stays clear at grade.
+    B(plinth,a,.21,-29.3,.36,.42,13.4)
+    B(plinth,a,.21,-20.7,.36,.42,1.4)
     rb(panel,a,1.85,-29.3,.27,3.7,13.4)
     rb(panel,a,1.85,-20.7,.27,3.7,1.4)
     B(panel,a,2.98,-22,.27,1.44,1.2)
@@ -45,7 +54,10 @@ export function trainingWing(api){
     B(dark,a,1.13,-21.38,.34,2.26,.14)
     B(dark,32.8,1.12,-23.35,.05,2.24,1.1)
     B(steel,a,.03,-22,.44,.06,1.34)
-   }else rb(panel,a,1.85,z,.27,3.7,d)
+   }else{
+    B(plinth,a,.21,z,.36,.42,d+.12)
+    rb(panel,a,1.85,z,.27,3.7,d)
+   }
    if(gym){
     pane(a,4.35,z,.024,1.3,d)
     for(let i=0;i<=7;i++)B(steel,a,4.35,rear+i*2,.12,1.37,.076)
