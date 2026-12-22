@@ -7,6 +7,8 @@ import {viewmodel} from './carbine.mjs'
 import {xbox,bindings,assignButton,connected} from './pad.mjs'
 import {unclaimed,collect,serviceSummary} from './service.mjs'
 import {briefing} from './dossier.mjs'
+import {buildPlan,liveRooms} from './mission-build.mjs'
+import {missionCatalog} from './missions.mjs'
 import {life} from './life.mjs'
 import {dialogue} from './dialogue.mjs'
 import {hub,kit,mapHTML} from './hub.mjs'
@@ -194,6 +196,11 @@ $('view').addEventListener('webglcontextlost',()=>{sync=null;toast('Graphics pau
 $('view').addEventListener('webglcontextrestored',()=>{resize();r.shadowMap.needsUpdate=true})
 
 let squad=[],enemies=[],host,esc,elapsed,alarm,hurt,usedMap,usedFPS,lock,halt,playerTool,nvg,reload,run,crouch,jump=0,vel=0,lastShot=0,face=0,gun=group(.24,-.24,-.52,cam),exitZ=8.5
+// Generated-mission state (overnight scaffold): the descriptor being
+// played, its build plan, and the generalised routing/bounds/exit the
+// simulation reads. All null on Cedar House and at the FOB, where the
+// original hard-coded values apply unchanged.
+let genDesc=null,genPlan=null,routeNodes=null,mBox=null,exitPoint=null,bystanders=[],seenRooms=new Set(),tdView=null
 gunGroup=gun
 const poseWeapon=viewmodel(gun)
 gun.visible=false
@@ -292,9 +299,27 @@ for(let j=0;j<2;j++){let x=i*(3.85+j*2.34);box(oak,x,1.66,6.15,1.95,1.57,.08);bo
 prop(site,'power_box_01',-7.36,1.37,6.31,.76)
 }
 
-function begin(){drill=null;base.userData?.range?.(-1);document.body.classList.remove('clean');crewNumber=0;droneReturn=null;
+function begin(descriptor){
+const gen=descriptor&&descriptor.layout?descriptor:null
+drill=null;base.userData?.range?.(-1);document.body.classList.remove('clean');crewNumber=0;droneReturn=null;
 close();mission=plan=true;$('time').hidden=true;$('watch').classList.remove('big');live=paused=aim=nvg=run=crouch=esc=alarm=hurt=usedMap=usedFPS=false;elapsed=reload=jump=vel=pitch=0;night=hr<6||hr>=19;playerTool=!s.rifle;root=site;site.visible=true;base.visible=false;site.traverse(o=>{o.release?.();if(o.userData.merged)o.geometry.dispose();if(o.material?.isMeshBasicMaterial&&o.geometry.type==="PlaneGeometry"){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}});site.clear();walls=[];halt='';lock=null
+genDesc=gen;genPlan=gen?buildPlan(gen.layout):null;routeNodes=genPlan?genPlan.nodes:null;mBox=genPlan?genPlan.bounds:null;exitPoint=genPlan?genPlan.extraction:null;bystanders=[];seenRooms=new Set();tdView=null
 function wall(x,z,w,d,h=3,c=0xac9b81){walls.push({x,z,w,d,h,o:box(c,x,h/2,z,w,h,d)})}
+if(genPlan){
+ // Generated mission: the site is built entirely from the build plan
+ // (mission-build.mjs) of a layout that already passed POST inside
+ // the generator. Ground slab, walls with real door gaps, furniture
+ // blocks, occupants at their dataset points, squad at the entry.
+ const P=genPlan
+ box(0x605f50,P.ground.x,-.12,P.ground.z,P.ground.w,.22,P.ground.d)
+ for(const w of P.walls)wall(w.x,w.z,w.w,w.d)
+ for(const b of P.blocks)walls.push({x:b.x,z:b.z,w:b.w,d:b.d,h:b.h,o:box(b.h>2?0x6b5a44:oak,b.x,b.h/2,b.z,b.w,b.h,b.d)})
+ host=person(P.host.x,P.host.z,0x30b78c);host.userData={x:P.host.x,z:P.host.z}
+ enemies=P.enemies.map(e=>({x:e.x,z:e.z,obj:person(e.x,e.z,0xc25a32),dead:false,down:false,notice:0,cd:1.4}))
+ bystanders=P.bystanders.map(b=>({x:b.x,z:b.z,yaw:0,kind:b.kind,obj:person(b.x,b.z,0x30b78c)}))
+ let ox=P.entry.x-P.ground.x,oz=P.entry.z-P.ground.z;const ol=Math.hypot(ox,oz)||1;ox/=ol;oz/=ol
+ squad=Array.from({length:s.team},(_,i)=>{let lat=([-.59,.59,-1.77,1.77,-2.95,2.95])[i%6],row=Math.floor(i/6)*1.3;let x=P.entry.x+ox*row-oz*lat,z=P.entry.z+oz*row+ox*lat;return {x,z,yaw:0,obj:person(x,z,0x425a69),hp:100,armor:40,ammo:24,path:[],i}})
+}else{
 box(0x605f50,0,-.12,0,45,.22,45);box(0x807562,0,.002,-1,16,.02,14)
 for(let i of [-1,1]){wall(i*8,-1,.25,14);wall(i*5,6,6,.24);wall(i*5,-1,6,.22);wall(i*3,-5.55,.2,4.9);wall(i*6,1.5,1.8,1,.97,oak);wall(i*5,-6,1.7,1.1,.9,oak)}
 for(const j of [-1,1]){
@@ -306,13 +331,15 @@ for(let j=-4;j<=4;j++)box(amber,j*.64,.027,9,.32,.02,1.4)
 let pos=pick([[-6,-3],[6,-3],[0,-6],[-4,3.8],[4,3.8]])
 host=person(...pos,0x30b78c);host.userData={x:pos[0],z:pos[1]};enemies=[[-5,-4.7],[5,-4.7],[pick([-2,2]),1.1]].map(([x,z])=>({x,z,obj:person(x,z,0xc25a32),dead:false,down:false,notice:0,cd:1.4}))
 squad=Array.from({length:s.team},(_,i)=>{let x=([-.59,.59,-1.77,1.77,-2.95,2.95])[i%6],z=8+Math.floor(i/6)*1.3;return {x,z,yaw:0,obj:person(x,z,0x425a69),hp:100,armor:40,ammo:24,path:[],i}})
-furnish();batch(site);for(let a of [...squad,...enemies])batch(a.obj);batch(host);me=squad[0];lastSec=-1;clock();showPlan()
+furnish()
+}
+batch(site);for(let a of [...squad,...enemies])batch(a.obj);batch(host);for(let b of bystanders)batch(b.obj);me=squad[0];lastSec=-1;clock();showPlan()
 }
 function showPlan(){plan=true;gun.visible=false;$('map').hidden=false;$('hud').hidden=true;$('plan').hidden=false;let p=$('plan');p.innerHTML='';if(!live)btn(p,'LAUNCH',launch);else if(!s.hard)btn(p,paused?'RESUME':'PAUSE',()=>{paused=!paused;showPlan()});btn(p,'◀',()=>cycle(-1));btn(p,'OP '+(me.i+1),()=>cycle(1));if(!live||!s.hard)btn(p,'CLEAR',()=>me.path=[]);btn(p,'FIRST PERSON',fps);btn(p,'MENU',settings)}
 function launch(){live=true;paused=false;showPlan()}
 function fps(){if(!mission)return;live=usedFPS=true;plan=paused=false;pitch=0;$('map').hidden=true;$('hud').hidden=false;$('plan').hidden=true;gun.visible=true;actions()}
 function cycle(delta){if(!mission)return;let i=me.i;do{i=(i+delta+squad.length)%squad.length}while(squad[i].hp<=0&&i!==me.i);me=squad[i];reload=0;if(plan)showPlan()}
-function home(){drill=null;base.userData?.range?.(-1);droneReturn=null;$('time').hidden=false;mission=plan=live=nvg=aim=run=crouch=false;jump=vel=0;pitch=.079;root=base;base.visible=true;site.visible=gun.visible=false;me=spawn();$('map').hidden=$('plan').hidden=true;$('hud').hidden=false;close();actions();lastSec=-1;clock()}
+function home(){drill=null;base.userData?.range?.(-1);droneReturn=null;$('time').hidden=false;mission=plan=live=nvg=aim=run=crouch=false;jump=vel=0;pitch=.079;genDesc=genPlan=routeNodes=mBox=exitPoint=null;bystanders=[];seenRooms=new Set();tdView=null;root=base;base.visible=true;site.visible=gun.visible=false;me=spawn();$('map').hidden=$('plan').hidden=true;$('hud').hidden=false;close();actions();lastSec=-1;clock()}
 function finish(win,why){baseOps?.log(squad);let before=s.earned.length,report=(win?'RESCUED':why)+' · '+fmt(elapsed)+' · '+squad.filter(a=>a.hp>0).length+'/'+squad.length+' returned · '+(halt||'No alert')
 s.runs.push({win,report,lost:squad.some(a=>a.hp<=0),quiet:!alarm});if(win)[true,squad.length===1,!alarm,!enemies.some(e=>e.dead)&&squad.every(a=>a.hp>0),!usedFPS,!usedMap,squad.length===6&&squad.every(a=>a.hp>0),!hurt,night,s.hard,s.runs.filter(a=>a.win).length>=5,elapsed<60,squad.length===12].forEach((v,i)=>v&&award(i+3))
 save();home();toast('');sheet('After action',report+'<br>'+s.earned.slice(before).map(i=>'◆ '+awards[i][0]).join('<br>'),[['REDEPLOY',brief],['SERVICE RECORD',records]])}
@@ -324,7 +351,7 @@ function blocked(b){
 }
 function free(x,z,radius=.28){
  const lane=!mission&&x>48.48&&x<61.52&&z< -26&&z> -128.4
- if(!lane&&(Math.abs(x)>=(mission?11:65.38)||Math.abs(z)>=(mission?11:53.38)))return false
+ if(!lane&&(mission&&mBox?(x<=mBox.minX||x>=mBox.maxX||z<=mBox.minZ||z>=mBox.maxZ):(Math.abs(x)>=(mission?11:65.38)||Math.abs(z)>=(mission?11:53.38))))return false
  if(!mission&&droneReturn)return true
  for(const b of mission?walls:blocks){
   if(blocked(b))continue
@@ -380,9 +407,10 @@ function segment(a,b){
 let n=Math.ceil(dist(a,b)*10)
 for(let i=1;i<=n;i++)if(!free(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false
 return true}
+const CEDAR_NODES=[[0,7],[0,4],[0,0],[0,-2.1],[-4,-2.1],[4,-2.1],[-5,4],[5,4],[-9,7],[9,7],[-9,-9],[9,-9],[-4,-7],[4,-7],[-7.4,-4],[7.4,-4]].map(([x,z])=>({x,z}))
 function route(a,b){
 if(segment(a,b))return [b]
-const nodes=[a,b,...[[0,7],[0,4],[0,0],[0,-2.1],[-4,-2.1],[4,-2.1],[-5,4],[5,4],[-9,7],[9,7],[-9,-9],[9,-9],[-4,-7],[4,-7],[-7.4,-4],[7.4,-4]].map(([x,z])=>({x,z}))]
+const nodes=[a,b,...(routeNodes||CEDAR_NODES)]
 let q=[[a]],seen=new Set([a])
 for(let chain of q){let cur=chain.at(-1)
 for(let n of nodes)if(!seen.has(n)&&segment(cur,n)){if(n===b)return [...chain.slice(1),b];seen.add(n);q.push([...chain,n])}}
@@ -395,7 +423,8 @@ a.obj.visible=plan||a!==me;a.obj.position.set(a.x,0,a.z);a.obj.rotation.y=PI-a.y
 if(!esc&&dist(a,host.userData)<1.62&&visible(a,host.userData)){esc=a;toast('Civilian following OP '+(1+a.i)+' · Return south')}}
 for(let e of enemies){if(e.down)continue;let a=squad.filter(a=>a.hp>0&&dist(a,e)<(night?5:7.4)&&visible(e,a)).sort((a,b)=>dist(a,e)-dist(b,e))[0];e.notice=clamp(e.notice+dt*(a?1/1.75:-.52),0,1);if(!a)continue;e.obj.rotation.y=Math.atan2(a.x-e.x,a.z-e.z)
 if(e.notice===1){if(!alarm){alarm=true;halt='Detected at '+fmt(elapsed)}e.cd-=dt;if(e.cd<=0){tone(e,115);e.cd=1.7;hurt=true;if(a.armor)a.armor=Math.max(0,a.armor-20);else a.hp-=25;if(a.hp<=0){a.obj.rotation.x=1.55;a.obj.visible=true;if(esc===a)esc=false;if(!squad.some(t=>t.hp>0))return finish(false,'Team lost');if(a===me)cycle(1)}}}}
-if(esc){let h=host.userData;if(dist(h,esc)>1)towards(h,route(h,esc)[0]||esc,dt*4.4);host.position.set(h.x,0,h.z);host.rotation.y=PI-(h.yaw||0);if(Math.abs(esc.x)<3.3&&esc.z>=exitZ&&h.z>7&&Math.abs(h.x)<3.5)return finish(true)}
+if(esc){let h=host.userData;if(dist(h,esc)>1)towards(h,route(h,esc)[0]||esc,dt*4.4);host.position.set(h.x,0,h.z);host.rotation.y=PI-(h.yaw||0);if(genPlan?(dist(esc,exitPoint)<2.4&&dist(h,exitPoint)<3):(Math.abs(esc.x)<3.3&&esc.z>=exitZ&&h.z>7&&Math.abs(h.x)<3.5))return finish(true)}
+for(let b of bystanders){if(b.kind==='hostage'&&esc&&dist(b,host.userData)>1.2)towards(b,host.userData,dt*4.2);b.obj.position.set(b.x,0,b.z);b.obj.rotation.y=PI-(b.yaw||0)}
 }
 let audio
 let rangeNoise
@@ -531,9 +560,9 @@ function updateHUD(){
   hud('area',(droneReturn?'RECON  /  34 M':'FOB / '+hudZone(me.x,me.z))+'  ·  DAY '+pad(1+s.sec/86400))
   hud('status','')
  }else{
-  hud('area','01 / CEDAR HOUSE  ·  DAY '+pad(1+s.sec/86400))
+  hud('area',(genPlan?'GEN '+genDesc.tier.toUpperCase()+' / '+genDesc.difficulty.toUpperCase():'01 / CEDAR HOUSE')+'  ·  DAY '+pad(1+s.sec/86400))
   const n=Math.max(0,...enemies.map(e=>e.down?0:e.notice))
-  hud('tip',esc?'Return to south gate':'Find civilian · green shirt')
+  hud('tip',esc?(genPlan?'Return to extraction':'Return to south gate'):'Find civilian · green shirt')
   hud('status','OP '+(me.i+1)+'   HP '+me.hp+'   ARM '+me.armor+'   '+(reload?'RELOADING':me.ammo+' / 24')+(n?'\n'+(n===1?'DETECTED':'SUSPICION '+Math.round(n*100)+'%'):''))
   hud('use','RELOAD')
  }
@@ -593,6 +622,7 @@ fly(t,mission)
 if(mission){
  for(let a of squad)if(a!==me&&a.hp>0)a.obj.animate(t,dt,cam)
  for(let e of enemies)if(!e.down)e.obj.animate(t,dt,cam)
+ for(let b of bystanders)b.obj.animate(t,dt,cam)
  host.animate(t,dt,cam)
 }else{
  crewTick(t,open?0:realDt,false,focus)
