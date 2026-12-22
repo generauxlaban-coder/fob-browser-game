@@ -1,7 +1,7 @@
 const src=require('fs').readFileSync('dist/game.mjs','utf8'),assert=require('assert')
 function piece(a,b){return src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)))}
 let document={body:{classList:{remove:noop2}}};function noop2(){};let drill=null,baseOps=null,focus=false,crewNumber=0,droneReturn=null;let furnish=()=>{},batch=()=>{},PI=Math.PI,lamp={},day=1,s={sec:0,earned:[],runs:[],team:6},base={},site={traverse(){},clear(){}},gun={},mission,plan,live,paused,aim,nvg,run,crouch,esc,alarm,hurt,usedMap,usedFPS,elapsed,reload,jump,vel,pitch,night,playerTool,root,walls,halt,lock,host,enemies,squad,me,lastSec,hr,exitZ=8.5,clockTxt,scene={},captain={},truck={},coins=[],seed,clocks=[],pass=0
-const pick=a=>a[seed%a.length],noop=()=>{},close=noop,showPlan=noop,box=()=>({visible:true}),sign=noop,person=()=>({rotation:{},position:{set:noop}}),tone=noop,toast=noop,oak=0,amber=0,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pad=n=>String(Math.floor(n)).padStart(2,'0'),$=()=>({classList:{remove:noop}}),wallClock=t=>clocks[0]=t,outClock=t=>clocks[1]=t,award=i=>s.earned.push(i),save=noop,home=()=>mission=false,sheet=noop,brief=noop,records=noop
+const pick=a=>a[seed%a.length],noop=()=>{},close=noop,showPlan=noop,box=()=>({visible:true}),sign=noop,person=()=>({rotation:{},position:{set:noop}}),tone=noop,toast=noop,oak=0,amber=0,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pad=n=>String(Math.floor(n)).padStart(2,'0'),$=()=>({classList:{remove:noop}}),wallClock=t=>clocks[0]=t,outClock=t=>clocks[1]=t,award=i=>s.earned.push(i),save=noop,home=()=>mission=false,sheet=noop,brief=noop,deploy=noop,records=noop
 eval(piece('const awards=','function award')+piece('function fmt','let a=(hr-6)')+piece('captain.visible=','coins.forEach')+'}'+piece('function begin','function showPlan')+piece('function finish','function shoot')+piece('function segment','let audio')+`
 for(let h of [0,6,7,9,12,13,18,19,20,22,24]){s.sec=h*3600+59;clock();assert.equal(clocks[0],clocks[1]);assert.equal(clocks[0],pad(h%24)+':00:59');assert.equal(captain.visible,(h>=7&&h<12)||(h>=13&&h<19));assert.equal(truck.visible,captain.visible)}
 for(seed=0;seed<10;seed++)for(let count of [1,6,12]){s.team=count;begin();addPoint({...host.userData});addPoint({x:0,z:9.5});for(let j=0;j<1200&&mission;j++)sim(1/30);if(mission||!s.runs.at(-1).win)console.log('failed',seed,count,me.x,me.z,host.userData,me.path);else pass++}
@@ -13,13 +13,13 @@ import("./dist/dossier.mjs").then(({briefing,leads})=>{
  assert.equal(leads({earned:[3,5,6,11,12]}).filter(a=>a.known).length,6)
  const districts=eval(require("fs").readFileSync("dist/airfield.mjs","utf8").split("export const districts=")[1].split("export function zone")[0].replaceAll("pi*", "Math.PI*").replaceAll("pi/","Math.PI/"));const mapHTML=()=>"";const elements={},$=key=>elements[key]??={style:{},querySelectorAll:()=>[],append:noop},r={domElement:{width:844,height:390}}
  const body={classList:{remove:noop,add:noop}},document={body,createElement:()=>({classList:{add:noop}})}
- const voiceCatalog={recorded:[]};let zone=()=>'HQ PLAZA',keys,joy,remap,avgFps=0,updateDraw=false,resize=noop,begin=noop,finish=noop,actions=noop,clock=noop,spawn=()=>({x:-6.55,z:16.5})
+ const voiceCatalog={recorded:[]};let zone=()=>'HQ PLAZA',keys,joy,remap,avgFps=0,updateDraw=false,resize=noop,begin=noop,finish=noop,actions=noop,clock=noop,missionCatalog=()=>[],spawn=()=>({x:-6.55,z:16.5})
  Object.assign(s,{team:6,fov:98,rate:12,bind:[]})
  eval('"use strict";'+piece('function drone','function furnish')+piece('function close','function records')+piece('function until','let scaleLimit')+piece('function home','function finish')+`
  const tap=name=>{const choice=options.find(o=>o.textContent===name);assert(choice,name);choice.onclick()}
  $('menu').onclick();tap('GRAPHICS');tap('QUALITY');assert(s.quality);tap('PERFORMANCE');assert(!s.quality)
  tap('REFLECTIONS  FULL');assert(s.lite);tap('WET APRON');assert(s.dry);tap('BACK')
- tap('DEPLOY');assert(options.some(b=>b.textContent==='PLAN MISSION'))
+ tap('DEPLOY');tap('01 · CEDAR HOUSE');assert(options.some(b=>b.textContent==='PLAN MISSION'))
  for(const [name,x] of districts){
  $('menu').onclick();tap('BASE MAP');tap(String(districts.findIndex(a=>a[0]===name)+1).padStart(2,'0')+'  '+name);assert.equal(me.x,x);assert($('panel').hidden)
  }
