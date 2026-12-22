@@ -111,6 +111,54 @@ export function life({base,blocks,cam,s,report}){
   if(a.goal>=stops.length)return 'locker'
   return ({3:'chart',5:'observe',6:'training',13:'remember',16:'observe',19:'chart'})[a.goal]||null
  }
+ // Collision bodies. Goal reservation keeps destinations from being
+ // shared, but paths cross, so residents interpenetrated en route.
+ // After movement, any pair closer than two body radii (0.62 m) is
+ // pushed apart along the connecting axis, capped per tick so it reads
+ // as shouldering past. A push that would land inside a solid cell is
+ // dropped for that resident that tick (checked through the grid's own
+ // nearest-cell map). Mutual dialogue partners keep their spacing.
+ function blocked(x,z){
+  try{
+   const [px,pz]=grid.point(grid.nearest(x,z))
+   return Math.abs(px-x)>.3||Math.abs(pz-z)>.3
+  }catch{return true}
+ }
+ function separate(dt){
+  const cap=Math.min(1.2*dt,.05)
+  for(let i=0;i<people.length;i++){
+   const a=people[i]
+   if(a.absent||!a.o.visible)continue
+   const p=a.o.position
+   for(let j=i+1;j<people.length;j++){
+    const b=people[j]
+    if(b.absent||!b.o.visible)continue
+    if(a.o.userData.partner===b.o)continue
+    const q=b.o.position
+    let dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz),ux,uz
+    if(d<1e-4){const h=(i*31+j*17)%6.283;ux=Math.sin(h);uz=Math.cos(h);d=0}
+    else{ux=dx/d;uz=dz/d}
+    const push=Math.min((.62-d)/2,cap)
+    if(push<=0)continue
+    if(!blocked(p.x-ux*push,p.z-uz*push)){p.x-=ux*push;p.z-=uz*push}
+    if(!blocked(q.x+ux*push,q.z+uz*push)){q.x+=ux*push;q.z+=uz*push}
+   }
+  }
+  // The player is a body too: at ground level residents step around
+  // the camera instead of walking through it. High cameras (flight,
+  // overview) shove nobody.
+  if(cam.position.y<2.6)for(const a of people){
+   if(a.absent||!a.o.visible)continue
+   const p=a.o.position
+   let dx=p.x-cam.position.x,dz=p.z-cam.position.z,d=Math.hypot(dx,dz)
+   if(d<.66){
+    const push=d<1e-4?cap:Math.min(.66-d,cap)
+    if(d<1e-4){dx=1;dz=0;d=1}
+    const nx=p.x+dx/d*push,nz=p.z+dz/d*push
+    if(!blocked(nx,nz)){p.x=nx;p.z=nz}
+   }
+  }
+ }
  function tick(t,dt,drill=false){
   for(const a of people){
    let {o,i}=a
@@ -158,6 +206,7 @@ export function life({base,blocks,cam,s,report}){
    }
    o.visible=true
   }
+  if(dt>0)separate(dt)
   drills.tick(people,dt,drill)
   for(const {o} of people)if(o.visible)o.animate(t,dt,cam)
  }
