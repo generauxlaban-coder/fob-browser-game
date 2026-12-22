@@ -352,8 +352,11 @@ if(genPlan){
  host=person(P.host.x,P.host.z,0x30b78c);host.userData={x:P.host.x,z:P.host.z}
  enemies=P.enemies.map(e=>({x:e.x,z:e.z,obj:person(e.x,e.z,0xc25a32),dead:false,down:false,notice:0,cd:1.4}))
  bystanders=P.bystanders.map(b=>({x:b.x,z:b.z,yaw:0,kind:b.kind,obj:person(b.x,b.z,0x30b78c)}))
- let ox=P.entry.x-P.ground.x,oz=P.entry.z-P.ground.z;const ol=Math.hypot(ox,oz)||1;ox/=ol;oz/=ol
- squad=Array.from({length:s.team},(_,i)=>{let lat=([-.59,.59,-1.77,1.77,-2.95,2.95])[i%6],row=Math.floor(i/6)*1.3;let x=P.entry.x+ox*row-oz*lat,z=P.entry.z+oz*row+ox*lat;return {x,z,yaw:0,obj:person(x,z,0x425a69),hp:100,armor:40,ammo:24,path:[],i}})
+ // Spawn points come from the plan: legalised, exterior-only spots
+ // stepping out from the entry door (a fixed lateral formation can
+ // land an operator inside a neighbouring wing, e.g. the garage
+ // beside a house entry).
+ squad=Array.from({length:s.team},(_,i)=>{let x=P.spawns[i].x,z=P.spawns[i].z;return {x,z,yaw:0,obj:person(x,z,0x425a69),hp:100,armor:40,ammo:24,path:[],i}})
 }else{
 box(0x605f50,0,-.12,0,45,.22,45);box(0x807562,0,.002,-1,16,.02,14)
 for(let i of [-1,1]){wall(i*8,-1,.25,14);wall(i*5,6,6,.24);wall(i*5,-1,6,.22);wall(i*3,-5.55,.2,4.9);wall(i*6,1.5,1.8,1,.97,oak);wall(i*5,-6,1.7,1.1,.9,oak)}

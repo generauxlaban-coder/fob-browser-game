@@ -60,10 +60,35 @@ for (const req of [{tier: 'tiny', seed: 5}, {tier: 'small', seed: 3}, {tier: 'me
  const plan = buildPlan(m.layout)
  const hostiles = m.layout.occupants.filter(o => o.kind === 'hostile')
  assert.equal(plan.enemies.length, hostiles.length, 'every hostile occupant must become an enemy')
- for (let i = 0; i < hostiles.length; i++)
-  assert.deepEqual([plan.enemies[i].x, plan.enemies[i].z], hostiles[i].at, 'enemy points keep dataset order and position')
+ // Plan points are legalised for the simulation's .28 m body radius:
+ // same room as the dataset point, moved at most 1.25 m, and clear of
+ // every wall and block by .3 m so routes can actually reach them.
+ const clearOf = (p, rad = .3) => ![...plan.walls, ...plan.blocks]
+  .some(b => Math.abs(p.x - b.x) < b.w / 2 + rad && Math.abs(p.z - b.z) < b.d / 2 + rad)
+ for (let i = 0; i < hostiles.length; i++) {
+  assert.equal(plan.enemies[i].room, hostiles[i].room, 'enemy stays in its dataset room')
+  assert(Math.hypot(plan.enemies[i].x - hostiles[i].at[0], plan.enemies[i].z - hostiles[i].at[1]) <= 1.25,
+   'enemy legalisation moves a point at most 1.25 m')
+ }
  const hostages = m.layout.occupants.filter(o => o.kind === 'hostage')
- if (hostages.length) assert.deepEqual([plan.host.x, plan.host.z], hostages[0].at, 'first hostage is the escort target')
+ if (hostages.length) {
+  assert.equal(plan.host.room, hostages[0].room, 'first hostage is the escort target, in its room')
+  assert(Math.hypot(plan.host.x - hostages[0].at[0], plan.host.z - hostages[0].at[1]) <= 1.25,
+   'hostage legalisation moves a point at most 1.25 m')
+ }
+ for (const p of [...plan.enemies, ...(plan.host ? [plan.host] : []), ...plan.bystanders,
+   ...plan.nodes, plan.entry, plan.extraction])
+  assert(clearOf(p), 'every plan point is radius-clear of walls and blocks')
+ // Squad spawns: six legalised points, all in exterior space (never
+ // inside a room - a neighbouring wing beside the entry door must
+ // not swallow an operator).
+ assert.equal(plan.spawns.length, 6, 'plan lays out six squad spawn points')
+ for (const p of plan.spawns) {
+  assert(clearOf(p), 'every spawn point is radius-clear')
+  for (const r of plan.rooms)
+   assert(Math.abs(p.x - r.rect[0]) >= r.rect[2] / 2 + .3 || Math.abs(p.z - r.rect[1]) >= r.rect[3] / 2 + .3,
+    'spawn points stay outside every room')
+ }
  assert.equal(plan.bystanders.length, m.layout.occupants.length - hostiles.length - (hostages.length ? 1 : 0),
   'remaining hostages and civilians are bystanders')
  const floorRooms = new Set(m.layout.floors[0].rooms)

@@ -125,41 +125,108 @@ export function buildPlan(layout, floor = 0) {
   .map(f => ({x: f.at[0], z: f.at[1], w: f.size[0], d: f.size[1],
    h: COVER_H[f.cover] ?? COVER_H.chest, kind: f.kind, room: f.room}))
 
- const occupants = layout.occupants || []
- const enemies = occupants.filter(o => o.kind === 'hostile')
-  .map(o => ({x: o.at[0], z: o.at[1], room: o.room}))
- const hostages = occupants.filter(o => o.kind === 'hostage')
- const host = hostages.length ? {x: hostages[0].at[0], z: hostages[0].at[1], room: hostages[0].room} : null
- const bystanders = [
-  ...hostages.slice(1).map(o => ({x: o.at[0], z: o.at[1], kind: 'hostage', room: o.room})),
-  ...occupants.filter(o => o.kind === 'civilian')
-   .map(o => ({x: o.at[0], z: o.at[1], kind: 'civilian', room: o.room}))
- ]
-
- const entry = layout.spawns.entries[0] || [0, 0]
- const extraction = layout.spawns.extraction || entry
+ const rawEntry = layout.spawns.entries[0] || [0, 0]
+ const rawExtraction = layout.spawns.extraction || rawEntry
  const objective = layout.spawns.objective || null
 
  let minX = 1e9, minZ = 1e9, maxX = -1e9, maxZ = -1e9
  const grow = (x, z) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z) }
  for (const r of rooms) { grow(r.rect[0] - r.rect[2] / 2, r.rect[1] - r.rect[3] / 2); grow(r.rect[0] + r.rect[2] / 2, r.rect[1] + r.rect[3] / 2) }
- grow(entry[0], entry[1]); grow(extraction[0], extraction[1])
+ grow(rawEntry[0], rawEntry[1]); grow(rawExtraction[0], rawExtraction[1])
  const bounds = {minX: q(minX - 3), minZ: q(minZ - 3), maxX: q(maxX + 3), maxZ: q(maxZ + 3)}
  const ground = {x: q((bounds.minX + bounds.maxX) / 2), z: q((bounds.minZ + bounds.maxZ) / 2),
   w: q(bounds.maxX - bounds.minX), d: q(bounds.maxZ - bounds.minZ)}
 
- const nodeKeys = new Set(), nodes = []
- const addNode = (x, z) => {
-  const key = q(x).toFixed(1) + ',' + q(z).toFixed(1)
-  if (nodeKeys.has(key)) return
-  nodeKeys.add(key); nodes.push({x: q(x), z: q(z)})
+ // Point legalisation. The generator places occupants with .25 m
+ // clearance from furniture; the simulation's body radius is .28 m,
+ // so a dataset point can be unroutable by centimetres (a hostage
+ // standing .27 m from a bed can never be pathed to: every segment
+ // endpoint must be radius-clear). The plan therefore nudges every
+ // point it hands the simulation to the nearest radius-clear spot,
+ // staying inside the point's own room when it has one. The dataset
+ // itself is never modified.
+ const RAD = .3
+ const pointClear = (x, z) => {
+  if (x <= bounds.minX + RAD || x >= bounds.maxX - RAD || z <= bounds.minZ + RAD || z >= bounds.maxZ - RAD) return false
+  for (const b of [...walls, ...blocks])
+   if (Math.abs(x - b.x) < b.w / 2 + RAD && Math.abs(z - b.z) < b.d / 2 + RAD) return false
+  return true
  }
- for (const r of rooms) addNode(r.rect[0], r.rect[1])
- for (const door of layout.doors) if (door.between.some(id => floorRooms.has(id))) addNode(door.at[0], door.at[1])
- addNode(entry[0], entry[1]); addNode(extraction[0], extraction[1])
+ const legalise = (x, z, room = null, extra = null) => {
+  if (pointClear(x, z) && (!extra || extra(x, z))) return {x, z}
+  for (let r = .1; r <= 1.2; r += .1) {
+   const steps = Math.max(8, Math.round(r * 16))
+   for (let i = 0; i < steps; i++) {
+    const a = i / steps * Math.PI * 2, nx = q(x + Math.cos(a) * r), nz = q(z + Math.sin(a) * r)
+    if (room && (Math.abs(nx - room.rect[0]) > room.rect[2] / 2 - .35 || Math.abs(nz - room.rect[1]) > room.rect[3] / 2 - .35)) continue
+    if (pointClear(nx, nz) && (!extra || extra(nx, nz))) return {x: nx, z: nz}
+   }
+  }
+  return {x, z}
+ }
 
- return {walls, blocks, entry: {x: entry[0], z: entry[1]},
-  extraction: {x: extraction[0], z: extraction[1]},
+ const occupants = layout.occupants || []
+ const enemies = occupants.filter(o => o.kind === 'hostile')
+  .map(o => ({...legalise(o.at[0], o.at[1], byId.get(o.room)), room: o.room}))
+ const hostages = occupants.filter(o => o.kind === 'hostage')
+ const host = hostages.length ? {...legalise(hostages[0].at[0], hostages[0].at[1], byId.get(hostages[0].room)), room: hostages[0].room} : null
+ const bystanders = [
+  ...hostages.slice(1).map(o => ({...legalise(o.at[0], o.at[1], byId.get(o.room)), kind: 'hostage', room: o.room})),
+  ...occupants.filter(o => o.kind === 'civilian')
+   .map(o => ({...legalise(o.at[0], o.at[1], byId.get(o.room)), kind: 'civilian', room: o.room}))
+ ]
+ const entry = legalise(rawEntry[0], rawEntry[1])
+ const extraction = legalise(rawExtraction[0], rawExtraction[1])
+
+ // Squad spawns. The entry point sits 1.6 m outside one exterior
+ // door, but a neighbouring wing can stand right beside it (a house
+ // whose garage wall runs past the front door): a fixed formation
+ // offset around the entry can land an operator inside that wing.
+ // The plan therefore lays out six spawn points itself, stepping
+ // outward from the entry door along its outward normal, every
+ // point legalised and constrained to exterior space (never inside
+ // any room of the built floor).
+ const entryDoor = (layout.doors || [])
+  .filter(dr => dr.between.includes('exterior'))
+  .sort((a, b) => Math.hypot(a.at[0] - rawEntry[0], a.at[1] - rawEntry[1]) -
+   Math.hypot(b.at[0] - rawEntry[0], b.at[1] - rawEntry[1]))[0]
+ let outX = entry.x - ground.x, outZ = entry.z - ground.z
+ if (entryDoor) { outX = entry.x - entryDoor.at[0]; outZ = entry.z - entryDoor.at[1] }
+ const outLen = Math.hypot(outX, outZ) || 1
+ outX /= outLen; outZ /= outLen
+ const outsideRooms = (x, z) => !rooms.some(r =>
+  Math.abs(x - r.rect[0]) < r.rect[2] / 2 + .3 && Math.abs(z - r.rect[1]) < r.rect[3] / 2 + .3)
+ const spawns = []
+ for (let i = 0; i < 6; i++) {
+  const back = .55 + .65 * Math.floor(i / 2), side = (i % 2 ? .5 : -.5)
+  const p = legalise(q(entry.x + outX * back - outZ * side), q(entry.z + outZ * back + outX * side), null, outsideRooms)
+  spawns.push(outsideRooms(p.x, p.z) && pointClear(p.x, p.z) ? p : entry)
+ }
+
+ const nodeKeys = new Set(), nodes = []
+ const addNode = (x, z, must = true) => {
+  const p = legalise(x, z)
+  if (!must && !pointClear(p.x, p.z)) return
+  const key = q(p.x).toFixed(1) + ',' + q(p.z).toFixed(1)
+  if (nodeKeys.has(key)) return
+  nodeKeys.add(key); nodes.push(p)
+ }
+ for (const r of rooms) {
+  addNode(r.rect[0], r.rect[1])
+  // Quarter points: centrelines get blocked by furniture often
+  // enough that a room needs more than one anchor.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+   addNode(r.rect[0] + sx * r.rect[2] / 4, r.rect[1] + sz * r.rect[3] / 4, false)
+ }
+ for (const door of layout.doors) if (door.between.some(id => floorRooms.has(id))) addNode(door.at[0], door.at[1])
+ // Approach points around every occupant: a person standing in a
+ // furniture pocket (a hostage beside a bed) is reachable from open
+ // floor nearby even when the room-centre line to them is blocked.
+ for (const p of [...enemies, ...(host ? [host] : []), ...bystanders])
+  for (const [dx, dz] of [[.9, 0], [-.9, 0], [0, .9], [0, -.9]]) addNode(p.x + dx, p.z + dz, false)
+ addNode(entry.x, entry.z); addNode(extraction.x, extraction.z)
+
+ return {walls, blocks, entry, extraction, spawns, entryDir: {x: q(outX), z: q(outZ)},
   objective: objective ? {x: objective.at[0], z: objective.at[1], room: objective.room} : null,
   enemies, host, bystanders, nodes, bounds, ground,
   rooms: rooms.map(r => ({id: r.id, name: r.name, type: r.type, rect: r.rect}))}
