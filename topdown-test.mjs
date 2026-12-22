@@ -186,4 +186,38 @@ function stubCtx() {
  assert(!ctx.calls.some(c => blueDominant(c.fillStyle) || blueDominant(c.strokeStyle)), 'no recorded colour may read as blue')
  console.log('Fog is a neutral black wash with the full layout under it')
 }
+// Plan-view renderer (dist/planview.mjs): the pure geometry the GPU
+// compositor is built on. Vision polygons must stop at walls, spill
+// through door gaps, and respect the facing cone; the fit must keep
+// the renderTopDown transform shape.
+{
+ const {visionPolygon, pointInPolygon, fitView, rayHit} = await import('./dist/planview.mjs')
+ // One wall box centred (0,-3), 4 wide, .3 deep: a ray north from the
+ // origin hits its face at z=-2.85; a ray south runs free.
+ const wall = [{x: 0, z: -3, w: 4, d: .3}]
+ assert(Math.abs(rayHit(0, 0, 0, -1, wall) - 2.85) < 1e-9, 'ray should stop at the wall face')
+ assert.equal(rayHit(0, 0, 0, 1, wall), Infinity, 'ray away from the wall runs free')
+ // Facing north (dir (0,-1) in game convention): the polygon reaches
+ // the wall face ahead, only the 1.15 m disc behind.
+ const poly = visionPolygon(0, 0, 0, -1, 11, 1.134, wall)
+ assert(poly.some(([x, z]) => Math.abs(z + 2.85) < .05 && Math.abs(x) < .4), 'cone should terminate on the wall face')
+ assert(!poly.some(([, z]) => z > 1.2), 'behind the operator only the near disc is visible')
+ assert(poly.some(([, z]) => z > 1 && z <= 1.2), 'the near disc should be part of the polygon')
+ assert(pointInPolygon(0, -2, poly), 'a point just ahead inside the cone is observed')
+ assert(!pointInPolygon(0, -5, poly), 'a point behind the wall is not observed')
+ assert(!pointInPolygon(3, 2, poly), 'a point outside the disc behind is not observed')
+ // A gap in the wall (two boxes) lets the cone spill through.
+ const gapped = [{x: -1.6, z: -3, w: 2.8, d: .3}, {x: 1.6, z: -3, w: 2.8, d: .3}]
+ const spill = visionPolygon(0, 0, 0, -1, 11, 1.134, gapped)
+ assert(spill.some(([, z]) => z < -4), 'sight should spill through the door gap')
+ assert(pointInPolygon(0, -5, spill), 'the room beyond the gap is observed through it')
+ // Fit: transform shape matches the plan renderer's contract and the
+ // bounds land inside the padded viewport.
+ const v = fitView({minX: -8, minZ: -8, maxX: 8, maxZ: 10}, 932, 430)
+ assert(v.scale > 0 && v.halfW > 0 && v.halfH > 0)
+ const X = x => v.ox + (x - v.minX) * v.scale, Y = z => v.oy + (z - v.minZ) * v.scale
+ assert(X(-8) >= 18 && X(8) <= 932 - 18 && Y(-8) >= 56 && Y(10) <= 430 - 60, 'fitted bounds stay inside the padding')
+ assert(Math.abs(v.cx - (v.minX + (932 / 2 - v.ox) / v.scale)) < 1e-9, 'camera centre matches the transform')
+ console.log('Plan-view vision polygons stop at walls, spill through gaps, and the fit holds its transform')
+}
 console.log('Top-down foundation checks passed')
