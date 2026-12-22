@@ -153,5 +153,44 @@ check(!laneWall, `a wall box crosses the D1 entrance lane at ${laneWall ? `${lan
   check(laneClear(), 'D1 leaves did not clear the lane once open')
 }
 
+// 12. Wall continuity (walk defect, Dec 22 2026: interior walls did
+// not connect). Interior wall segments systematically stopped
+// ~0.175 short of the shell faces and left slits at partition
+// T-joins. Probe each wall line at 5 cm steps: every probe outside
+// a designed door opening must land inside a wall box whose height
+// band contains the probe height.
+{
+  const wallRects = [...boxes, ...rbs].filter(b => b.n === 'painted_plaster_wall')
+  const covered = (x, z, y) => wallRects.some(b => b.y - b.h / 2 < y && b.y + b.h / 2 > y &&
+    x > b.x - b.w / 2 - .01 && x < b.x + b.w / 2 + .01 && z > b.z - b.d / 2 - .01 && z < b.z + b.d / 2 + .01)
+  const inOpen = (v, opens) => opens.some(([a, b]) => v > a && v < b)
+  const lineX = (z, y, from, to, opens, label) => {
+    for (let x = from; x <= to; x += .05) {
+      if (inOpen(x, opens)) continue
+      check(covered(x, z, y), `${label}: gap at x ${x.toFixed(2)}`)
+    }
+  }
+  const lineZ = (x, y, from, to, opens, label) => {
+    for (let z = from; z <= to; z += .05) {
+      if (inOpen(z, opens)) continue
+      check(covered(x, z, y), `${label}: gap at z ${z.toFixed(2)}`)
+    }
+  }
+  // Ground lines (probe height 1.77, mid wall).
+  lineX(15.4, 1.77, 10.2, 29.8, [[17.7, 18.7], [24.1, 25.1], [26.17, 28.47], [28.45, 29.35]], 'ground z=15.4 wall')
+  lineX(15.5, 1.77, 10.2, 16.85, [], 'ground z=15.5 wall')
+  lineX(19.6, 1.77, 10.2, 16.85, [[10.85, 11.75], [15.45, 16.35]], 'ground z=19.6 wall')
+  lineZ(16.75, 1.77, 11.2, 15.35, [[13.9, 14.9]], 'ground x=16.75 partition (D11)')
+  lineZ(21.45, 1.77, 11.2, 15.35, [], 'ground x=21.45 partition')
+  lineZ(26.05, 1.77, 11.2, 15.35, [], 'ground x=26.05 partition')
+  // Upper lines (probe height FY+1.77 = 5.57).
+  lineX(15.4, 5.57, 10.2, 29.8, [[17.3, 18.3], [19.5, 20.48], [23.93, 24.93], [27.48, 28.5]], 'upper z=15.4 wall')
+  lineZ(18.75, 5.57, 11.2, 15.35, [], 'upper x=18.75 partition')
+  lineZ(22.55, 5.57, 11.2, 15.35, [], 'upper x=22.55 partition')
+  lineZ(26.15, 5.57, 11.2, 15.35, [], 'upper x=26.15 partition')
+  lineX(15.5, 5.57, 10.2, 13.25, [], 'upper z=15.5 wall')
+  lineX(18.3, 5.57, 10.2, 13.25, [[11.3, 12.2]], 'upper z=18.3 wall')
+}
+
 if (failed) { console.error(`medical-test: ${failed} check(s) failed`); process.exit(1) }
-console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors, D1 lane proven passable on a stalled tick')
+console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors, D1 lane proven passable on a stalled tick, wall lines continuous')
