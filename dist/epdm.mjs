@@ -21,8 +21,8 @@ export function track(T,put,cx=57,cz=-4,sections=8){
  }
  const map=new T.CanvasTexture(c)
  map.wrapS=map.wrapT=T.RepeatWrapping
- map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- const m=new T.MeshStandardMaterial({map,color:0x9ba2a8,envMapIntensity:.18,roughness:.96,metalness:0,bumpMap:map,bumpScale:.00065,vertexColors:true})
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ const m=new T.MeshStandardMaterial({map,color:0x9ba2a8,envMapIntensity:.18,roughness:.96,metalness:0,bumpMap:map,bumpScale:.0016,vertexColors:true})
  for(let i=0;i<sections;i++){
   const g=new T.PlaneGeometry(2.02,1.554,1,4)
   const {position:p,uv}=g.attributes
