@@ -226,7 +226,7 @@ function adapt(dt){
  else if(avgFps>=(s.quality?30:59))scaleLimit=Math.min(1,scaleLimit+.05)
  if(prev!==scaleLimit)renderScale()
 }
-function resize(){let vw=$('view').clientWidth||innerWidth,vh=$('view').clientHeight||innerHeight;r.setSize(vw,vh,false);scaleLimit=1;renderScale();cam.aspect=vw/vh;cam.updateProjectionMatrix();$('map').width=innerWidth*2;$('map').height=innerHeight*2}
+function resize(){const vv=window.visualViewport,c=$('view');let vw=Math.round(vv&&vv.width||c.clientWidth||innerWidth),vh=Math.round(vv&&vv.height||c.clientHeight||innerHeight);c.style.width=vw+'px';c.style.height=vh+'px';r.setSize(vw,vh,false);scaleLimit=1;renderScale();cam.aspect=vw/vh;cam.updateProjectionMatrix();$('map').width=vw*2;$('map').height=vh*2}
 onresize=resize;if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize()
 $('view').addEventListener('webglcontextlost',()=>{sync=null;toast('Graphics paused · waiting for recovery')})
 $('view').addEventListener('webglcontextrestored',()=>{resize();r.shadowMap.needsUpdate=true})
@@ -735,6 +735,10 @@ actions();clock()
 startWorld().catch(error=>{
  console.error(error)
  boot.querySelector('span').textContent='BASE LOAD FAILED · TAP TO RETRY'
+ // Name the failure on the boot screen itself: on a phone there is no
+ // console to read, and the message is what separates an asset failure
+ // from a load stall from the GPU gate.
+ try{const d=document.createElement('div');d.style.cssText='font:10px monospace;color:#f3ca82;max-width:86vw;margin:12px auto 0;white-space:pre-wrap;word-break:break-word';d.textContent='['+String(error&&error.message||error)+']';boot.append(d)}catch{}
  boot.onclick=()=>location.reload()
 })
 addEventListener('pagehide',save);setInterval(save,10000)
