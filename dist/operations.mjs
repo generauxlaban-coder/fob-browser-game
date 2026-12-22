@@ -131,12 +131,12 @@ export function operations({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,put,rod,
   const texture=new T.CanvasTexture(chart())
   texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
   const display=new T.MeshBasicMaterial({map:texture})
-  table(-16.5,-2.9,2.95,1.84,dark,.92)
-  put(new T.PlaneGeometry(2.78,1.67),display,-16.5,.963,-2.9).rotation.x=-Math.PI/2
-  for(const j of [-1,1])B(steel,-16.5,.963,-2.9+j*.9,2.95,.033,.05)
+  table(-16.1,-2.9,2.95,1.84,dark,.92)
+  put(new T.PlaneGeometry(2.78,1.67),display,-16.1,.963,-2.9).rotation.x=-Math.PI/2
+  for(const j of [-1,1])B(steel,-16.1,.963,-2.9+j*.9,2.95,.033,.05)
   fixture(room,'clipboard',-15.6,.97,-3.3,.24,.2)
-  fixture(room,'plastic_thermos',-17.9,.97,-2.2,.085)
-  worker('sand',-16.5,-1.5,Math.PI,{plain:true,pose:'chart'})
+  fixture(room,'plastic_thermos',-17.3,.97,-2.2,.085)
+  worker('sand',-16.1,-1.5,Math.PI,{plain:true,pose:'chart'})
   // Analyst desks on the open floor: screens, paper, stationery.
   table(-12.6,-0.9,3.2,1.02,oak)
   screen(-13.2,-1.05,1.26);screen(-11.9,-1.05,.91)
