@@ -77,7 +77,7 @@ function sleeveMask(g){
  return limb
 }
 const rigs=new Map()
-function rig(src,id,staff,dye){
+function rig(src,id,staff,dye,skinTone){
  const g=src.geometry,h=g.boundingBox.max.y
  let bones=[]
  function joint(p,x,y,z){
@@ -157,6 +157,23 @@ function rig(src,id,staff,dye){
    roughnessFactor=clamp(roughnessFactor-.17*skinTint+.08*grain*detail,.43,.96);
   `)
  }
+ // Per-figure skin tone (userData.skin, an [r,g,b] multiplier): the
+ // Medical redesign (plan section 7) extends the dye system from
+ // clothes to skin. The mask reuses the textile pass's own signals:
+ // warm pixels (r over b) that are neither deep shadow (hair, boots)
+ // nor blue-dominant fabric. Figures without a tone are untouched.
+ if(skinTone){
+  const woven=m.onBeforeCompile,wkey=m.customProgramCacheKey()
+  m.customProgramCacheKey=()=>wkey+'-skin-'+skinTone.join('-')
+  m.onBeforeCompile=sh=>{
+   woven.call(m,sh)
+   sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec3 skinBase=diffuseColor.rgb;
+    float skinMask=smoothstep(.01,.08,skinBase.r-skinBase.b)*(1.-smoothstep(.008,.11,max(skinBase.r,max(skinBase.g,skinBase.b))))*(1.-smoothstep(.04,.22,(skinBase.b-max(skinBase.r,skinBase.g))/max(.001,skinBase.b)));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(${skinTone.join(',')}),skinMask);
+   `)
+  }
+ }
  const skin=new T.SkinnedMesh(rigs.get(id),m)
  skin.add(hip);skin.updateMatrixWorld(true);skin.bind(new T.Skeleton(bones));skin.castShadow=skin.receiveShadow=true;skin.boundingSphere=new T.Sphere(new T.Vector3(0,.96,0),1.21);skin.frustumCulled=true
  // A shadow pass can cache the previous skeleton for the next colour pass.
@@ -179,7 +196,7 @@ export function member(parent,id,x,z,yaw=0,look){
  feet.material.visible=false
  placed(asset(id).then(src=>{
   if(disposed)return
-  body=rig(src,id,person.userData.staff,person.userData.dye);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
+  body=rig(src,id,person.userData.staff,person.userData.dye,person.userData.skin);body.skin.scale.setScalar(heights[id]/src.geometry.boundingBox.max.y)
   // userData.plain leaves an operator model in its base uniform, with no
   // helmet or vest: working dress for roles like the clinic corpsman.
   body.kit=person.userData.plain?null:dress(body,id,look)

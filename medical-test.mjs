@@ -1,0 +1,126 @@
+// Medical placement audit (redesign plan section 12). Runs the real
+// medical() builder headlessly with recording placement helpers and
+// checks the plan's rules against the audit entries the module
+// records plus the raw box/barrier stream: door gaps actually open,
+// the D11 regression (Recovery once had no door), the status board
+// clear of D6, the elevator clear zones, desk heights and contents,
+// bed placement, the dog-leg stair numbers, two reflectors only.
+globalThis.document = {
+  createElement: () => ({
+    width: 0, height: 0,
+    getContext: () => new Proxy({}, { get: (t, p) => {
+      if (p === 'createLinearGradient' || p === 'createRadialGradient') return () => ({ addColorStop: () => {} })
+      if (p === 'measureText') return () => ({ width: 0 })
+      if (p === 'getImageData') return () => ({ data: new Uint8ClampedArray(4) })
+      return typeof p === 'string' ? (() => {}) : undefined
+    }, set: () => true }),
+    style: {},
+  }),
+  createElementNS: () => ({ style: {} }),
+}
+const THREE = await import('./dist/three.module.min.js')
+const { medical, medicalAudit } = await import('./dist/medical.mjs')
+
+const boxes = [], rbs = [], barriers = [], blocks = []
+const root = new THREE.Group()
+const named = (name, color) => { const m = new THREE.MeshStandardMaterial({ color: color ?? 0xffffff }); m.userData.finishName = name; return m }
+const helpers = {
+  T: THREE, s: 1, x: 20, z: 18, w: 20, d: 14, face: 25, rear: 11, base: new THREE.Group(),
+  mat: named,
+  rb: (m, x, y, z, w, h, d) => { rbs.push({ n: m.userData.finishName, x, y, z, w, h, d }) },
+  B: (m, x, y, z, w, h, d) => { boxes.push({ n: m.userData.finishName, x, y, z, w, h, d }); const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); root.add(o); return o },
+  barrier: (x, z, w, d) => { barriers.push({ x, z, w, d }) },
+  blocks,
+  put: (g, m, x = 0, y = 0, z = 0, p) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); (p || root).add(o); return o },
+  rod: () => {}, mark: () => {}, table: () => {}, screen: () => ({}),
+  steel: named('steel'), dark: named('dark'), blue: named('blue'), white: named('white'),
+  hot: named('hot'), cool: named('cool'), linen: named('linen'), green: named('green'), canvas: named('canvas'),
+}
+const { shell, interior } = medical(helpers)
+shell()
+interior(root)
+
+let failed = 0
+const check = (ok, msg) => { if (!ok) { failed++; console.error('FAIL:', msg) } }
+const audit = (kind) => medicalAudit.filter(a => a.kind === kind)
+const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0
+const rect = (o, shrink = 0) => ({ x0: o.x - o.w / 2 + shrink, x1: o.x + o.w / 2 - shrink, z0: o.z - o.d / 2 + shrink, z1: o.z + o.d / 2 - shrink })
+
+// 1. The full door schedule exists; D11 is the regression case
+// (Recovery's only door was a solid wall in the Shift 7/9 build).
+const doorIds = audit('door').map(d => d.id)
+for (const id of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D10', 'D11'])
+  check(doorIds.includes(id), `door ${id} missing from the build`)
+check(doorIds.filter(id => id === 'D9').length >= 5, 'upper D9 doors missing')
+check(blocks.length === 2 && blocks.every(b => b.automatic === true), 'D1 entrance boxes must be automatic')
+
+// 2. Every ground door gap is actually open: no structural wall box
+// (rb stream, wall finish) crosses the gap in the door's height band.
+const gaps = [
+  ['D2', { x0: 17.7, x1: 18.7, z0: 15.32, z1: 15.48 }],
+  ['D3', { x0: 24.1, x1: 25.1, z0: 15.32, z1: 15.48 }],
+  ['D4', { x0: 28.45, x1: 29.35, z0: 15.32, z1: 15.48 }],
+  ['D5', { x0: 10.85, x1: 11.75, z0: 19.52, z1: 19.68 }],
+  ['D6', { x0: 15.45, x1: 16.35, z0: 19.52, z1: 19.68 }],
+  ['D7', { x0: 24.52, x1: 24.68, z0: 22.6, z1: 24.2 }],
+  ['D10', { x0: 27.0, x1: 27.16, z0: 20.6, z1: 21.4 }],
+  ['D11', { x0: 16.67, x1: 16.83, z0: 13.9, z1: 14.9 }],
+]
+for (const [id, gap] of gaps) {
+  const shrunk = { x0: gap.x0 + .01, x1: gap.x1 - .01, z0: gap.z0 + .01, z1: gap.z1 - .01 }
+  const hit = rbs.find(b => b.n === 'painted_plaster_wall' && b.y - b.h / 2 < 2.0 && b.y + b.h / 2 > .1 && overlap(rect(b), shrunk))
+  check(!hit, `${id} gap is blocked by a wall box at ${hit ? `${hit.x},${hit.z}` : ''}`)
+}
+// D8's doors are closed by design: a barrier must sit on the line.
+check(barriers.some(b => Math.abs(b.z - 22.7) < .07 && Math.abs(b.x - 25.75) < .3), 'D8 elevator doors have no collider')
+
+// 3. Status board at the plan coordinates, clear of D6's swing zone.
+const board = audit('board')[0]
+check(board && board.x === 18.3 && board.z === 19.64, 'status board not at (18.3, 19.64)')
+check(Math.abs(board.x - 15.9) > 2.86 / 2 + .45 + .3, 'status board intrudes on D6')
+
+// 4. Elevator clear zones (1.5 m in front of the doors) stay empty.
+const zone = { x0: 24.75, x1: 26.75, z0: 22.76, z1: 24.2 }
+check(!barriers.some(b => overlap(rect(b), zone)), 'a barrier intrudes on the D8 clear zone')
+check(!boxes.some(b => b.h > .04 && b.y - b.h / 2 < .5 && overlap(rect(b), zone)), 'a floor-standing prop intrudes on the D8 clear zone')
+
+// 5. CHECK IN reads from both sides, hung from the slab edge.
+const ci = audit('sign').find(s => s.id === 'CHECK IN')
+check(ci && ci.faces === 2 && ci.anchor === 'gallery slab edge', 'CHECK IN sign is not double-sided on the slab edge')
+
+// 6. Stair data: dog-leg, 22 risers, tread and landing minimums,
+// rails on both sides of both flights.
+const stair = audit('stair')[0]
+check(stair && stair.flights === 2 && stair.risers === 22, 'stair is not a 22-riser dog-leg')
+check(stair.tread >= .28 && stair.landing >= 1.25, 'stair tread or landing under minimum')
+check(stair.rails >= 4, 'stair handrails missing a side')
+
+// 7. Desk rule: contents listed, reception and station heights.
+for (const d of audit('desk')) check(d.contents >= 4, `desk ${d.id} lists only ${d.contents} contents`)
+const rec = audit('desk').find(d => d.id === 'reception')
+check(Math.abs(rec.top - 1.05) <= .02 && rec.lowered <= .92, 'reception desk heights off plan')
+const sta = audit('desk').find(d => d.id === 'station')
+check(Math.abs(sta.top - 1.02) <= .02, 'station counter height off plan')
+
+// 8. Beds: the live and treatment beds touch the north wall
+// (placement rule, gap <= 0.05 to the wall face at z 11.125).
+const northBeds = audit('bed').filter(b => b.y === 0 && !b.stretcher && b.z < 13)
+check(northBeds.length === 3, `expected 3 ground beds against the north wall, got ${northBeds.length}`)
+for (const b of northBeds) {
+  const gap = (b.z - 1.17) - 11.125
+  check(gap >= -.01 && gap <= .05, `bed at x ${b.x} floats ${gap.toFixed(3)} m off the north wall`)
+}
+check(audit('bed').filter(b => b.stretcher).length === 2, 'triage does not have its two stretchers')
+check(audit('bed').length >= 9, 'ward beds missing')
+
+// 9. Exactly two real reflectors in Medical, one per WC.
+const mirrors = audit('mirror')
+check(mirrors.length === 2 && mirrors.every(m => m.reflector), 'Medical must carry exactly two planar reflectors')
+
+// 10. Shell audit: corner piers both floors, wall runs recorded.
+check(audit('pier').reduce((s, p) => s + (p.floors || 1), 0) >= 8, 'corner piers missing on a floor')
+const wallLines = audit('wall')
+check(wallLines.length >= 4 && wallLines.every(wl => wl.collider), 'a perimeter wall line has no collider')
+
+if (failed) { console.error(`medical-test: ${failed} check(s) failed`); process.exit(1) }
+console.log('Medical placement audit passed: doors D1-D11 open, board clear of D6, stair and desk rules held, two reflectors')
