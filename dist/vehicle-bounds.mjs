@@ -53,5 +53,5 @@ export function towerBounds(w,d){
 // Include the projecting mirror caps, side steps, tread and licence plate.
 export const pickupBounds=[
  [0,0,2.078,5.852],[0,0,2.28,2.65],[0,.96,2.506,.28],
- [0,-1.82245,2.39,.91],[0,1.82245,2.39,.91]
+ [0,-1.82245,2.50,.91],[0,1.82245,2.50,.91]
 ]

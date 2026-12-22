@@ -15,12 +15,12 @@ const paint=dust+`
  // moulded toy finish under the clearcoat.
  float mottle=.5+.5*sin(body.x*2.1+sin(body.z*1.7)*2.3)*sin(body.z*1.9+sin(body.y*2.6)*1.9);
  diffuseColor.rgb*=.962+.076*mottle;
- float skirt=1.-smoothstep(.65,1.17+.048*sin(17.*body.z),body.y);
+ float skirt=1.-smoothstep(.688,1.208+.048*sin(17.*body.z),body.y);
  float arch=(1.-smoothstep(.46,.735,radiusTyre))*smoothstep(.86,.96,abs(body.x));
  float powder=max(skirt,arch)*(.024+.095*grit*grit);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.28,.22),powder);
  // Roll the light along the pressed belt line, including on planar doors.
- float belt=exp(-pow(abs(body.y-1.329)*14.,2.));
+ float belt=exp(-pow(abs(body.y-1.367)*14.,2.));
  diffuseColor.rgb*=.76+.52*belt+.21*smoothstep(.87,1.26,body.y);
  roughnessFactor+=powder+.019*(grit-.5);
  roughnessFactor+=.035*sin(body.x*640.)*sin(body.y*610.)*sin(body.z*660.);
@@ -41,14 +41,14 @@ const sidewall=dust+`
  }
 `
 const optics=`
- if(body.y>1.44 && body.y<2.08){
+ if(body.y>1.478 && body.y<2.118){
   float band=smoothstep(1.49,1.98,body.y);
   diffuseColor.rgb*=.46+band*.59;
   roughnessFactor=.095;
  }
 
- if(body.z>2.86 && abs(abs(body.x)-.850)<.15 && abs(body.y-1.2813)<.095){
-  vec2 lens=vec2((abs(body.x)-.850)/.14,(body.y-1.2813)/.088);
+ if(body.z>2.86 && abs(abs(body.x)-.850)<.15 && abs(body.y-1.3194)<.095){
+  vec2 lens=vec2((abs(body.x)-.850)/.14,(body.y-1.3194)/.088);
   float r2=dot(lens,lens);
   float facets=.62+.22*cos(29.*lens.x)+.16*cos(26.*lens.y);
   float reflector=(.31+.22*lens.y+.19*facets)*(1.-smoothstep(.68,1.45,r2)*.77);

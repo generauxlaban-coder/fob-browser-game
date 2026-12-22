@@ -108,7 +108,7 @@ export function airfield({base,blocks,cam,captain,r,truck,spot,brief,records,wai
  truck.userData.pickupPending=true
  truck.visible=false
  place('pickup',25,-4,2.03,2.134,5.842,0,2.39,5.842,truck)
- for(const x of [-1.007,1.007])for(const z of [-1.82245,1.82245])contact(truck,x,z,.72,.66,.98,.004)
+ for(const x of [-1.05,1.05])for(const z of [-1.82245,1.82245])contact(truck,x,z,.72,.66,.98,.004)
  for(const row of lots)place(...row)
  function staff(id,x,z,yaw,target=null,speed=1.16){
   const o=member(base,id,x,z,yaw)

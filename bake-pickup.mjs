@@ -176,8 +176,8 @@ for(const s of [-1,1]){
 }
 // 2018 Chevrolet US brochure p.44, crew short bed. Body lift and tire
 // radius delta are separate. The rolling assemblies are in final metres.
-const scaleZ=230*.0254/5.6395,halfTrack=1.007,halfBase=143.5*.0254/2
-const radius=35*.0254/2,cy=radius-.008,rise=7*.0254+cy-.378
+const scaleZ=230*.0254/5.6395,halfTrack=1.05,halfBase=143.5*.0254/2
+const radius=35*.0254/2,cy=radius-.008,rise=8.5*.0254+cy-.378
 for(const b of Object.values(batches))for(let i=0;i<b.positions.length;i+=3){
  b.positions[i]*=1.03;b.positions[i+1]+=rise;b.positions[i+2]*=scaleZ
 }
@@ -186,32 +186,36 @@ for(const z of [-halfBase,halfBase]){
  strip(grey,[-1,cy,z],[1,cy,z],.063)
  add(grey,new T.SphereGeometry(.13,12,8),0,cy,z)
  for(const s of [-1,1]){
-  strip(black,[s*.46,.68,z-.48],[s*.91,cy,z],.043)
-  strip(rim,[s*.828,.51,z],[s*.77,.95,z],.025)
-  for(let j=0;j<6;j++)add(grey,new T.TorusGeometry(.072,.011,4,12),s*.79,.61+j*.043,z,PI/2)
+  strip(black,[s*.46,.68,z-.48],[s*(halfTrack-.097),cy,z],.043)
+  strip(rim,[s*(halfTrack-.179),.51,z],[s*(halfTrack-.237),.95,z],.025)
+  for(let j=0;j<6;j++)add(grey,new T.TorusGeometry(.072,.011,4,12),s*(halfTrack-.217),.61+j*.043,z,PI/2)
   const axle=(m,r,d,x,n=40)=>add(m,new T.CylinderGeometry(r,r,d,n),s*x,cy,z,0,0,PI/2)
   const ring=(m,r,w,x)=>add(m,new T.TorusGeometry(r,w,6,48),s*x,cy,z,0,PI/2)
   // Section through a squared shoulder, bead and recessed 26 x 14 barrel.
+  // Face fittings are offset from the wheel centre so the whole assembly
+  // moves with halfTrack; the reference wheels poke well out of the arches.
   const profile=[[.32,-.169],[.39,-.17145],[.423,-.152],[.429,-.121],[.429,.121],[.423,.152],[.39,.17145],[.32,.169],[.32,-.169]]
   add(rubber,new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),48),s*halfTrack,cy,z,0,0,PI/2)
-  for(let j=0;j<42;j++)for(const side of [-1,1]){
-   const a=(j+side*.23)*PI/21
-   add(rubber,new T.BoxGeometry(.157,.023,.045).rotateY(side*.24).rotateX(a),s*halfTrack+side*.079,cy+.433*cos(a),z+.433*sin(a))
+  for(let j=0;j<56;j++)for(const side of [-1,1]){
+   const a=(j+side*.23)*PI/28
+   add(rubber,new T.BoxGeometry(.125,.020,.040).rotateY(side*.24).rotateX(a),s*halfTrack+side*.079,cy+.434*cos(a),z+.434*sin(a))
   }
-  ring(rubber,.397,.004,1.177);ring(rubber,.356,.004,1.177)
-  axle(forged,.329,.136,.899);axle(brushed,.211,.019,.98)
+  ring(rubber,.397,.004,halfTrack+.170);ring(rubber,.356,.004,halfTrack+.170)
+  axle(forged,.329,.136,halfTrack-.108);axle(brushed,.211,.019,halfTrack-.027)
   add(forged,new T.CylinderGeometry(.328,.328,.3556,48,1,true,0,2*PI).scale(1,-1,1),s*halfTrack,cy,z,0,0,PI/2)
-  ring(edge,.33,.009,1.185);ring(forged,.321,.006,1.174)
-  axle(forged,.1,.119,1.025);axle(edge,.052,.019,1.093)
-  for(let i=0;i<16;i++){
-   const a=i*PI/8
+  ring(edge,.33,.009,halfTrack+.178);ring(forged,.321,.006,halfTrack+.167)
+  axle(forged,.1,.119,halfTrack+.018);axle(edge,.052,.019,halfTrack+.086)
+  // 24 thin turbine spokes reaching nearly to the lip (photos 01/03/07);
+  // the old 16 read as plain dark wheels at any distance.
+  for(let i=0;i<24;i++){
+   const a=i*PI/12
    const at=(x,r,da)=>[s*x,cy+r*cos(a+da),z+r*sin(a+da)]
-   const tip=at(1.108,.317,s*.185)
-   strip(forged,at(1.063,.084,0),tip,.014)
-   strip(edge,at(1.07,.088,.035),at(1.116,.321,s*.185+.023),.004)
-   add(edge,new T.CylinderGeometry(.005,.005,.008,6),...at(1.18,.321,0),0,0,PI/2)
+   const tip=at(halfTrack+.101,.320,s*.185)
+   strip(forged,at(halfTrack+.056,.084,0),tip,.0105)
+   strip(edge,at(halfTrack+.063,.088,.035),at(halfTrack+.109,.324,s*.185+.023),.004)
+   add(edge,new T.CylinderGeometry(.005,.005,.008,6),...at(halfTrack+.173,.324,0),0,0,PI/2)
   }
-  for(let i=0;i<6;i++)add(brushed,new T.CylinderGeometry(.01,.01,.022,6),s*1.087,cy+.073*cos(i*PI/3),z+.073*sin(i*PI/3),0,0,PI/2)
+  for(let i=0;i<6;i++)add(brushed,new T.CylinderGeometry(.01,.01,.022,6),s*(halfTrack+.080),cy+.073*cos(i*PI/3),z+.073*sin(i*PI/3),0,0,PI/2)
  }
 }
 for(let i=1;i<tire.positions.length;i+=3)tire.positions[i]=Math.max(0,tire.positions[i])
