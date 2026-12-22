@@ -10,6 +10,11 @@ const dust=`
 const paint=dust+`
  float panelTone=body.z< -1.02?.91:body.z< -.11?1.04:body.z<1.14?.975:1.025;
  diffuseColor.rgb*=mix(1.,panelTone,smoothstep(.85,.96,abs(body.x)));
+ // Broad polish mottle: real paint is never one flat colour across a whole
+ // panel. A soft low-frequency drift keeps the blue from reading as a
+ // moulded toy finish under the clearcoat.
+ float mottle=.5+.5*sin(body.x*2.1+sin(body.z*1.7)*2.3)*sin(body.z*1.9+sin(body.y*2.6)*1.9);
+ diffuseColor.rgb*=.962+.076*mottle;
  float skirt=1.-smoothstep(.65,1.17+.048*sin(17.*body.z),body.y);
  float arch=(1.-smoothstep(.46,.735,radiusTyre))*smoothstep(.86,.96,abs(body.x));
  float powder=max(skirt,arch)*(.024+.095*grit*grit);
@@ -19,6 +24,10 @@ const paint=dust+`
  diffuseColor.rgb*=.76+.52*belt+.21*smoothstep(.87,1.26,body.y);
  roughnessFactor+=powder+.019*(grit-.5);
  roughnessFactor+=.035*sin(body.x*640.)*sin(body.y*610.)*sin(body.z*660.);
+ // Orange-peel frequency: a second, finer roughness term so highlights
+ // break up the way they do on real clearcoat instead of sliding across
+ // one uniform sheen.
+ roughnessFactor+=.04*sin(body.x*2300.)*sin(body.y*2150.)*sin(body.z*2450.);
 
 `
 const sidewall=dust+`
