@@ -594,74 +594,124 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   note('door',{id:'D8',x:25.75,z:22.7,w:1.2})
   note('sign',{id:'ELEVATOR',faces:2})
 
-  // ---- Upper floor (y = FY): recovery ward, consult rooms, offices.
-  // Dressed and lit, read from the atrium gallery; not yet walkable.
+  // ---- Upper floor (y = FY), plan section 8: recovery ward,
+  // three consult rooms, upper WC, laboratory. Built, dressed,
+  // staffed and lit; walkability waits on the floor-height engine.
   B(floor,20,FY+.005,15.3,19.6,.02,8.2)
   B(floor,26.5,FY+.005,22.3,6.6,.02,5.0)
   function desk(cx,cz){
    B(oak,cx,FY+.74,cz,1.5,.05,.7)
    B(oak,cx-.68,FY+.37,cz,.06,.74,.64);B(oak,cx+.68,FY+.37,cz,.06,.74,.64)
   }
-  mark('RECOVERY WARD',14.4,FY+2.6,11.14,2.7,.4,'#183639','#fbfaf3')
-  for(const bx of [11.9,14.7,17.5]){
-   bed(bx,13.4,FY)
-   B(oak,bx+1.4,FY+.45,12.3,.55,.9,.45)
-  }
-  bed(17.5,16.9,FY)
-  ivStand(13.3,12.55,FY);ivStand(16.1,12.55,FY)
-  B(steel,13.3,FY+2.55,14.9,5.4,.05,.05)
-  B(linen,12.2,FY+1.6,14.9,1.1,1.95,.03,.05)
-  desk(16.8,18.9)
-  fixture(room,'classic_laptop',16.8,FY+.79,18.9,.5,0)
-  chair(16.8,18.2,Math.PI,FY,false)
-  // Consult rooms against the north wall, offices on the east plate.
-  B(wall,22.2,FY+1.7,13.9,.14,3.4,5.0)
-  B(wall,20,FY+1.7,16.4,2.0,3.4,.14)
-  B(wall,24.45,FY+1.7,16.4,2.1,3.4,.14)
-  mark('CARDIOLOGY',20,FY+2.5,16.49,1.9,.34,'#183639','#fbfaf3')
-  mark('NEUROLOGY',24.45,FY+2.5,16.49,1.9,.34,'#183639','#fbfaf3')
-  desk(20.3,12.6);chair(20.3,13.35,0,FY,false)
-  desk(23.9,12.6);chair(23.9,13.35,0,FY,false)
-  fixture(room,'medical_box',20.3,FY+.79,12.45,.5,.4)
-  B(wall,27.5,FY+1.7,20.72,.14,3.4,2.14)
-  B(wall,27.5,FY+1.7,23.88,.14,3.4,2.14)
-  B(wall,28.7,FY+1.7,19.65,2.5,3.4,.14)
-  B(dark,27.5,FY+1.05,22.3,.06,2.1,.95)
-  mark('STAIRS / WARD 2',27.42,FY+2.5,22.3,1.7,.32,'#183639','#fbfaf3',-Math.PI/2)
-  for(let k=0;k<8;k++)B(slabMat,29.25,FY+3.32-k*.415,20.2+k*.56,1.15,.16,.58)
-  mark('RADIOLOGY',25.2,FY+2.5,24.6,1.9,.34,'#183639','#fbfaf3',Math.PI)
-  mark('LABORATORY',28.3,FY+2.5,24.6,1.9,.34,'#183639','#fbfaf3',Math.PI)
-  desk(25,21.5);desk(28,21.5)
-  chair(25,22.25,Math.PI,FY,false);chair(28,22.25,Math.PI,FY,false)
-  fixture(room,'classic_laptop',25,FY+.79,21.5,.5,.3)
-  fixture(room,'stationery_supplies',28,FY+.79,21.6,.6,0)
-  fixture(room,'steel_frame_shelves_01',29.3,FY+.02,23.2,1.7,-Math.PI/2)
   function upstairs(id,cx,cz,yaw,opts={}){
-   // member() takes (parent,id,x,z,yaw) and has no height parameter;
-   // this helper originally passed FY as the z argument, which put
-   // the upstairs staff at ground level out on the apron south of
-   // the hospital. Place at the real x/z, then lift to the floor.
    const o=member(room,id,cx,cz,yaw)
    o.position.set(cx,FY,cz)
    Object.assign(o.userData,opts)
    staff.push(o)
   }
-  upstairs('civ',14.4,18.55,0,{pose:'chart',dye:[.45,1.6,1.45]})
-  upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1]})
-  upstairs('civ',26.5,22.6,Math.PI,{pose:'chart'})
-  // East hall working gear and wayfinding, plus the used-and-
-  // maintained finish: a gurney and supply cart parked by the triage
-  // doors, a hanging department sign under the gallery, kick plates
-  // and hand-height scuff rails where hands and beds actually reach.
-  const gurney=new T.Group();gurney.position.set(29.1,0,21.2);gurney.rotation.y=Math.PI/2;room.add(gurney)
+  function upLeaf(cx){
+   B(wall,cx,FY+1.05,15.31,.9,2.1,.06)
+  }
+  // Ward 2: four beds, three heads to the north wall, one rotated
+  // against the west wall.
+  mark('RECOVERY WARD',14.4,FY+2.6,11.14,2.7,.4,'#183639','#fbfaf3')
+  for(const [i,bx] of [11.6,14.0,16.4].entries()){
+   bed(bx,12.32,{y:FY,raise:i===1?.26:0})
+   rb(oak,bx+1.2,FY+.375,11.75,.55,.75,.45)
+  }
+  bed(11.32,14.1,{y:FY,yaw:Math.PI/2})
+  ivStand(12.15,11.6,FY);ivStand(14.85,11.6,FY)
+  for(const rx of [12.8,15.2]){
+   rod(steel,[rx,FY+2.55,11.6],[rx,FY+2.55,13.8],.02)
+   B(curtainM,rx,FY+1.6,12.9,.03,1.9,1.3)
+  }
+  desk(16.8,18.9)
+  fixture(room,'classic_laptop',16.8,FY+.79,18.9,.5,0)
+  chair(16.8,18.2,Math.PI,FY,false)
+  upstairs('civ',14.4,18.55,0,{pose:'chart',dye:[.45,1.6,1.45],skin:[.79,.61,.48]})
+  // The z 15.4 wall and its D9 doors.
+  rb(wall,13.8,FY+1.77,15.4,7.0,3.54,.15);rb(wall,18.9,FY+1.77,15.4,1.2,3.54,.15)
+  rb(wall,22.2,FY+1.77,15.4,3.45,3.54,.15);rb(wall,26.2,FY+1.77,15.4,2.55,3.54,.15)
+  rb(wall,29.2,FY+1.77,15.4,1.4,3.54,.15)
+  upLeaf(17.75);upLeaf(19.95);upLeaf(24.4);upLeaf(27.95)
+  note('door',{id:'D9',x:17.8,z:15.4,w:1.0,upper:true})
+  note('door',{id:'D9',x:20.0,z:15.4,w:1.0,upper:true})
+  note('door',{id:'D9',x:24.45,z:15.4,w:1.0,upper:true})
+  note('door',{id:'D9',x:28.0,z:15.4,w:1.0,upper:true})
+  rb(wall,18.75,FY+1.77,13.35,.14,3.54,4.1)
+  rb(wall,22.55,FY+1.77,13.35,.14,3.54,4.1)
+  rb(wall,26.15,FY+1.77,13.35,.14,3.54,4.1)
+  // Cardiology.
+  desk(20.3,12.6);chair(20.3,13.35,0,FY,false)
+  fixture(room,'industrial_storage_cart',19.3,FY+.02,12.8,.7,.3)
+  B(dark,19.3,FY+1.0,12.8,.4,.25,.3);B(cool,19.08,FY+1.02,12.8,.02,.18,.24)
+  fixture(room,'medical_box',20.3,FY+.79,12.45,.5,.4)
+  note('desk',{id:'cardiology',x:20.3,z:12.6,contents:4,top:.74,upper:true})
+  mark('CARDIOLOGY',20.0,FY+2.5,15.49,1.9,.34,'#183639','#fbfaf3')
+  upstairs('civ',21.6,12.8,-Math.PI/2,{pose:'chart',dye:[3.2,3.2,3.1],skin:[.52,.36,.25]})
+  // Neurology.
+  desk(23.9,12.6);chair(23.9,13.35,0,FY,false)
+  fixture(room,'medical_box',23.9,FY+.79,12.45,.5,.4)
+  note('desk',{id:'neurology',x:23.9,z:12.6,contents:4,top:.74,upper:true})
+  mark('NEUROLOGY',24.45,FY+2.5,15.49,1.9,.34,'#183639','#fbfaf3')
+  // Radiology.
+  desk(27.9,12.6);chair(27.9,13.35,0,FY,false)
+  B(dark,27.9,FY+1.7,11.16,1.3,.6,.05)
+  B(cool,27.9,FY+1.7,11.21,1.2,.5,.02)
+  B(dark,27.62,FY+1.7,11.24,.42,.42,.012);B(dark,28.18,FY+1.7,11.24,.42,.42,.012)
+  B(mat('@grey_plaster',0x5a6068),28.3,FY+1.05,15.22,.55,1.15,.05)
+  mark('RADIOLOGY',28.0,FY+2.5,15.49,1.9,.34,'#183639','#fbfaf3')
+  // Upper WC: one stall, one sink, Medical's second and last
+  // Reflector.
+  rb(wall,11.8,FY+1.77,15.5,3.0,3.54,.14)
+  rb(wall,13.3,FY+1.77,16.9,.14,3.54,2.8)
+  rb(wall,10.8,FY+1.77,18.3,1.0,3.54,.14);rb(wall,12.75,FY+1.77,18.3,1.1,3.54,.14)
+  B(wall,11.75,FY+1.05,18.21,.9,2.1,.06)
+  note('door',{id:'D9',x:11.75,z:18.3,w:.9,upper:true})
+  B(clinicTile,11.8,FY+.03,16.9,3.0,.015,2.8)
+  rb(wall,11.55,FY+1.05,16.25,.06,2.1,1.5)
+  B(wall,11.0,FY+1.05,17.0,.9,2.1,.05)
+  B(white,11.0,FY+.85,15.68,.45,.5,.14)
+  {const bowl=put(new T.CylinderGeometry(.16,.22,.4,10),white,11.0,FY+.25,16.0)}
+  B(white,11.0,FY+.47,15.98,.42,.05,.5)
+  B(white,10.42,FY+.83,17.6,.55,.06,.9)
+  B(dark,10.45,FY+.85,17.6,.4,.02,.45)
+  {const f=put(new T.CylinderGeometry(.02,.02,.12,8),steel,10.27,FY+.95,17.6)}
+  rod(steel,[10.27,FY+1.0,17.6],[10.45,FY+.99,17.6],.01)
+  B(dark,10.16,FY+1.6,17.6,.04,1.05,.95)
+  const mirror2=new Reflector(new T.PlaneGeometry(.85,.95),{textureWidth:512,textureHeight:512,color:0x889999})
+  mirror2.position.set(10.19,FY+1.6,17.6);mirror2.rotation.y=Math.PI/2
+  room.add(mirror2)
+  note('mirror',{room:'wc-upper',reflector:true})
+  // Laboratory on the east plate, west of the stair well.
+  rb(accent,25.5,FY+.45,24.48,2.4,.9,.7)
+  B(white,25.5,FY+.92,24.48,2.5,.05,.75)
+  fixture(room,'industrial_microscope',25.2,FY+.95,24.42,.6,.25)
+  for(let k=0;k<3;k++)B(white,25.95+k*.14,FY+.97,24.4,.09,.05,.09)
+  for(let k=0;k<4;k++){const tube=put(new T.CylinderGeometry(.012,.012,.09,6),k%2?redM:blue,25.97+k*.09,FY+1.02,24.4)}
+  fixture(room,'medical_box',26.35,FY+.95,24.5,.45,.2)
+  note('desk',{id:'lab-bench',x:25.5,z:24.48,contents:5,top:.9,upper:true})
+  fixture(room,'steel_frame_shelves_01',23.6,FY+.02,20.15,1.6,Math.PI/2)
+  mark('LABORATORY',26.82,FY+2.5,21.5,1.7,.34,'#183639','#fbfaf3',Math.PI/2)
+  upstairs('civ',25.2,23.6,Math.PI,{pose:'chart',skin:[.47,.32,.22]})
+  // Arrival railing: well west edge and north end, gap at the
+  // flight B arrival (z 23.9..24.6).
+  rod(steel,[27.05,FY+1.0,20.45],[27.05,FY+1.0,23.9],.03)
+  rod(steel,[27.05,FY+1.0,20.45],[29.9,FY+1.0,20.45],.03)
+  for(const rz of [20.6,21.7,22.8,23.8])B(steel,27.05,FY+.5,rz,.05,1.0,.05)
+  for(const rx of [27.9,28.9,29.85])B(steel,rx,FY+.5,20.45,.05,1.0,.05)
+  // East hall working gear and wayfinding: gurney parked in the
+  // lobby by the stair door (the stair hall has no free footprint
+  // once the real stair fills its block), supply cart clear of
+  // D7's approach, kick plates and scuff rails.
+  const gurney=new T.Group();gurney.position.set(24.05,0,21.0);room.add(gurney)
   for(const j of [-1,1])for(const k of [-1,1]){const leg=new T.Mesh(new T.BoxGeometry(.06,.62,.06),steel);leg.position.set(.28*j,.31,1.0*k);gurney.add(leg)}
   const gframe=new T.Mesh(new T.BoxGeometry(.95,.09,2.3),steel);gframe.position.y=.68;gurney.add(gframe)
   const gpad=new T.Mesh(new T.BoxGeometry(.9,.11,2.2),linen);gpad.position.y=.79;gurney.add(gpad)
-  barrier(29.1,21.2,1.1,2.4)
+  barrier(24.05,21.0,1.1,2.4)
   ivStand(28.3,19.9)
-  fixture(room,'industrial_storage_cart',24.6,.02,23.9,1.1,.5)
-  barrier(24.6,23.9,.8,.6)
-  fixture(room,'potted_plant_01',29.2,.02,24.3,.8,.9)
+  fixture(room,'industrial_storage_cart',24.1,.02,19.95,1.1,.5)
+  barrier(24.1,19.95,.8,.6)
   B(dark,16.5,3.08,20.7,2.7,.52,.06)
   mark('MEDICAL',16.5,3.08,20.74,2.3,.34)
   rod(steel,[15.4,3.62,20.7],[15.4,3.36,20.7],.014)
@@ -674,6 +724,7 @@ export function medical({T,s,x,z,w,d,face,rear,base,mat,rb,B,barrier,blocks,put,
   B(scuff,11.35,.95,15.32,2.2,.5,.02)
   for(const bx of [12.3,15.1])B(scuff,bx,.95,11.16,1.5,.5,.02)
   B(dark,19.35,.45,24.9,.5,.9,.03);B(dark,20.65,.45,24.9,.5,.9,.03)
+
   let shown='',lastT=null
   return (t,cam)=>{
    if(!room.visible)return
