@@ -206,9 +206,9 @@ function genBrief(d){
    [s.hard?'HARDCORE':'STANDARD',()=>{s.hard=!s.hard;save();genBrief(d)}],['ALL OPERATIONS',deploy]])
 }
 $('time').onclick=waitMenu;$('menu').onclick=settings;$('record').onclick=records;$('watch').onclick=()=>$('watch').classList.toggle('big')
-let scaleLimit=1, scaleFloor=.84, sampleTime=0,samples=0,avgFps=0,updateDraw=true
+let scaleLimit=1, scaleFloor=.84, viewArea=innerWidth*innerHeight, sampleTime=0,samples=0,avgFps=0,updateDraw=true
 function renderScale(){
- let cap=Math.sqrt((s.quality?1700000:1040000)/(innerWidth*innerHeight))
+ let cap=Math.sqrt((s.quality?1700000:1040000)/viewArea)
  let ratio=Math.min(devicePixelRatio,s.quality?2:1.34,cap)
  // Quality may step down to 1.5 when the frame budget fails, never below it.
  scaleFloor=!s.quality?.72:ratio>1.5?1.5/ratio:.84
@@ -226,8 +226,21 @@ function adapt(dt){
  else if(avgFps>=(s.quality?30:59))scaleLimit=Math.min(1,scaleLimit+.05)
  if(prev!==scaleLimit)renderScale()
 }
-function resize(){const vv=window.visualViewport,c=$('view');let vw=Math.round(vv&&vv.width||c.clientWidth||innerWidth),vh=Math.round(vv&&vv.height||c.clientHeight||innerHeight);c.style.width=vw+'px';c.style.height=vh+'px';r.setSize(vw,vh,false);scaleLimit=1;renderScale();cam.aspect=vw/vh;cam.updateProjectionMatrix();$('map').width=vw*2;$('map').height=vh*2}
-onresize=resize;if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize()
+// Frame fit (round 2, Dec 22 2026): ONE read of the visual viewport per
+// resize, applied atomically to everything that frames the game: the CSS
+// variables the DOM layers anchor to, the canvas box (position AND size),
+// the renderer, the camera aspect, the map backing and the pixel-ratio
+// area. Round 1 published the variables and sized the canvas in two
+// places on different event sets, so under Safari chrome transitions the
+// two could disagree and the frame fit flipped with chrome state.
+// resize() now also re-runs after the chrome animation settles and a
+// watchdog re-applies it if the live box ever drifts from the applied
+// box, so a dropped or pre-settle event can no longer stick.
+let appliedBox='',fitTimers=[]
+function viewBox(){const vv=window.visualViewport;if(!vv)return{l:0,t:0,w:innerWidth,h:innerHeight};return{l:Math.round(vv.offsetLeft),t:Math.round(vv.offsetTop),w:Math.round(vv.width),h:Math.round(vv.height)}}
+function resize(){const b=viewBox(),c=$('view'),d=document.documentElement;appliedBox=b.l+'/'+b.t+'/'+b.w+'/'+b.h;d.style.setProperty('--vvl',b.l+'px');d.style.setProperty('--vvt',b.t+'px');d.style.setProperty('--vvw',b.w+'px');d.style.setProperty('--vvh',b.h+'px');c.style.left=b.l+'px';c.style.top=b.t+'px';c.style.width=b.w+'px';c.style.height=b.h+'px';r.setSize(b.w,b.h,false);viewArea=b.w*b.h;scaleLimit=1;renderScale();cam.aspect=b.w/b.h;cam.updateProjectionMatrix();const m=$('map');m.width=b.w*2;m.height=b.h*2}
+function resizeLater(){resize();fitTimers.forEach(clearTimeout);fitTimers=[setTimeout(resize,120),setTimeout(resize,450)]}
+onresize=resizeLater;if(window.visualViewport){visualViewport.addEventListener('resize',resizeLater);visualViewport.addEventListener('scroll',resizeLater)}addEventListener('orientationchange',resizeLater);resize();setInterval(()=>{const b=viewBox();if(b.l+'/'+b.t+'/'+b.w+'/'+b.h!==appliedBox)resize()},600)
 $('view').addEventListener('webglcontextlost',()=>{sync=null;toast('Graphics paused · waiting for recovery')})
 $('view').addEventListener('webglcontextrestored',()=>{resize();r.shadowMap.needsUpdate=true})
 
