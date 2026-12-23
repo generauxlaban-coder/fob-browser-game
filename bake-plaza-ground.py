@@ -90,6 +90,7 @@ class Lines:
   return np.clip(1-d/.1,0,1)
 tone=np.zeros((H,W),np.float32) # stops of brightness in display space
 cracks,seams=Lines(),Lines()
+repairs=[]
 
 # Concrete already on the plan: slabs, the walk south and the arcade strip.
 slabs=box(0,12,3.33,6.82)
@@ -131,7 +132,7 @@ def asphalt_breakup():
  idle=ramp(33.3,34.6,z)+ramp(20,22,z)*(1-ramp(25.6,26.7,z))*.45
  t+=.1*idle*(.6+.6*noise(1.1)).clip(0,1.8)
  # Repairs. Older ones have bleached, newer ones are still dark.
- repairs=[(-13.9,28.02,5.3,.42,0,-.20),(-8.21,29.6,.40,2.0,0,-.17),(14.6,31.55,2.35,1.02,.012,-.23),
+ repairs[:]=[(-13.9,28.02,5.3,.42,0,-.20),(-8.21,29.6,.40,2.0,0,-.17),(14.6,31.55,2.35,1.02,.012,-.23),
   (15.9,32.3,.8,.55,.03,-.13),(5.5,23.9,1.15,.8,-.05,-.15),(-19.6,24.3,1.55,1.25,.09,.11),(-6.9,24.9,.62,.62,.02,-.17),
   (-15.4,8.7,1.9,.7,-.02,-.16),(8.3,14.2,.7,1.6,.02,.12),(19.6,28.5,1.2,.75,-.03,.10),(12.2,8.4,1.25,.95,.04,-.12),(-21.7,12.6,.8,1.9,0,-.14)]
  for cx,cz,hw,hd,turn,shade in repairs:
@@ -270,3 +271,50 @@ grain=127.5+15*tile(.8)+34*stone-48*pit+9*tile(9)
 grain+=127.5-grain.mean()
 ragged=127.5+38*tile(3)+22*tile(1.1)
 Image.fromarray(np.uint8(np.stack((grain,ragged,ragged*0+127),2).clip(0,255))).save(out/'plaza_grain.jpg',quality=92,subsampling=0)
+
+# Road paint. markings.png stores white in red and yellow in green at 50 mm
+# per pixel for the whole campus. Redraw this block from its setting-out,
+# then wear it, so a second run starts from fresh paint again.
+rng=np.random.default_rng(3306)
+W,H,PX=960,720,20.
+gz,gx=np.mgrid[0:H,0:W].astype(np.float32)
+x,z=X0+(gx+.5)/PX,Z0+(gz+.5)/PX
+def strips(rectangles):
+ a=np.zeros((H,W),bool)
+ for x0,x1,z0,z1 in rectangles:a|=(x>x0)&(x<x1)&(z>z0)&(z<z1)
+ return a
+dash=lambda k:(-27+4.5*k,-24.19+4.5*k)
+lines=[(-24,24,line,line+.1) for line in (4.35,10.7,26.85,33.2)]
+lines+=[(line,line+.1,0,19.25) for line in (5.15,10.65)]+[(-22.9,-22.75,0,19.25)]
+bars=[(a,b,k+first,k+first+.45) for a,b,first in ((-1.6,1.65,4.35),(-1.6,1.65,26.85),(23.6,24.1,4.35)) for k in range(7)]
+bars+=[(-23.8,-23.35,13.8,16.8),(-22.8,-22.35,13.8,16.8)]
+white=strips(lines+bars)
+yellow=strips([(*dash(k),line,line+.15) for k in range(12) for line in (7.5,30.)]+
+ [(7.9,8.,4.5*k,4.5*k+2.85 if k<4 else 19.25) for k in range(5)])
+edge=np.minimum(np.minimum(x+24,24-x),np.minimum(36.1-z,z+2))+.35*noise(.9)
+blend=ramp(0,2.2,edge)
+# Age everywhere, then tyres, turning traffic and boots on the crossing.
+wear=.34+.10*noise(1.9)
+for lane in (28.52,31.62):
+ for side in (-.86,.86):wear+=.34*np.exp(-((z-lane-side-.1*noise(5,.9))/.3)**2)
+for cx,cz,r,power in ((-19,27.4,3,.32),(8.4,27.2,2.6,.36),(5.4,20.5,3.5,.2),(-8.3,30,1.2,.25),(14.6,31.8,2.4,.2)):
+ wear+=power*np.exp(-((x-cx)/r)**2-((z-cz)/r)**2)
+wear+=.22*np.exp(-((x-.1)/.75)**2)*(np.abs(z-30)<3.6)
+wear+=.10*np.exp(-((z-7.55)/.5)**2)
+chips=.85*noise(.035)+.42*noise(.11)+.28*noise(.6,.3)
+left=ramp(-1.25,.75,chips-3.4*(wear-.68))
+# What survives has thinned and greyed as well.
+film=(.93-.52*wear+.09*noise(.35)).clip(.3,.9)
+cover=1-blend*(1-left*film)
+# Crews did not repaint the two newest cuts.
+for cx,cz,hw,hd,turn,shade in repairs:
+ if shade<-.16:cover*=ramp(-.03,.04,box(cx,cz,hw,hd,turn))
+marks=np.asarray(Image.open(out/'markings.png').convert('RGB')).copy()
+part=marks[1162:1162+H,920:920+W]
+# weather.mjs reads this through a .14 to .86 ramp. Undo that first.
+level=lambda paint,full:np.uint8(np.where(paint,np.where(cover>.98,full,255*(.14+.72*(.5-np.sin(np.arcsin(1-2*(cover*.84).clip(0,1))/3)))),0)+.5)
+part[:,:,0],part[:,:,1]=level(white,172),level(yellow,225)
+# The concrete walk used to run on under half of the crossing. The road
+# surface carries through, and the walk stops at its kerb line.
+part[(z>26.85)&(np.abs(x)<2.6),2]=0
+Image.fromarray(marks).save(out/'markings.png',optimize=True)
