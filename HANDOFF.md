@@ -722,3 +722,22 @@ changed file), per the shift 8 deploy rule.
 - Still open: device confirmation on the owner's iPhone (boot with
   his save, frame fit in both Safari chrome states). Log:
   ~/workspace/proactivity/blackline-boot-fix-dec22.md.
+- Frame fit round 2 (Dec 22, 2026, evening; branch bob/frame-fit-2,
+  NOT merged): the owner's iPhone shots on the round-1 build showed
+  the frame still flipping with Safari chrome state (dead band at top
+  in one shot, canvas short at the bottom in the next). Root cause:
+  three authorities sized the frame on different event sets (the
+  index.html variable publisher, the CSS rules, and game.mjs
+  resize(), which never heard visualViewport scroll and never
+  re-read the viewport after the chrome animation settled), and the
+  HUD still anchored to the layout viewport. Fix: one read of the
+  visual viewport per resize, applied atomically to the variables,
+  the canvas box, the renderer, the aspect, the map backing and the
+  pixel-ratio area; settle re-applies (+120/+450 ms) after every
+  trigger; a 600 ms watchdog re-applies on drift; the HUD, article,
+  stick, plan bar and HUD toggle now derive from the same box.
+  loading-test.mjs gained a round-2 section that fails on the old
+  code and passes on the new. Full gate suite green (verify.py shows
+  only the known HANDOFF.md manifest mismatch). Still open: device
+  confirmation on the owner's iPhone in both chrome states. Log:
+  ~/workspace/proactivity/blackline-frame-fit-2-log.md.
