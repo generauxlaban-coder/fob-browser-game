@@ -169,14 +169,94 @@ def asphalt_breakup():
   t+=.05*np.exp(-((d-r)/.055)**2)-.045*(1-ramp(r-.2,r,d))
  tone+=t*asphalt
 
+def concrete_edges():
+ """Slab joints, kerbs and the dirt that settles against them."""
+ global tone,rng
+ rng=np.random.default_rng(9052)
+ t=np.zeros((H,W),np.float32)
+ mottle=(.75+.45*noise(.45)).clip(.1,2)
+ on=lambda d:1-ramp(-.015,.015,d)
+ # Plaza slabs. The offsets match the joints drawn by the ground shader.
+ row=np.floor(z/1.2)
+ u=(x+.825)/1.65+.5*(row%2)
+ column=np.floor(u)
+ near=np.minimum(np.abs(u-np.round(u))*1.65,np.abs(z/1.2-np.round(z/1.2))*1.2)
+ batch=rng.normal(0,.034,(40,40))
+ # A handful were lifted for services and relaid from a later pour.
+ for a,b,shade in ((7,1,-.13),(11,-1,.09),(13,2,-.10),(9,0,.07),(15,-2,-.11)):batch[a,b+10]=shade
+ plaza=batch[row.astype(int).clip(0,39),(column.astype(int)+10).clip(0,39)]
+ plaza-=.20*np.exp(-near/.035)*(.55+.5*noise(.6)).clip(.05,1.7)
+ plaza+=.030*noise(1.4)+.022*noise(.3)
+ # Boots: a soft lane to the doors that spreads where people wait.
+ lane=.62+.55*ramp(9,5.4,z)+.25*ramp(15,18.8,z)
+ plaza-=.12*np.exp(-((x-.12-.2*np.sin(z*.55))/lane)**2)*(.7+.4*noise(.5,1.4)).clip(0,1.7)
+ # Silt along the drains and where slab meets road.
+ plaza-=.26*np.exp(-np.maximum(3.33-np.abs(x),0)/.16)*mottle
+ plaza-=.22*np.exp(-np.maximum(18.82-z,0)/.2)*mottle+.18*np.exp(-np.maximum(z-5.18,0)/.17)*mottle
+ t+=on(slabs)*plaza
+ for cx,cz,rx,rz,a in ((-2.2,8.1,.13,.1,-.2),(1.5,10.4,.07,.08,-.24),(-.7,13.2,.1,.07,-.18),(2.4,15.7,.19,.13,-.2),(-1.6,17.2,.09,.1,-.22),(.9,7.0,.08,.06,-.2)):
+  stain(t,cx,cz,rx,rz,a,mottle)
+ for a in ((-1.65,12.0,-.55,13.2),(2.48,8.4,1.5,9.6),(-3.3,15.95,-2.48,16.8)):cracks.crack(*a,.02)
+ # The walk south and the arcade strip, poured in bays with a broom finish.
+ def pour(area,joints,run,lift):
+  gap=np.min([np.abs(run-j) for j in joints],0)
+  bay=np.searchsorted(joints,run)
+  shade=rng.normal(0,.05,len(joints)+1)[bay]
+  return on(area)*(lift+shade+.045*noise(1.2)+.03*noise(.18)-.20*np.exp(-gap/.04)*mottle)
+ bays=np.array([20.55,22.3,24.05,25.8])
+ t+=pour(walk,bays,z,.50)*(1-ramp(26.80,26.86,z))*on(-slabs)
+ for j in bays:cracks.add([(-2.31,j),(2.35,j)])
+ cracks.crack(-2.3,23.4,.5,22.35,.025);cracks.crack(1.2,25.8,2.33,25.1,.025)
+ t-=.10*on(walk)*np.exp(-((x-.1)/.7)**2)*(1-ramp(26.5,26.86,z))*(.7+.4*noise(.5,1.2)).clip(0,1.7)
+ piers=np.array([-15.,-12.,-9.,-6.,-3.,0.,3.,6.,9.,12.,15.])+.02
+ t+=pour(arcade,piers,x,.30)*on(-slabs)
+ for j in piers:cracks.add([(j,.1),(j,5.1)])
+ t-=.24*on(arcade)*np.exp(-np.maximum(z-1.6,0)/.3)*mottle
+ # Flush kerbs. Each length has its own joints, dirt sits on the road side.
+ def kerb(ax,az,bx,bz,out_x,out_z,width=.17):
+  """Edge from a to b. out points away from the slab or lawn it retains."""
+  length=np.hypot(bx-ax,bz-az)
+  along=((x-ax)*(bx-ax)+(z-az)*(bz-az))/length
+  off=(x-ax)*out_x+(z-az)*out_z
+  span=ramp(-.01,.01,along)*ramp(-.01,.01,length-along)
+  strip=span*ramp(-.012,.012,off)*(1-ramp(width-.012,width+.012,off))
+  joints=np.arange(rng.uniform(.4,1.1),length,1.22)+0.
+  joints+=rng.normal(0,.03,len(joints))
+  bay=np.searchsorted(joints,along)
+  shade=rng.normal(0,.07,len(joints)+1)[bay]
+  t[:]=t*(1-strip)+strip*(.44+shade+.05*noise(.25))
+  for j in joints:
+   px,pz=ax+(bx-ax)*j/length,az+(bz-az)*j/length
+   cracks.add([(px,pz),(px+out_x*width,pz+out_z*width)])
+  # Joint against the road, then silt and washed fines fading outward.
+  cracks.add([(ax+out_x*width,az+out_z*width),(bx+out_x*width,bz+out_z*width)])
+  gutter=span*ramp(width-.01,width+.01,off)*np.exp(-np.maximum(off-width,0)/.17)
+  t[:]-=.34*gutter*mottle
+  t[:]-=.16*strip*np.exp(-np.maximum(width-off,0)/.035)*mottle
+ for edge_ in ((-20.5,11,-20.5,22,-1,0),(-5.5,11,-5.5,22,1,0),(-20.67,11,-5.33,11,0,-1),(-20.67,22,-5.33,22,0,1),
+  (-2.33,18.95,-2.33,26.8,-1,0),(2.37,18.95,2.37,26.8,1,0),(-18.05,5.1,-3.5,5.1,0,1),(3.5,5.1,18.1,5.1,0,1)):kerb(*edge_)
+ # Dirt against the drains, the Medical wall line, planters and lamp bases.
+ out_of=lambda d,reach:np.exp(-np.maximum(d,0)/reach)*(d>-.03)
+ road=ramp(-.02,.03,paved)
+ t-=.30*road*out_of(box(0,12.2,3.47,6.95),.17)*mottle
+ t-=.30*road*out_of(box(20,18,10,7),.24)*mottle
+ for cx,cz in ((-6.1,6.35),(6.1,6.35),(7.5,20.7)):t-=.34*out_of(box(cx,cz+.17,2.2,.72),.2)*mottle
+ for cx,cz in ((-7,9.5),(7,9.5),(-7,23),(7,23),(12,32)):t-=.36*out_of(box(cx,cz,.21,.21),.14)*mottle
+ # Planter runoff finds the fall towards the drains.
+ for cx,cz,dx in ((-4.7,7.2,1.1),(4.5,7.25,-1.0),(8.4,21.5,.5)):
+  d=path_distance([(cx,cz),(cx+dx*.5,cz+.8),(cx+dx,cz+1.9)])+.05*noise(.3)
+  t-=.16*np.exp(-(np.maximum(d,0)/.11)**2)*mottle
+ tone+=t
+
 asphalt_breakup()
+concrete_edges()
 # Wear runs out before it reaches the neighbouring districts.
 edge=np.minimum(np.minimum(x+24,24-x),np.minimum(36.1-z,(z-.1)*4))+.35*noise(.9)
 blend=ramp(0,2.2,edge)
 crack,seam=cracks.field(),seams.field()
-crack*=np.where(asphalt>.5,1,0)*(blend>.4);seam*=np.where(asphalt>.5,1,0)*(blend>.4)
+crack*=blend>.4;seam*=(blend>.4)*(paved>0)
 # Keep a trace of each seam in the tone so it survives at distance.
-tone=(tone-.05*crack**4*asphalt-.06*seam**4)*blend
+tone=(tone-.05*crack**4-.06*seam**4)*blend
 data=np.stack((127.5*np.exp2(tone.clip(-1.6,.95)),255*crack,255*seam),2)
 Image.fromarray(np.uint8(data.clip(0,255)+.5)).save(out/'plaza_breakup.jpg',quality=93,subsampling=0)
 

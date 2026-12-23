@@ -30,7 +30,7 @@ export function plazaGround(T,put){
   void main(){
    vec3 b=texture2D(breakup,vec2((at.x-(${X.toFixed(1)}))/${W.toFixed(1)},1.-(at.y-${Z.toFixed(1)})/${D.toFixed(1)})).rgb;
    vec3 close=texture2D(grain,mat2(.744,.236,-.236,.744)*at).rgb-.5;
-   float tone=b.r*2.*(1.+.34*close.r);
+   float tone=b.r*2.*(1.+.27*close.r);
    tone*=1.-.52*seam(b.g,close.g*.012,.007);
    tone*=1.-.40*seam(b.b,close.g*.016,.010+.011*smoothstep(-.12,.12,texture2D(grain,at*.11).g-.5));
    // Haze sits in front of the ground, so let the wear sink into it.
