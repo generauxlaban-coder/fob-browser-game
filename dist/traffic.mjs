@@ -1,5 +1,7 @@
+import {plazaGround} from './plaza-ground.mjs'
 // One atlas, one draw. Decals stop at the boundary of each floor slab.
 export function traffic(T,put){
+ plazaGround(T,put)
  const c=document.createElement('canvas')
  c.width=c.height=1024
  const ctx=c.getContext('2d')

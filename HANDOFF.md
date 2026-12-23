@@ -722,3 +722,23 @@ changed file), per the shift 8 deploy rule.
 - Still open: device confirmation on the owner's iPhone (boot with
   his save, frame fit in both Safari chrome states). Log:
   ~/workspace/proactivity/blackline-boot-fix-dec22.md.
+
+## HQ Plaza Phase 1: ground breakup (awaiting owner device check)
+
+- New dist/plaza-ground.mjs adds one draw over x -24..24, z 0.1..36.1. It
+  multiplies two baked maps over the already lit ground, so weather.mjs,
+  lighting and exposure are untouched. traffic.mjs calls it.
+- bake-plaza-ground.py writes ridge/plaza_breakup.jpg and
+  ridge/plaza_grain.jpg, and repaints only this block's pixels in
+  ridge/markings.png from its setting-out. Reruns are repeatable.
+- Asphalt: twelve repairs, sealed and open cracks, wheel paths, turning
+  tracks, oil, dust. Concrete: slab tone and dirty joints, poured bays on
+  the south walk and arcade strip, flush kerbs, silt at edges. Paint: worn
+  by tyres and boots, missing on the newest cuts. The concrete walk no
+  longer runs under half of the south crossing.
+- Cost: +1 draw, +10 triangles, about 17.3 MiB of texture with mipmaps.
+  Chromium SwiftShader at 384x216, nine alternating pairs: Staff Lot
+  602 to 600 ms, HQ entrance 699 to 685, west road 481 to 484, crossing
+  454 to 458. No iPhone measurement.
+- Not regenerated: naval/survey.jpg, the base map picture, still shows the
+  older ground.
